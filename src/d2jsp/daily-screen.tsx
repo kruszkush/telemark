@@ -6,7 +6,8 @@ import { HillCard } from "./hill-card";
 import { VerifiedOnce, VerifyBox } from "./verify-box";
 import { D2_TEXT as T } from "../text/d2jsp-text";
 import { nextHill } from "./next-hill";
-import { nextTrainingHill, type TrainingHill } from "./daily";
+import { dayOf, nextTrainingHill, type TrainingHill } from "./daily";
+import { windCounts } from "./wind-points";
 import { ownHill } from "./jump-check";
 import { WeekTable } from "./week-table";
 
@@ -366,7 +367,7 @@ export function DailyScreen(props: Props) {
       )}
       <p className="note d2-fine">
         {T.rulesStart} <span className="d2-key">{T.rulesKey}</span>
-        {T.rules} {!guest && T.usedNote}
+        {T.rules} {windCounts(day?.day ?? dayOf(Date.now())) ? T.rulesWindPoints : T.rulesOneWind} {!guest && T.usedNote}
       </p>
       <div className="d2-buttons">
         <button type="button" className="pixel-button" onClick={() => props.onOpen("settings")}>

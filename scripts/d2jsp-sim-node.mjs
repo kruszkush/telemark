@@ -6,8 +6,8 @@ import { pathToFileURL } from "node:url";
 
 const file = process.argv[2] ?? "dist-d2jsp-sim/" + readdirSync("dist-d2jsp-sim").find((f) => f.endsWith(".mjs"));
 const sim = await import(pathToFileURL(file).href);
-/** Dzień, w którym działają przeliczniki wiatru (każdy okres zaczyna się wcześniej). */
-const WIND_DAY = "2099-01-01";
+/** Dzień z przelicznikami wiatru z pomiaru komputerem (od 29.11 wiatr nie daje punktów). */
+const WIND_DAY = "2026-11-28";
 const set = JSON.parse(readFileSync("src/d2jsp/test-support/jump-set.json", "utf8"));
 // Punkty za wiatr tych skoków w dniu z przelicznikami, jak liczy gra (src/d2jsp/wind-points.test.ts zapisuje plik).
 const wind = JSON.parse(readFileSync("src/d2jsp/test-support/jump-set-wind.json", "utf8"));

@@ -3,13 +3,24 @@ import { describe, expect, it } from "vitest";
 import { HILL_GROUPS } from "./daily";
 import { checkJump } from "./jump-check";
 import type { SetJump } from "./test-support/jump-set";
-import { WIND_PERIODS, windScore } from "./wind-points";
+import { WIND_PERIODS, windCounts, windScore, windSeedJump } from "./wind-points";
 
 describe("punkty za wiatr (skoki dnia od 26.11.2026)", () => {
   it("każda skocznia dnia ma przelicznik w każdym okresie", () => {
     for (const p of WIND_PERIODS) {
-      for (const id of HILL_GROUPS.flatMap((g) => g.ids)) expect({ od: p.od, id, ok: id in p.metres }).toEqual({ od: p.od, id, ok: true });
+      if (!p.metres) continue;
+      const m = p.metres;
+      for (const id of HILL_GROUPS.flatMap((g) => g.ids)) expect({ od: p.od, id, ok: id in m }).toEqual({ od: p.od, id, ok: true });
     }
+  });
+
+  it("od 29.11 wiatr nie daje punktów, a wszystkie skoki na skoczni mają to samo ziarno; 28.11 bez zmian", () => {
+    expect(windScore("2026-11-29", "own-35", 300, 120, 2)).toEqual({ windMPerS: 2, windPoints: 0, pointsWithWind: 120 });
+    expect(windCounts("2026-11-29")).toBe(false);
+    expect(windCounts("2026-11-28")).toBe(true);
+    expect([1, 2, 10].map((n) => windSeedJump("2026-11-29", n))).toEqual([1, 1, 1]);
+    expect([1, 2, 10].map((n) => windSeedJump("2026-11-28", n))).toEqual([1, 2, 10]);
+    expect(windSeedJump("2026-11-20", 4)).toBe(4);
   });
 
   it("przed 26.11 wiatr nie daje punktów", () => {
@@ -50,7 +61,7 @@ describe("punkty za wiatr (skoki dnia od 26.11.2026)", () => {
     const file = new URL("./test-support/jump-set-wind.json", import.meta.url);
     const set = JSON.parse(readFileSync(new URL("./test-support/jump-set.json", import.meta.url), "utf8")) as SetJump[];
     const wind = set.map((j) => {
-      const r = checkJump(j.hillId, j.seed, j.inputs, "2099-01-01");
+      const r = checkJump(j.hillId, j.seed, j.inputs, "2026-11-28");
       return "error" in r ? null : { windMPerS: r.windMPerS, windPoints: r.windPoints, pointsWithWind: r.pointsWithWind };
     });
     if (process.env["D2JSP_WRITE_SET"] === "1") writeFileSync(file, JSON.stringify(wind, null, 1) + "\n");

@@ -12,10 +12,15 @@ interface WindMetres {
   tail: number;
 }
 
-/** Przeliczniki obowiązujące od dnia `od` (czas polski) do następnego okresu; przed pierwszym wiatr nie daje punktów. */
+/**
+ * Zasady wiatru od dnia `od` (czas polski) do następnego okresu; przed pierwszym wiatr nie daje punktów, a każdy skok
+ * ma inny wiatr. `metres` null: wiatr nie daje punktów. `oneWindPerHill`: wszystkie skoki na skoczni dnia mają ten sam
+ * wiatr (ziarno bez numeru skoku, serwer lotnik telemark.js seedOf).
+ */
 interface WindPeriod {
   od: string;
-  metres: Readonly<Record<string, WindMetres>>;
+  metres: Readonly<Record<string, WindMetres>> | null;
+  oneWindPerHill: boolean;
 }
 
 /**
@@ -69,12 +74,16 @@ const scaledByGroup = (m: Readonly<Record<string, WindMetres>>, factors: readonl
 /**
  * Start: skoki dnia od 26.11.2026 (Mateusz 25.11: „gdy jest nowy dzień, gdy są nowe skocznie”); 27.11 wg graczy (za
  * mocno, skargi graczy 27.11); od 28.11 znów pomiar komputerem (Mateusz 27.11: „Tak, wracamy”; odtworzenie skoków
- * graczy z innym wiatrem dało mniej metrów niż komputer, docs/plan_wiatr_punkty.md „Rozliczenie” 27.11).
+ * graczy z innym wiatrem dało mniej metrów niż komputer, docs/plan_wiatr_punkty.md „Rozliczenie” 27.11). Od 29.11
+ * jeden wiatr na skocznię dnia i bez punktów za wiatr (Mateusz 28.11: „10 skoków na pierwszej skoczni miało zawsze te
+ * same warunki”, „Nie ma odejmowania punktów za wiatr”). Powrót do punktów i różnego wiatru: nowy okres z
+ * `metres: MEASURED_2511, oneWindPerHill: false` od wybranego dnia.
  */
 export const WIND_PERIODS: readonly WindPeriod[] = [
-  { od: "2026-11-26", metres: MEASURED_2511 },
-  { od: "2026-11-27", metres: scaledByGroup(MEASURED_2511, PLAYERS_2611) },
-  { od: "2026-11-28", metres: MEASURED_2511 },
+  { od: "2026-11-26", metres: MEASURED_2511, oneWindPerHill: false },
+  { od: "2026-11-27", metres: scaledByGroup(MEASURED_2511, PLAYERS_2611), oneWindPerHill: false },
+  { od: "2026-11-28", metres: MEASURED_2511, oneWindPerHill: false },
+  { od: "2026-11-29", metres: null, oneWindPerHill: true },
 ];
 
 /** Punkty za metr jak w punktach gry (src/sim/jump-logic.ts distancePoints). */
@@ -84,13 +93,20 @@ export function pointsPerMetre(kPointM: number): number {
   return 1.2;
 }
 
-/** Czy w dniu `day` wiatr daje punkty (od pierwszego okresu); wcześniej gra nie pokazuje punktów za wiatr. */
-export const windCounts = (day: string): boolean => WIND_PERIODS.some((p) => p.od <= day);
-
-function metresOn(day: string, hillId: string): WindMetres | null {
+function periodOn(day: string): WindPeriod | null {
   let found: WindPeriod | null = null;
   for (const p of WIND_PERIODS) if (p.od <= day) found = p;
-  return found?.metres[hillId] ?? null;
+  return found;
+}
+
+/** Czy w dniu `day` wiatr daje punkty; gdy nie, gra nie pokazuje punktów za wiatr. */
+export const windCounts = (day: string): boolean => (periodOn(day)?.metres ?? null) !== null;
+
+/** Numer skoku do ziarna wiatru skoku `n` dnia `day`: przy jednym wietrze na skocznię zawsze 1. */
+export const windSeedJump = (day: string, n: number): number => (periodOn(day)?.oneWindPerHill ? 1 : n);
+
+function metresOn(day: string, hillId: string): WindMetres | null {
+  return periodOn(day)?.metres?.[hillId] ?? null;
 }
 
 /** Wynik skoku z wiatrem: średni wiatr z lotu (m/s, + w plecy), punkty za wiatr i suma (dziesiąte części, ≥ 0). */

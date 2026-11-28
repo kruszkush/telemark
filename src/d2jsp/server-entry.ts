@@ -6,6 +6,7 @@ import { OWN_HILLS } from "../game/hill-choice";
 
 export { dailyHillIds, dayOf, HILL_GROUPS } from "./daily";
 export { checkJump, FRAMES_PER_S, MAX_JUMP_FRAMES } from "./jump-check";
+export { windSeedJump } from "./wind-points";
 
 /** Wersja gry, z której zbudowano plik (package.json); skok zapisuje ją jako `sim`. */
 export const SIM_VERSION: string = import.meta.env.GAME_VERSION;
