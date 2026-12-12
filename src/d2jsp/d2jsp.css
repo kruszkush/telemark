@@ -85,6 +85,18 @@
 .d2-table-box.d2-guest {
   max-height: 8.9em;
 }
+/*
+ * Komputer (myszka, okno wyższe niż telefon poziomo): wszyscy gracze bez okienka, ekran rośnie i najwyżej przewija
+ * się cały (Mateusz 12.12: „żeby nie trzeba było scrollować”). Telefon zostaje z okienkiem, żeby skocznie nie uciekały
+ * pod długą listę.
+ */
+@media (pointer: fine) and (min-height: 561px) {
+  .d2-table-box,
+  .d2-table-box.d2-guest {
+    max-height: none;
+    overflow-y: visible;
+  }
+}
 .d2-table-box thead th {
   position: sticky;
   top: 0;
