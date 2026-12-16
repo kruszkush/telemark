@@ -1,0 +1,187 @@
+/* CSS strony licznika postów (d2jsp-licznik docs/index.html, wersja 15.8), skopiowany raz 16.12.2026 */
+:root{--bg:#f6f5f2;--card:#fff;--ink:#1d1d1b;--mute:#6b6a66;--line:#e4e2dc;--acc:#b4441f;--bar:#d9825f;
+ --gold:#c9961a;--gold2:#f3d46b;--goldbg:#fff8e3;--goldline:#efd89a;--silver:#9aa0a6;--bronze:#b3713f}
+@media (prefers-color-scheme:dark){:root{--bg:#141413;--card:#1e1e1c;--ink:#ecebe6;--mute:#9a9892;--line:#33322f;--acc:#e0764f;--bar:#a9573a;
+ --gold:#e6b93a;--gold2:#ffe38a;--goldbg:#2a2415;--goldline:#5a4a1f;--silver:#b8bdc2;--bronze:#cf8a55}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1200px;margin:0 auto;padding:24px 16px 48px;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}aside{order:-1}}
+.vtop{display:none}@media (max-width:900px){.vtop{display:block;text-align:right;font-size:11px;color:var(--mute);padding:4px 12px 0}} /* telefon: wersja na samej górze */
+@media (max-width:560px){.crownb{display:block;margin-left:0}td{overflow-wrap:anywhere}} /* telefon: nic nie rozpycha strony w bok */
+h1{font-size:24px;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 20px;font-size:13px}
+.crownb{margin-left:6px;font-size:11px;color:var(--gold);white-space:nowrap}
+.ranges{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:16px}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px;border-radius:999px;cursor:pointer}
+button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+input{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:5px 8px;border-radius:8px;max-width:100%}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.tile b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+.tile span{color:var(--mute);font-size:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:16px}
+.card h2{font-size:15px;margin:0 0 10px}
+.bars{display:flex;align-items:flex-end;gap:4px;height:170px}
+.bars .col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.bars .v{font-size:11px;color:var(--mute);font-variant-numeric:tabular-nums;margin-bottom:3px}
+.bars .b{width:100%;max-width:46px;background:var(--bar);border-radius:4px 4px 0 0;min-height:2px}
+.bars .d{font-size:11px;color:var(--mute);margin-top:5px;white-space:nowrap;line-height:1.2;text-align:center}
+.bars .d i{font-style:normal;display:block;font-size:10px;opacity:.8}
+.bars .col.today .b{opacity:.55}
+.wk{font-size:13px;color:var(--mute);margin-top:2px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:500;font-size:12px}
+td.n,th.n{text-align:right}
+a{color:var(--ink);text-decoration:none}a:hover{color:var(--acc)}
+.share{height:6px;background:var(--bar);border-radius:3px;min-width:2px}
+.w{width:26%}
+@media (max-width:560px){.w{display:none}}
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.head h2{margin:0}
+/* dominacja lidera: przewaga nad 2. miejscem >= prog zakresu (DOM) — świeci tylko wiersz lidera: złota pulsująca ramka + przelatujący błysk; w trakcie gry stoi */
+#rankCard.dom tr.lead{background:linear-gradient(100deg,var(--goldbg) 35%,rgba(255,227,138,.55) 50%,var(--goldbg) 65%) 0 0/300% 100%}
+@property --gc{syntax:'<color>';inherits:true;initial-value:#efd89a} /* kolor ramki lidera (animowany); ramka z cieni, bo obramowania komórek zlewały się z liniami tabeli */
+#rankCard.dom tr.lead{--gc:var(--goldline);animation:domShine 3.2s linear infinite,domPulse 2.4s ease-in-out infinite}
+#rankCard.dom tr.lead{outline:1px solid var(--gc);outline-offset:-1px;box-shadow:0 0 8px 1px color-mix(in srgb,var(--gc) 55%,transparent);position:relative;z-index:1} /* ramka + niewielki cień w kolorze ramki */
+#rankCard.dom tr.lead td{border-bottom-color:transparent}
+#rankCard.dom tr.lead td.n:nth-child(3){color:var(--gold);font-weight:600}
+.rav{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;margin-right:6px;vertical-align:middle;background:var(--line) center/cover;font-size:11px;line-height:1;color:var(--mute);font-weight:600} /* mały awatar w rankingu */
+.champ .rav.champav{width:30px;height:30px;font-size:14px;margin-right:8px;position:relative;top:-2px;border:2px solid var(--gold);box-shadow:0 0 8px rgba(201,150,26,.45)} /* awatar mistrza */
+#champM .rav.champav{border-color:#8a4fd6;box-shadow:0 0 8px rgba(155,93,229,.55)}#champY .rav.champav{border-color:#2a8fb8;box-shadow:0 0 8px rgba(63,176,216,.55)}
+#rankCard{position:relative}#lsnow{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:inherit;z-index:2}
+#lsnow i{position:absolute;top:0;width:20px;height:20px;border-radius:50%;background:var(--line) center/cover;opacity:0;animation:lfall var(--t) linear forwards;will-change:transform,opacity}
+@keyframes lfall{0%{opacity:0;transform:translate(0,0) rotate(0)}10%{opacity:.85}80%{opacity:.6}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--r))}} /* awatary lidera opadają jak płatki śniegu */
+.domtag{margin-left:6px;font-size:11px;padding:1px 6px;border-radius:6px;background:var(--gold);color:#fff;white-space:nowrap}
+.wch a{color:var(--gold)!important;font-weight:600}
+.wtag{margin-left:6px;font-size:11px;padding:1px 7px;border-radius:9px;background:rgba(201,150,26,.15);color:var(--gold);border:1px solid rgba(201,150,26,.4);white-space:nowrap}.wtag svg{vertical-align:-2px} /* aktualny mistrz tygodnia w rankingu */
+.mtag{margin-left:6px;font-size:11px;padding:1px 7px;border-radius:9px;background:rgba(155,93,229,.15);color:#b98cff;border:1px solid rgba(155,93,229,.5);white-space:nowrap}.mtag svg{vertical-align:-2px} /* panujący mistrz miesiąca w rankingu */
+@keyframes domPulse{0%,100%{--gc:var(--goldline)}50%{--gc:color-mix(in srgb,var(--goldline) 65%,var(--gold))}}
+@keyframes domShine{from{background-position:100% 0}to{background-position:0 0}}
+body.playing #rankCard.dom tr.lead,body.playing #rankCard.dom tr.lead td{animation:none}
+.champ .domrow{position:relative;border-radius:6px;padding:0 6px;align-items:center;margin-left:-6px;margin-right:-6px;background:linear-gradient(100deg,transparent 35%,var(--ds) 50%,transparent 65%) 0 0/300% 100%;animation:cdS 3.2s linear infinite} /* 1. miejsce w karcie mistrza przy dużej przewadze (CUPDOM) */
+.champ .ld.domrow .dt{font-size:10.5px;line-height:17px;padding:0 7px;vertical-align:1px;background:color-mix(in srgb,var(--dc) 30%,transparent);color:color-mix(in srgb,var(--dc) 45%,#fff);font-weight:500}
+.champ .who.domrow{display:inline-block;margin:2px auto;padding:0 10px}
+.champ .dt{display:inline-block;margin-left:6px;font-size:11px;padding:0 6px;border-radius:6px;background:var(--dc);color:#fff;font-weight:600;white-space:nowrap;vertical-align:middle}
+@keyframes cdP{0%,100%{border-color:var(--dl)}50%{border-color:var(--dc)}}@keyframes cdS{from{background-position:100% 0}to{background-position:0 0}}
+#champ.dom{border-color:var(--dc);animation:cwP 2.4s ease-in-out infinite} /* mistrz tygodnia: świeci cała karta */
+#champ.dom::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:30%;pointer-events:none;background:linear-gradient(100deg,transparent,var(--ds),transparent);animation:cwS 3.2s linear infinite}
+#champ.dom .dt{margin:8px 0 0;font-size:12px;padding:2px 10px}
+@keyframes cwP{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 18px 2px var(--dg)}}@keyframes cwS{to{left:140%}}
+body.playing #champ.dom,body.playing #champ.dom::after{animation:none}
+#champ{--dl:var(--goldline);--dc:#c9961a;--dg:rgba(230,185,58,.55);--ds:rgba(255,227,138,.3)}
+#champM{--dl:rgba(155,93,229,.35);--dc:#8a4fd6;--dg:rgba(155,93,229,.55);--ds:rgba(206,170,255,.3)}
+#champY{--dl:rgba(63,170,210,.35);--dc:#2a8fb8;--dg:rgba(63,176,216,.55);--ds:rgba(170,230,250,.3)}
+body.playing .champ .domrow{animation:none}
+@media (prefers-reduced-motion:reduce){.champ .domrow{animation:none}}
+@media (prefers-reduced-motion:reduce){#rankCard.dom tr.lead,#rankCard.dom tr.lead td{animation:none}}
+/* puchary */
+aside{position:sticky;top:16px}
+@media (max-width:900px){aside{position:static}}
+.cup{width:1em;height:1em;vertical-align:-.12em;display:inline-block}
+.mini .cup+.cup{margin-left:2px}
+.mini{margin-left:6px;font-size:13px;color:var(--gold);font-weight:600;white-space:nowrap;cursor:default}
+.champ{position:relative;overflow:hidden;background:linear-gradient(160deg,var(--goldbg),var(--card) 70%);border:1px solid var(--goldline);border-radius:16px;padding:18px 16px 16px;text-align:center;margin-bottom:14px}
+.champ .big{width:84px;height:84px;filter:drop-shadow(0 6px 10px rgba(201,150,26,.35));animation:float 3.5s ease-in-out infinite;will-change:transform}
+@keyframes float{50%{transform:translateY(-4px) rotate(-2deg)}}
+@media (prefers-reduced-motion:reduce){.champ .big{animation:none}}
+.champ .lab{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-top:6px}
+.champ .who{font-size:22px;font-weight:700;margin:2px 0;word-break:break-word}
+.champ .who a{color:var(--ink);text-decoration:none}
+.champ .meta{color:var(--mute);font-size:13px}
+.champ::before{content:"";position:absolute;inset:-40% -20% auto;height:120%;background:radial-gradient(closest-side,rgba(243,212,107,.35),transparent);pointer-events:none}
+.side h3{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:0 0 8px;font-weight:600}
+.race li,.hist li,.fame li{list-style:none;display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.race,.hist,.fame{margin:0;padding:0}
+.race li:last-child,.hist li:last-child,.fame li:last-child{border:0}
+.pos{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff;flex:none}
+.p1{background:var(--gold)}.p2{background:var(--silver)}.p3{background:var(--bronze)}
+.grow{flex:1;min-width:0}
+.grow .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track{height:4px;border-radius:2px;background:var(--line);margin-top:3px}
+.track i{display:block;height:100%;border-radius:2px;background:var(--gold)}
+.num{font-variant-numeric:tabular-nums;color:var(--mute);font-size:13px;white-space:nowrap}
+.hist .dt{color:var(--mute);font-size:12px;width:92px;flex:none;line-height:1.25}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.duo.stack{grid-template-columns:1fr}
+.duo.stack .champ2{display:grid;grid-template-columns:56px 1fr;column-gap:12px;text-align:left;align-items:center;padding:12px 14px}
+.duo.stack .champ2 .mid{grid-row:span 9;width:52px;height:52px;align-self:start}
+.duo.stack .champ2 .lab2{margin-top:0}
+.champ2{border-radius:14px;padding:12px 10px;text-align:center;border:1px solid var(--line);background:var(--card);min-width:0}
+.champ2.cm{background:linear-gradient(160deg,rgba(155,93,229,.14),var(--card) 75%);border-color:rgba(155,93,229,.35)}
+.champ2.cy{background:linear-gradient(160deg,rgba(63,170,210,.16),var(--card) 75%);border-color:rgba(63,170,210,.4)}
+.champ2 .mid{width:44px;height:44px}
+.lab2{font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;margin-top:4px}
+.lab2.lm{color:#9b5de5}.lab2.ly{color:#2f9ec7}
+.who2{font-weight:700;font-size:15px;margin:2px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who2.tbd{color:var(--mute);font-weight:500;font-style:italic;font-size:14px}
+.champ2 .meta{color:var(--mute);font-size:12px}
+.champ2 .lead{font-size:12px;margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)}
+.fame .mini{margin-left:8px}
+.empty{color:var(--mute);font-size:13px}
+.note{color:var(--mute);font-size:12px;margin:8px 0 0}
+.pie{position:fixed;z-index:50;width:340px;max-width:calc(100vw - 16px);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:0 12px 32px rgba(0,0,0,.25);pointer-events:none}
+.pie[hidden]{display:none}
+.pie h4{margin:0 0 8px;font-size:13px;font-weight:600;text-align:center}
+.pie .ring{position:relative;width:280px;height:280px;max-width:100%;aspect-ratio:1;margin:0 auto}
+.pie .ring svg{width:100%;height:100%;display:block}
+.pie .av{position:absolute;width:44px;height:44px;border-radius:50%;transform:translate(-50%,-50%);border:3px solid;background:var(--card) center/cover no-repeat;display:grid;place-items:center;font-weight:700;font-size:15px;color:var(--ink)}
+.pie .mid{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:12px;color:var(--mute);pointer-events:none}
+.pie .mid b{display:block;font-size:30px;color:var(--ink)}
+.pie ul{list-style:none;margin:10px 0 0;padding:0;font-size:13px}
+.pie li{display:flex;align-items:center;gap:6px;padding:2px 0}
+.pie li i{width:10px;height:10px;border-radius:3px;flex:none}
+.pie li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pie li em{font-style:normal;color:var(--mute);font-variant-numeric:tabular-nums}
+.bars .col{cursor:pointer}.bars .col:hover .b{filter:brightness(1.15)}
+.champ2 .ld{display:flex;justify-content:space-between;gap:6px;text-align:left;margin-top:2px}
+.champ2 .ldn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.champ2 .ldv{font-variant-numeric:tabular-nums;white-space:nowrap}
+.champ2 .ldv em{font-style:normal;color:var(--mute);margin-left:4px;font-size:11px}
+.champ.cm{background:linear-gradient(160deg,rgba(155,93,229,.16),var(--card) 70%);border-color:rgba(155,93,229,.4)}
+.champ.cm::before{background:radial-gradient(closest-side,rgba(190,140,255,.28),transparent)}
+.champ.cm .lab{color:#a46ff0}.champ.cm .big{filter:drop-shadow(0 6px 10px rgba(123,63,209,.35))}
+.champ.cy{background:linear-gradient(160deg,rgba(63,170,210,.18),var(--card) 70%);border-color:rgba(63,170,210,.45)}
+.champ.cy::before{background:radial-gradient(closest-side,rgba(127,217,240,.3),transparent)}
+.champ.cy .lab{color:#3fb0d8}.champ.cy .big{filter:drop-shadow(0 6px 10px rgba(42,143,184,.35))}
+.champ .who.tbd{color:var(--mute);font-weight:500;font-style:italic;font-size:18px}
+.champ .lead{font-size:13px;margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);position:relative}
+.champ .lead>span{color:var(--mute);font-size:12px}
+.champ .ld{display:flex;justify-content:space-between;gap:6px;text-align:left;margin-top:3px}
+.champ .ldn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.champ .ldv{font-variant-numeric:tabular-nums;white-space:nowrap}
+.ystar{color:#3fb0d8;margin-left:4px;text-shadow:0 0 6px rgba(63,176,216,.6);cursor:default}
+.reign a,.reign{color:#b98cff!important;font-weight:700;text-shadow:0 0 8px rgba(155,93,229,.75)}
+.cup.fire{width:1em;height:1.22em;vertical-align:-.2em;overflow:visible}
+.cup.fire .fl{transform-origin:32px 12px;animation:flick .4s ease-in-out infinite alternate}
+@keyframes flick{from{transform:scale(.9,.84) skewX(-3deg)}to{transform:scale(1.06,1.1) skewX(3deg)}}
+@media (prefers-reduced-motion:reduce){.cup.fire .fl{animation:none}}
+/* historia w panelu: lista okresów, po kliknięciu tabela końcowa */
+.hhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}.hhead h3{margin:0}
+.htabs{display:flex;gap:4px}
+.htabs button,.hmore{font:inherit;font-size:12px;padding:3px 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer}
+.htabs button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.hist li[data-k]{cursor:pointer}.hist li[data-k]:hover .dt{color:var(--acc)}
+.hch{color:var(--mute);flex:none;transition:transform .15s}.hist li.on .hch{transform:rotate(90deg)}
+.hist li.hopen{display:block;padding:2px 0 10px}
+.hsum{color:var(--mute);font-size:12px;margin:0 0 4px}
+.hopen table{font-size:13px}.hopen td,.hopen th{padding:4px 3px}.hopen td{overflow-wrap:anywhere}
+.hopen tr.hw td{background:var(--goldbg);font-weight:600}.hopen tr.hw.hm td{background:rgba(155,93,229,.12)}.hopen tr.hw.hy td{background:rgba(63,176,216,.12)}
+.hopen .cup{margin-left:4px}
+.hmore{display:block;margin:8px auto 0}.hmore[hidden]{display:none}
+#raceM .track i{background:#9b5de5}#raceY .track i{background:#3fb0d8} /* wyścig w trwającym miesiącu i roku */
+.lavadrop{position:fixed;left:0;top:0;width:2.5px;height:2.5px;border-radius:50%;pointer-events:none;z-index:39}.lavadrop.fm{background:#a86bf0;box-shadow:0 0 3px 1px rgba(155,93,229,.7)}.lavadrop.fw{background:#e0ad2a;box-shadow:0 0 3px 1px rgba(201,150,26,.7)}
+#snowfall{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:38;--sf:#8fb6d9} /* śnieg: drobne płatki nad treścią, pod grą i oknami (z-index 40+) */
+@media (prefers-color-scheme:dark){#snowfall{--sf:#eef6ff}}
+#snowfall i{position:absolute;top:0;left:0;border-radius:50%;background:var(--sf);will-change:transform;contain:layout}
+#snowfall i.f{background:none;border-radius:0;font-style:normal;line-height:1;color:var(--sf)} /* śnieżynka ❄ */
+.legend{max-width:1200px;margin:0 auto;padding:8px 16px 48px}
+.legend h2{font-size:15px;margin:0 0 10px}
+.lg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.lg>div{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.lg .ic{flex:none;width:28px;font-size:22px;text-align:center}
+.lg .ic .reign{font-size:12px}
+.lg p{margin:0;display:flex;flex-direction:column;gap:1px;line-height:1.3}
+.lg b{font-size:14px}.lg p span{color:var(--mute);font-size:12.5px}
+.ver{font-size:12px;font-weight:600;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:1px 8px;vertical-align:middle}

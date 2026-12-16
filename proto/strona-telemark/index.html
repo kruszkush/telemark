@@ -1,0 +1,1062 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Makieta: strona Telemarka</title>
+<style>
+
+:root{--bg:#f6f5f2;--card:#fff;--ink:#1d1d1b;--mute:#6b6a66;--line:#e4e2dc;--acc:#b4441f;--bar:#d9825f;
+ --gold:#c9961a;--gold2:#f3d46b;--goldbg:#fff8e3;--goldline:#efd89a;--silver:#9aa0a6;--bronze:#b3713f}
+@media (prefers-color-scheme:dark){:root{--bg:#141413;--card:#1e1e1c;--ink:#ecebe6;--mute:#9a9892;--line:#33322f;--acc:#e0764f;--bar:#a9573a;
+ --gold:#e6b93a;--gold2:#ffe38a;--goldbg:#2a2415;--goldline:#5a4a1f;--silver:#b8bdc2;--bronze:#cf8a55}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1200px;margin:0 auto;padding:24px 16px 48px;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}aside{order:-1}}
+.vtop{display:none}@media (max-width:900px){.vtop{display:block;text-align:right;font-size:11px;color:var(--mute);padding:4px 12px 0}} /* telefon: wersja na samej górze */
+@media (max-width:560px){.crownb{display:block;margin-left:0}td{overflow-wrap:anywhere}} /* telefon: nic nie rozpycha strony w bok */
+h1{font-size:24px;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 20px;font-size:13px}
+.crownb{margin-left:6px;font-size:11px;color:var(--gold);white-space:nowrap}
+.ranges{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:16px}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px;border-radius:999px;cursor:pointer}
+button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+input{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:5px 8px;border-radius:8px;max-width:100%}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.tile b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+.tile span{color:var(--mute);font-size:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:16px}
+.card h2{font-size:15px;margin:0 0 10px}
+.bars{display:flex;align-items:flex-end;gap:4px;height:170px}
+.bars .col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.bars .v{font-size:11px;color:var(--mute);font-variant-numeric:tabular-nums;margin-bottom:3px}
+.bars .b{width:100%;max-width:46px;background:var(--bar);border-radius:4px 4px 0 0;min-height:2px}
+.bars .d{font-size:11px;color:var(--mute);margin-top:5px;white-space:nowrap;line-height:1.2;text-align:center}
+.bars .d i{font-style:normal;display:block;font-size:10px;opacity:.8}
+.bars .col.today .b{opacity:.55}
+.wk{font-size:13px;color:var(--mute);margin-top:2px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:500;font-size:12px}
+td.n,th.n{text-align:right}
+a{color:var(--ink);text-decoration:none}a:hover{color:var(--acc)}
+.share{height:6px;background:var(--bar);border-radius:3px;min-width:2px}
+.w{width:26%}
+@media (max-width:560px){.w{display:none}}
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.head h2{margin:0}
+/* dominacja lidera: przewaga nad 2. miejscem >= prog zakresu (DOM) — świeci tylko wiersz lidera: złota pulsująca ramka + przelatujący błysk; w trakcie gry stoi */
+#rankCard.dom tr.lead{background:linear-gradient(100deg,var(--goldbg) 35%,rgba(255,227,138,.55) 50%,var(--goldbg) 65%) 0 0/300% 100%}
+@property --gc{syntax:'<color>';inherits:true;initial-value:#efd89a} /* kolor ramki lidera (animowany); ramka z cieni, bo obramowania komórek zlewały się z liniami tabeli */
+#rankCard.dom tr.lead{--gc:var(--goldline);animation:domShine 3.2s linear infinite,domPulse 2.4s ease-in-out infinite}
+#rankCard.dom tr.lead{outline:1px solid var(--gc);outline-offset:-1px;box-shadow:0 0 8px 1px color-mix(in srgb,var(--gc) 55%,transparent);position:relative;z-index:1} /* ramka + niewielki cień w kolorze ramki */
+#rankCard.dom tr.lead td{border-bottom-color:transparent}
+#rankCard.dom tr.lead td.n:nth-child(3){color:var(--gold);font-weight:600}
+.rav{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;margin-right:6px;vertical-align:middle;background:var(--line) center/cover;font-size:11px;line-height:1;color:var(--mute);font-weight:600} /* mały awatar w rankingu */
+.champ .rav.champav{width:30px;height:30px;font-size:14px;margin-right:8px;position:relative;top:-2px;border:2px solid var(--gold);box-shadow:0 0 8px rgba(201,150,26,.45)} /* awatar mistrza */
+#champM .rav.champav{border-color:#8a4fd6;box-shadow:0 0 8px rgba(155,93,229,.55)}#champY .rav.champav{border-color:#2a8fb8;box-shadow:0 0 8px rgba(63,176,216,.55)}
+#rankCard{position:relative}#lsnow{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:inherit;z-index:2}
+#lsnow i{position:absolute;top:0;width:20px;height:20px;border-radius:50%;background:var(--line) center/cover;opacity:0;animation:lfall var(--t) linear forwards;will-change:transform,opacity}
+@keyframes lfall{0%{opacity:0;transform:translate(0,0) rotate(0)}10%{opacity:.85}80%{opacity:.6}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--r))}} /* awatary lidera opadają jak płatki śniegu */
+.domtag{margin-left:6px;font-size:11px;padding:1px 6px;border-radius:6px;background:var(--gold);color:#fff;white-space:nowrap}
+.wch a{color:var(--gold)!important;font-weight:600}
+.wtag{margin-left:6px;font-size:11px;padding:1px 7px;border-radius:9px;background:rgba(201,150,26,.15);color:var(--gold);border:1px solid rgba(201,150,26,.4);white-space:nowrap}.wtag svg{vertical-align:-2px} /* aktualny mistrz tygodnia w rankingu */
+.mtag{margin-left:6px;font-size:11px;padding:1px 7px;border-radius:9px;background:rgba(155,93,229,.15);color:#b98cff;border:1px solid rgba(155,93,229,.5);white-space:nowrap}.mtag svg{vertical-align:-2px} /* panujący mistrz miesiąca w rankingu */
+@keyframes domPulse{0%,100%{--gc:var(--goldline)}50%{--gc:color-mix(in srgb,var(--goldline) 65%,var(--gold))}}
+@keyframes domShine{from{background-position:100% 0}to{background-position:0 0}}
+body.playing #rankCard.dom tr.lead,body.playing #rankCard.dom tr.lead td{animation:none}
+.champ .domrow{position:relative;border-radius:6px;padding:0 6px;align-items:center;margin-left:-6px;margin-right:-6px;background:linear-gradient(100deg,transparent 35%,var(--ds) 50%,transparent 65%) 0 0/300% 100%;animation:cdS 3.2s linear infinite} /* 1. miejsce w karcie mistrza przy dużej przewadze (CUPDOM) */
+.champ .ld.domrow .dt{font-size:10.5px;line-height:17px;padding:0 7px;vertical-align:1px;background:color-mix(in srgb,var(--dc) 30%,transparent);color:color-mix(in srgb,var(--dc) 45%,#fff);font-weight:500}
+.champ .who.domrow{display:inline-block;margin:2px auto;padding:0 10px}
+.champ .dt{display:inline-block;margin-left:6px;font-size:11px;padding:0 6px;border-radius:6px;background:var(--dc);color:#fff;font-weight:600;white-space:nowrap;vertical-align:middle}
+@keyframes cdP{0%,100%{border-color:var(--dl)}50%{border-color:var(--dc)}}@keyframes cdS{from{background-position:100% 0}to{background-position:0 0}}
+#champ.dom{border-color:var(--dc);animation:cwP 2.4s ease-in-out infinite} /* mistrz tygodnia: świeci cała karta */
+#champ.dom::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:30%;pointer-events:none;background:linear-gradient(100deg,transparent,var(--ds),transparent);animation:cwS 3.2s linear infinite}
+#champ.dom .dt{margin:8px 0 0;font-size:12px;padding:2px 10px}
+@keyframes cwP{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 18px 2px var(--dg)}}@keyframes cwS{to{left:140%}}
+body.playing #champ.dom,body.playing #champ.dom::after{animation:none}
+#champ{--dl:var(--goldline);--dc:#c9961a;--dg:rgba(230,185,58,.55);--ds:rgba(255,227,138,.3)}
+#champM{--dl:rgba(155,93,229,.35);--dc:#8a4fd6;--dg:rgba(155,93,229,.55);--ds:rgba(206,170,255,.3)}
+#champY{--dl:rgba(63,170,210,.35);--dc:#2a8fb8;--dg:rgba(63,176,216,.55);--ds:rgba(170,230,250,.3)}
+body.playing .champ .domrow{animation:none}
+@media (prefers-reduced-motion:reduce){.champ .domrow{animation:none}}
+@media (prefers-reduced-motion:reduce){#rankCard.dom tr.lead,#rankCard.dom tr.lead td{animation:none}}
+/* puchary */
+aside{position:sticky;top:16px}
+@media (max-width:900px){aside{position:static}}
+.cup{width:1em;height:1em;vertical-align:-.12em;display:inline-block}
+.mini .cup+.cup{margin-left:2px}
+.mini{margin-left:6px;font-size:13px;color:var(--gold);font-weight:600;white-space:nowrap;cursor:default}
+.champ{position:relative;overflow:hidden;background:linear-gradient(160deg,var(--goldbg),var(--card) 70%);border:1px solid var(--goldline);border-radius:16px;padding:18px 16px 16px;text-align:center;margin-bottom:14px}
+.champ .big{width:84px;height:84px;filter:drop-shadow(0 6px 10px rgba(201,150,26,.35));animation:float 3.5s ease-in-out infinite;will-change:transform}
+@keyframes float{50%{transform:translateY(-4px) rotate(-2deg)}}
+@media (prefers-reduced-motion:reduce){.champ .big{animation:none}}
+.champ .lab{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-top:6px}
+.champ .who{font-size:22px;font-weight:700;margin:2px 0;word-break:break-word}
+.champ .who a{color:var(--ink);text-decoration:none}
+.champ .meta{color:var(--mute);font-size:13px}
+.champ::before{content:"";position:absolute;inset:-40% -20% auto;height:120%;background:radial-gradient(closest-side,rgba(243,212,107,.35),transparent);pointer-events:none}
+.side h3{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:0 0 8px;font-weight:600}
+.race li,.hist li,.fame li{list-style:none;display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.race,.hist,.fame{margin:0;padding:0}
+.race li:last-child,.hist li:last-child,.fame li:last-child{border:0}
+.pos{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff;flex:none}
+.p1{background:var(--gold)}.p2{background:var(--silver)}.p3{background:var(--bronze)}
+.grow{flex:1;min-width:0}
+.grow .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track{height:4px;border-radius:2px;background:var(--line);margin-top:3px}
+.track i{display:block;height:100%;border-radius:2px;background:var(--gold)}
+.num{font-variant-numeric:tabular-nums;color:var(--mute);font-size:13px;white-space:nowrap}
+.hist .dt{color:var(--mute);font-size:12px;width:92px;flex:none;line-height:1.25}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.duo.stack{grid-template-columns:1fr}
+.duo.stack .champ2{display:grid;grid-template-columns:56px 1fr;column-gap:12px;text-align:left;align-items:center;padding:12px 14px}
+.duo.stack .champ2 .mid{grid-row:span 9;width:52px;height:52px;align-self:start}
+.duo.stack .champ2 .lab2{margin-top:0}
+.champ2{border-radius:14px;padding:12px 10px;text-align:center;border:1px solid var(--line);background:var(--card);min-width:0}
+.champ2.cm{background:linear-gradient(160deg,rgba(155,93,229,.14),var(--card) 75%);border-color:rgba(155,93,229,.35)}
+.champ2.cy{background:linear-gradient(160deg,rgba(63,170,210,.16),var(--card) 75%);border-color:rgba(63,170,210,.4)}
+.champ2 .mid{width:44px;height:44px}
+.lab2{font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;margin-top:4px}
+.lab2.lm{color:#9b5de5}.lab2.ly{color:#2f9ec7}
+.who2{font-weight:700;font-size:15px;margin:2px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who2.tbd{color:var(--mute);font-weight:500;font-style:italic;font-size:14px}
+.champ2 .meta{color:var(--mute);font-size:12px}
+.champ2 .lead{font-size:12px;margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)}
+.fame .mini{margin-left:8px}
+.empty{color:var(--mute);font-size:13px}
+.note{color:var(--mute);font-size:12px;margin:8px 0 0}
+.pie{position:fixed;z-index:50;width:340px;max-width:calc(100vw - 16px);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:0 12px 32px rgba(0,0,0,.25);pointer-events:none}
+.pie[hidden]{display:none}
+.pie h4{margin:0 0 8px;font-size:13px;font-weight:600;text-align:center}
+.pie .ring{position:relative;width:280px;height:280px;max-width:100%;aspect-ratio:1;margin:0 auto}
+.pie .ring svg{width:100%;height:100%;display:block}
+.pie .av{position:absolute;width:44px;height:44px;border-radius:50%;transform:translate(-50%,-50%);border:3px solid;background:var(--card) center/cover no-repeat;display:grid;place-items:center;font-weight:700;font-size:15px;color:var(--ink)}
+.pie .mid{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:12px;color:var(--mute);pointer-events:none}
+.pie .mid b{display:block;font-size:30px;color:var(--ink)}
+.pie ul{list-style:none;margin:10px 0 0;padding:0;font-size:13px}
+.pie li{display:flex;align-items:center;gap:6px;padding:2px 0}
+.pie li i{width:10px;height:10px;border-radius:3px;flex:none}
+.pie li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pie li em{font-style:normal;color:var(--mute);font-variant-numeric:tabular-nums}
+.bars .col{cursor:pointer}.bars .col:hover .b{filter:brightness(1.15)}
+.champ2 .ld{display:flex;justify-content:space-between;gap:6px;text-align:left;margin-top:2px}
+.champ2 .ldn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.champ2 .ldv{font-variant-numeric:tabular-nums;white-space:nowrap}
+.champ2 .ldv em{font-style:normal;color:var(--mute);margin-left:4px;font-size:11px}
+.champ.cm{background:linear-gradient(160deg,rgba(155,93,229,.16),var(--card) 70%);border-color:rgba(155,93,229,.4)}
+.champ.cm::before{background:radial-gradient(closest-side,rgba(190,140,255,.28),transparent)}
+.champ.cm .lab{color:#a46ff0}.champ.cm .big{filter:drop-shadow(0 6px 10px rgba(123,63,209,.35))}
+.champ.cy{background:linear-gradient(160deg,rgba(63,170,210,.18),var(--card) 70%);border-color:rgba(63,170,210,.45)}
+.champ.cy::before{background:radial-gradient(closest-side,rgba(127,217,240,.3),transparent)}
+.champ.cy .lab{color:#3fb0d8}.champ.cy .big{filter:drop-shadow(0 6px 10px rgba(42,143,184,.35))}
+.champ .who.tbd{color:var(--mute);font-weight:500;font-style:italic;font-size:18px}
+.champ .lead{font-size:13px;margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);position:relative}
+.champ .lead>span{color:var(--mute);font-size:12px}
+.champ .ld{display:flex;justify-content:space-between;gap:6px;text-align:left;margin-top:3px}
+.champ .ldn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.champ .ldv{font-variant-numeric:tabular-nums;white-space:nowrap}
+.ystar{color:#3fb0d8;margin-left:4px;text-shadow:0 0 6px rgba(63,176,216,.6);cursor:default}
+.reign a,.reign{color:#b98cff!important;font-weight:700;text-shadow:0 0 8px rgba(155,93,229,.75)}
+.cup.fire{width:1em;height:1.22em;vertical-align:-.2em;overflow:visible}
+.cup.fire .fl{transform-origin:32px 12px;animation:flick .4s ease-in-out infinite alternate}
+@keyframes flick{from{transform:scale(.9,.84) skewX(-3deg)}to{transform:scale(1.06,1.1) skewX(3deg)}}
+@media (prefers-reduced-motion:reduce){.cup.fire .fl{animation:none}}
+/* historia w panelu: lista okresów, po kliknięciu tabela końcowa */
+.hhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}.hhead h3{margin:0}
+.htabs{display:flex;gap:4px}
+.htabs button,.hmore{font:inherit;font-size:12px;padding:3px 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer}
+.htabs button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.hist li[data-k]{cursor:pointer}.hist li[data-k]:hover .dt{color:var(--acc)}
+.hch{color:var(--mute);flex:none;transition:transform .15s}.hist li.on .hch{transform:rotate(90deg)}
+.hist li.hopen{display:block;padding:2px 0 10px}
+.hsum{color:var(--mute);font-size:12px;margin:0 0 4px}
+.hopen table{font-size:13px}.hopen td,.hopen th{padding:4px 3px}.hopen td{overflow-wrap:anywhere}
+.hopen tr.hw td{background:var(--goldbg);font-weight:600}.hopen tr.hw.hm td{background:rgba(155,93,229,.12)}.hopen tr.hw.hy td{background:rgba(63,176,216,.12)}
+.hopen .cup{margin-left:4px}
+.hmore{display:block;margin:8px auto 0}.hmore[hidden]{display:none}
+#raceM .track i{background:#9b5de5}#raceY .track i{background:#3fb0d8} /* wyścig w trwającym miesiącu i roku */
+.lavadrop{position:fixed;left:0;top:0;width:2.5px;height:2.5px;border-radius:50%;pointer-events:none;z-index:39}.lavadrop.fm{background:#a86bf0;box-shadow:0 0 3px 1px rgba(155,93,229,.7)}.lavadrop.fw{background:#e0ad2a;box-shadow:0 0 3px 1px rgba(201,150,26,.7)}
+#snowfall{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:38;--sf:#8fb6d9} /* śnieg: drobne płatki nad treścią, pod grą i oknami (z-index 40+) */
+@media (prefers-color-scheme:dark){#snowfall{--sf:#eef6ff}}
+#snowfall i{position:absolute;top:0;left:0;border-radius:50%;background:var(--sf);will-change:transform;contain:layout}
+#snowfall i.f{background:none;border-radius:0;font-style:normal;line-height:1;color:var(--sf)} /* śnieżynka ❄ */
+.legend{max-width:1200px;margin:0 auto;padding:8px 16px 48px}
+.legend h2{font-size:15px;margin:0 0 10px}
+.lg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.lg>div{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.lg .ic{flex:none;width:28px;font-size:22px;text-align:center}
+.lg .ic .reign{font-size:12px}
+.lg p{margin:0;display:flex;flex-direction:column;gap:1px;line-height:1.3}
+.lg b{font-size:14px}.lg p span{color:var(--mute);font-size:12.5px}
+.ver{font-size:12px;font-weight:600;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:1px 8px;vertical-align:middle}
+
+/* --- makieta 2 (16.12): układ starej strony, główna kolumna i prawa kolumna; nowe tylko treści --- */
+.mk{position:sticky;top:0;z-index:50;background:#2b2a27;color:#eee;font-size:12.5px;padding:6px 12px;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.mk b{font-weight:600;color:#ffd27a}.mk button{padding:2px 10px;font-size:12px;background:#3a3935;color:#eee;border-color:#555}.mk button.on{background:#ffd27a;color:#222;border-color:#ffd27a}
+.ex{font-style:italic;opacity:.6}.t-pol .ex{font-style:normal;opacity:1}
+/* tabela pucharów: tabela rankingu postów */
+#cupCard td.n{font-weight:600}#cupCard td.n.z{color:var(--line);font-weight:400}
+#cupCard td.n .cup{margin-right:3px;font-size:15px}
+#cupCard .sh{display:flex;align-items:center;gap:6px}#cupCard .share{background:var(--gold)}
+/* historia: wiersze jak historia postów, tygodnie i miesiące obok siebie */
+/* miesiąc z jego tygodniami to jeden blok; bloki układają się same w dwie równe kolumny */
+.hgrid{column-count:2;column-gap:24px}
+@media (max-width:700px){.hgrid{column-count:1}}
+.hgrid .hist{break-inside:avoid;margin-bottom:10px;border-bottom:1px solid var(--line)}
+.hgrid .hist li.mh{font-weight:600}.hgrid .hist li.mh .dt{color:var(--ink);font-weight:600}
+.hgrid .hist li.wk{font-size:13.5px}
+.hgrid .yr{background:rgba(63,176,216,.1);border-radius:8px;padding:0 8px}
+.hist .cup{font-size:15px;flex:none}
+.hist .nm2{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hist li.none .nm2{color:var(--mute);font-style:italic}
+/* wejście do gry; przy nim mały przycisk karty Telemarka jest zbędny */
+#telemark .tm-head{display:none!important}
+.cta1{position:relative;border-radius:16px;overflow:hidden;margin-bottom:16px;min-height:190px;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:24px 28px;
+ background:linear-gradient(90deg,rgba(10,12,40,.92) 0%,rgba(10,12,40,.7) 45%,rgba(10,12,40,.15) 100%),url(baner.png) right center/cover;color:#fff;box-shadow:0 8px 24px rgba(20,20,60,.25)}
+.cta1 .t{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#f5e050;font-weight:700}
+.cta1 .hs{font-size:22px;font-weight:700;margin:4px 0 2px}.cta1 .hs small{font-size:14px;opacity:.7;font-weight:500;margin-left:3px}
+.cta1 .s{font-size:13.5px;opacity:.8}
+.playbtn{font-size:22px;font-weight:800;letter-spacing:.06em;padding:16px 40px;border-radius:12px;border:0;background:#f5e050;color:#1b1840;box-shadow:0 4px 0 #b59f1c,0 10px 24px rgba(0,0,0,.35);cursor:pointer;white-space:nowrap}
+.playbtn:hover{filter:brightness(1.06)}.playbtn:active{transform:translateY(2px);box-shadow:0 2px 0 #b59f1c}
+.playbtn small{display:block;font-size:11.5px;font-weight:600;letter-spacing:0;opacity:.75;margin-top:2px}
+.cta2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:10px;align-items:stretch;margin-bottom:16px}
+.cta2 .hc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.cta2 .hc .g{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);font-weight:600}
+.cta2 .hc .n{font-size:17px;font-weight:700;margin-top:2px}.cta2 .hc .n small{font-size:12.5px;color:var(--mute);font-weight:500;margin-left:3px}
+.cta2 .hc .r{font-size:12.5px;color:var(--mute);margin-top:2px}
+.cta2 .playbtn{background:var(--acc);color:#fff;box-shadow:0 4px 0 #7d2e13,0 8px 18px rgba(180,68,31,.3);font-size:20px;padding:0 34px}
+.cta2 .playbtn:active{box-shadow:0 2px 0 #7d2e13}
+/* historia: miesiąc jak rok (narty, awatar, nick), tygodnie jako plakietki z awatarem i nickiem */
+.hm{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.hm .ml{display:flex;align-items:center;gap:8px;width:300px;flex:none;font-size:14px;overflow:hidden;white-space:nowrap}
+.hm .ml b{width:104px;flex:none}.hm .ml .cup{font-size:17px;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{display:inline-flex;align-items:center;gap:3px;font-size:12.5px;padding:2px 9px 2px 5px;border-radius:999px;background:var(--goldbg);border:1px solid var(--goldline);white-space:nowrap;max-width:160px;overflow:hidden;text-overflow:ellipsis}
+.chip .rav{width:18px;height:18px;font-size:10px;margin:0 2px 0 0;flex:none}.chip .cup{font-size:14px;flex:none}
+/* pięć tygodni mieści się w jednym wierszu: plakietki zwężają się, długi nick dostaje „…” */
+.hm .chips{flex-wrap:nowrap;min-width:0;flex:1} /* zawsze jedna linia (Mateusz 16.12); w ostateczności długi nick dostaje „…” */
+.wrap,.legend{max-width:var(--szer,1200px)}
+@media (min-width:901px){.wrap{grid-template-columns:minmax(0,1fr) 340px}} /* prawa kolumna +20 px na ▶ przy rekordach */
+/* narty w plakietkach tej samej wielkości co narty roku */
+.chip .cup,.hm .ml .chm .cup{font-size:18px}.chip{padding-top:3px;padding-bottom:3px}.hm .chip{flex:0 1 auto;min-width:0;max-width:190px}
+.chip .n{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.hm .ml{width:270px}
+.who1{display:inline-flex;align-items:center;min-width:0;white-space:nowrap}
+.chip.chm{background:rgba(155,93,229,.1);border-color:rgba(155,93,229,.45);font-weight:600;font-size:13px} /* mistrz miesiąca: ta sama plakietka, fioletowa */
+.hm .ml{width:300px!important}.hm .ml .chm{max-width:190px;min-width:0}
+#rec .r-2 .rec .mm{min-width:62px;text-align:right;box-sizing:border-box} /* ramki metrów równej szerokości */
+#rec .rec li{grid-template-columns:96px minmax(0,1fr) auto 14px;column-gap:6px}
+.rpl{background:none;border:0;padding:0;color:var(--mute);font-size:10px;line-height:1;cursor:pointer;width:14px;text-align:right}
+.rpl:hover{color:var(--acc)}
+/* upiększenia 16.12 */
+#histCard .head h2{font-size:15px;text-transform:none;letter-spacing:0;color:var(--ink)} /* nagłówek jak „Tabela pucharów” (główna kolumna) */
+#cupTab .pos{width:22px;height:22px;font-size:12px} /* miejsca 1–3 w kółkach jak w wyścigach */
+#cupTab tr.lead td{background:linear-gradient(90deg,var(--goldbg),transparent 70%)}
+.chip.chy{background:rgba(63,176,216,.12);border-color:rgba(63,176,216,.5);font-weight:600;font-size:13.5px} /* mistrz roku: ta sama plakietka, niebieska */
+.hy{background:none;padding:4px 0;margin-bottom:2px;border-bottom:1px solid var(--line);border-radius:0}.hy b{width:104px;min-width:0;flex:none;font-size:14px}
+aside{top:46px} /* w makiecie pod paskiem przełączników; na stronie bez paska zostaje 16 px */
+#rec .who1{display:block;overflow:hidden;text-overflow:ellipsis}
+#rec .rec li{padding:3px 0}#rec .rec li.dz{padding:3px 8px}#rec .gh{margin-top:6px} /* cała lista rekordów mieści się w oknie 1920×950 */
+.hb .hm{flex-direction:column;align-items:flex-start;gap:5px}.hb .chips{padding-left:112px}
+/* rekordy skoczni w prawej kolumnie: jedna linia; skocznia cicho, gracz i metry wyraźnie */
+.rec{margin:0 0 6px;padding:0}
+.rec li{list-style:none;display:grid;grid-template-columns:92px minmax(0,1fr) auto;align-items:center;column-gap:8px;padding:5px 0;border-bottom:1px solid var(--line);font-size:14px}
+.rec li:last-child{border:0}
+.rec .hn{color:var(--mute);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rec .hn small{font-size:11px;opacity:.8;margin-left:2px}
+.rec .by{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rec .by .rav{width:18px;height:18px;font-size:10px;margin-right:5px}
+.rec .mm{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap;line-height:1.1}
+.rec .mm .d{display:none} /* data tylko w dymku po najechaniu (Mateusz 16.12) */
+.rec li{cursor:default}.rec li:hover{background:color-mix(in srgb,var(--line) 45%,transparent)}
+/* wersja 1: jeden mocny punkt w wierszu, metry; nick zwykły */
+.r-1 .rec .by{font-weight:400}.r-1 .rec .hn{color:var(--ink);font-size:13px}.r-1 .rec .hn small{color:var(--mute)}
+/* wersja 2: metry w delikatnej ramce, nick zwykły */
+.r-2 .rec .by{font-weight:400}.r-2 .rec .hn{color:var(--ink);font-size:13px}.r-2 .rec .hn small{color:var(--mute)}
+.r-2 .rec .mm{background:color-mix(in srgb,var(--line) 55%,transparent);border-radius:6px;padding:2px 7px;font-weight:600;font-size:13px}
+/* wersja 3: bez awatarów, metry wyraźnie, nick zwykły */
+.r-3 .rec .by{font-weight:400}.r-3 .rec .by .rav{display:none}.r-3 .rec .hn{color:var(--ink);font-size:13px}.r-3 .rec .hn small{color:var(--mute)}
+.rec li.dz{background:var(--goldbg);margin:0 -8px;padding:5px 8px;border-radius:8px;border-bottom-color:transparent}
+.rec li.dz .hn{color:var(--gold);font-weight:700}
+.side .gh{font-size:11px;color:var(--mute);margin:8px 0 0;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+/* tabela pucharów, wersja ikon: narty obok siebie jak w gablocie */
+.shelf{display:flex;flex-wrap:wrap;gap:1px 2px;align-items:center}.shelf .cup{font-size:17px}.shelf .gap{width:8px}
+/* historia 1: tabela jak lista zwycięzców Turnieju Czterech Skoczni */
+.ht{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px}
+.ht th{font-size:11.5px;color:var(--mute);font-weight:500;text-align:left;padding:4px 4px}
+.ht td{padding:6px 4px;border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ht td.mo{font-weight:600;width:110px}.ht td.mc{background:rgba(155,93,229,.08);font-weight:600}.ht th.mc{color:#8a4fd6}
+.ht .rav{width:18px;height:18px;font-size:10px;margin-right:4px}.ht .e{color:var(--line)}
+.hy{display:flex;align-items:center;gap:8px;background:rgba(63,176,216,.1);border-radius:8px;padding:6px 10px;margin-bottom:8px;font-size:14px}
+.hy .cup{font-size:18px}.hy b{min-width:96px}
+/* historia 2: awatary */
+.ha li{list-style:none;display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}.ha{margin:0;padding:0}
+.ha .mo{width:110px;font-weight:600;font-size:13.5px;flex:none}
+.ha .mc{display:flex;align-items:center;gap:6px;width:190px;flex:none;font-weight:600;font-size:14px;overflow:hidden;white-space:nowrap}
+.ha .mc .rav{width:28px;height:28px;border:2px solid #8a4fd6;margin:0}
+.ha .wk{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ha .wk .rav{width:24px;height:24px;border:2px solid var(--gold);margin:0;font-size:11px}
+.ha .wk .lbl{font-size:11px;color:var(--mute);margin-right:2px}
+/* historia 3: jedna linia na miesiąc */
+.h3 li{list-style:none;display:flex;align-items:baseline;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}.h3{margin:0;padding:0}
+.h3 .mo{width:110px;font-weight:600;font-size:13.5px;flex:none}
+.h3 .mc{width:170px;flex:none;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.h3 .wk{color:var(--mute);font-size:13px}.h3 .wk b{color:var(--ink);font-weight:500}.h3 .cup{font-size:14px;vertical-align:-2px}
+.cta1 .hs .h1n{white-space:nowrap}
+/* --- telefon i wąskie okno (16.12): jedna kolumna; komputer powyżej 900 px bez zmian --- */
+@media (max-width:900px){
+ aside{order:0} /* stara strona licznika dawała prawą kolumnę na górę; tu rekordy i Lotnik idą pod historię */
+}
+@media (max-width:640px){
+ .wrap{padding:14px 10px 32px;gap:0}
+ h1{font-size:21px}.sub{font-size:13.5px;margin-bottom:12px}
+ .card{padding:12px}
+ /* baner: napis na górze, przycisk na całą szerokość pod nim */
+ .cta1{flex-direction:column;align-items:stretch;gap:16px;padding:18px 16px 16px;min-height:0;border-radius:14px;
+  background:linear-gradient(180deg,rgba(10,12,40,.9) 0%,rgba(10,12,40,.72) 55%,rgba(10,12,40,.45) 100%),url(baner.png) 70% center/cover}
+ .cta1 .hs{font-size:19px;line-height:1.3;margin:6px 0 4px}.cta1 .hs small{font-size:12.5px}
+ .cta1 .s{font-size:13px}
+ .playbtn{width:100%;padding:13px 16px;font-size:21px}
+ /* tabela pucharów: węższe kolumny, narty zawijają się w swojej komórce */
+ #cupTab th,#cupTab td{padding-left:4px;padding-right:4px}
+ #cupTab th:nth-child(4),#cupTab td:nth-child(4){display:none} /* „Razem” widać po liczbie nart */
+ #cupTab .who1{display:block;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+ .cta1 .left{white-space:nowrap}
+ .shelf .cup{font-size:16px}
+ /* historia: miesiąc i jego mistrz w jednej linii, tygodnie pod spodem zawijane */
+ .hm{flex-direction:column;align-items:stretch;gap:6px;padding:9px 0}
+ .hm .ml{width:auto!important;justify-content:space-between}
+ .hm .ml b{width:auto}
+ .hm .chips{flex-wrap:wrap;gap:5px}
+ .hm .chip{max-width:100%}
+ .hy{justify-content:space-between}.hy b{width:auto}
+ /* rekordy: trochę ciaśniej, nick dalej czytelny */
+ #rec .rec li{grid-template-columns:104px minmax(0,1fr) auto 14px;column-gap:6px;padding:5px 0}
+ #rec .rec li.dz{padding:5px 8px}
+ .mk{font-size:11.5px;gap:6px 10px;padding:5px 10px}.mk span:last-child{display:none}
+}
+@media (max-width:400px){
+ #rec .rec li{grid-template-columns:98px minmax(0,1fr) auto 14px}
+ #rec .rec .by .rav{display:none} /* najwęższy telefon: nick w całości ważniejszy niż awatar */
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--gold2)"/><stop offset="1" stop-color="var(--gold)"/></linearGradient>
+    <symbol id="cup" viewBox="0 0 64 64">
+      <path d="M18 8h28v14c0 9-6 16-14 16S18 31 18 22z" fill="url(#gg)"/>
+      <path d="M18 12H9c0 10 5 15 11 16M46 12h9c0 10-5 15-11 16" fill="none" stroke="var(--gold)" stroke-width="4" stroke-linecap="round"/>
+      <path d="M28 37h8l2 10H26z" fill="var(--gold)"/>
+      <rect x="20" y="47" width="24" height="8" rx="2" fill="url(#gg)"/>
+      <path d="M25 13c0 6 1 11 4 15" stroke="#fff" stroke-opacity=".55" stroke-width="3" fill="none" stroke-linecap="round"/>
+    </symbol>
+    <linearGradient id="gm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9b8ff"/><stop offset="1" stop-color="#7b3fd1"/></linearGradient>
+    <linearGradient id="gy" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6fbff"/><stop offset=".5" stop-color="#7fd9f0"/><stop offset="1" stop-color="#2a8fb8"/></linearGradient>
+    <symbol id="cupM" viewBox="0 0 64 64">
+      <path d="M17 6h30v15c0 10-7 17-15 17S17 31 17 21z" fill="url(#gm)"/>
+      <path d="M17 10H8c0 11 5 16 11 17M47 10h9c0 11-5 16-11 17" fill="none" stroke="#7b3fd1" stroke-width="4" stroke-linecap="round"/>
+      <path d="M28 37h8l2 9H26z" fill="#7b3fd1"/>
+      <path d="M18 46h28l3 10H15z" fill="url(#gm)"/>
+      <path d="M32 13l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4-3.9-3.8 5.4-.8z" fill="#fff" fill-opacity=".9"/>
+    </symbol>
+    <symbol id="cupY" viewBox="0 0 64 64">
+      <path d="M20 2l4 6 8-6 8 6 4-6 2 9H18z" fill="#f3c93a"/>
+      <path d="M16 11h32v12c0 10-7 16-16 16S16 33 16 23z" fill="url(#gy)"/>
+      <path d="M16 14H7c0 11 5 16 11 17M48 14h9c0 11-5 16-11 17" fill="none" stroke="#2a8fb8" stroke-width="4" stroke-linecap="round"/>
+      <path d="M28 38h8l2 8H26z" fill="#2a8fb8"/>
+      <path d="M17 46h30l3 11H14z" fill="url(#gy)"/>
+      <path d="M32 16l6 7-6 9-6-9z" fill="#fff" fill-opacity=".85"/>
+    </symbol>
+    <!-- Narty Telemarka (Mateusz 14.11, szkic telemark/proto/puchary-telemark wersja B; korona roku na tarczy, próba A w korona.html, wybór Mateusza 14.11) -->
+    <g id="skis">
+      <g transform="rotate(-24 32 30)"><rect x="28.5" y="4" width="7" height="46" rx="3.5"/><path d="M28.5 8c0-5 3-7 7-7v7z"/></g>
+      <g transform="rotate(24 32 30)"><rect x="28.5" y="4" width="7" height="46" rx="3.5"/><path d="M35.5 8c0-5-3-7-7-7v7z"/></g>
+    </g>
+    <symbol id="nartyW" viewBox="0 0 64 64">
+      <use href="#skis" fill="url(#gg)" stroke="var(--gold)" stroke-width="1.5"/>
+      <rect x="18" y="49" width="28" height="8" rx="2" fill="url(#gg)"/>
+    </symbol>
+    <symbol id="nartyM" viewBox="0 0 64 64">
+      <use href="#skis" fill="url(#gm)" stroke="#7b3fd1" stroke-width="1.5"/>
+      <circle cx="32" cy="29" r="7.5" fill="#7b3fd1"/>
+      <path d="M32 23.5l1.7 3.4 3.8.6-2.8 2.7.7 3.8-3.4-1.8-3.4 1.8.7-3.8-2.8-2.7 3.8-.6z" fill="#fff"/>
+      <path d="M16 49h32l3 8H13z" fill="url(#gm)"/>
+    </symbol>
+    <symbol id="nartyY" viewBox="0 0 64 64">
+      <use href="#skis" fill="url(#gy)" stroke="#2a8fb8" stroke-width="1.5" transform="translate(0 3)"/>
+      <circle cx="32" cy="34" r="7" fill="#2a8fb8"/><path d="M32 29.5l3.5 4.5-3.5 5-3.5-5z" fill="#fff"/>
+      <path d="M24 20l3.5 4.5 4.5-4 4.5 4 3.5-4.5 1 8H23z" fill="#f3c93a" stroke="#a87a10" stroke-width=".8" stroke-linejoin="round"/>
+      <path d="M15 50h34l3 8H12z" fill="url(#gy)"/>
+    </symbol>
+  </defs>
+</svg>
+<div class="mk"><b>MAKIETA 5</b>
+  <span>Dane: <button data-k="tryb" data-v="dzis" class="on">dziś, prawdziwe</button><button data-k="tryb" data-v="pol">przykład (hef: 2 lata, 2 mies., 4 tyg.)</button></span>
+  <span style="opacity:.75">szerokość strony +10% (1320 px), Mateusz 16.12</span>
+</div>
+<div class="wrap">
+<main>
+<h1>Telemark — d2jsp Polska</h1>
+<p class="sub">Skoki narciarskie forum · codziennie o północy 3 nowe skocznie, 10 skoków na każdej</p>
+<div id="cta"></div>
+<div id="telemark"></div>
+<div class="card" id="cupCard">
+  <div class="head"><h2>Tabela pucharów</h2></div>
+  <table id="cupTab"></table>
+</div>
+<div class="card side" id="histCard"><div class="head"><h2>Historia mistrzów</h2></div><div id="hist"></div></div>
+</main>
+<aside class="side">
+  <div class="card"><h3>Rekordy skoczni</h3><div id="rec"></div></div>
+  <div class="card" hidden><ul id="fame"></ul></div><!-- kotwica: karta Lotnika wpina się za kartą z #fame (lotnik/ranking.js mountPageRanking) -->
+</aside>
+</div>
+<div id="legendSlot"></div>
+<script>
+const TABELE = {"day": "2026-12-16", "okresy": [{"k": "y", "dni": 30, "key": "y2026", "koniec": "2026-12-31", "koniecTs": 1798758000, "rows": [{"nick": "Unknown-X", "uid": "214442", "suma": 28749, "dni": 31, "place": 1, "best": {"gid": "2f565958f488857d", "p": 229.1, "m": 308.5, "hill": "own-33", "day": "2026-12-15"}, "puchary": ["m2026-11", "w2026-47", "w2026-48", "w2026-49", "w2026-50"]}, {"nick": "sasax", "uid": "1064325", "suma": 27580.9, "dni": 30, "place": 2, "best": {"gid": "6a5cab865d6c07ee", "p": 229, "m": 307.5, "hill": "own-33", "day": "2026-12-15"}, "puchary": []}, {"nick": "hef", "uid": "254328", "suma": 27112.1, "dni": 30, "place": 3, "best": {"gid": "fdc8b046c3cc551d", "p": 211.8, "m": 294, "hill": "own-33", "day": "2026-12-15"}, "puchary": []}, {"nick": "Grzegorz_Braun", "uid": "670077", "suma": 26769.6, "dni": 32, "place": 4, "best": {"gid": "1ac8ca847ae282d3", "p": 219.6, "m": 301, "hill": "own-33", "day": "2026-11-25"}, "puchary": []}, {"nick": "Kupcia", "uid": "1202225", "suma": 25954.3, "dni": 32, "place": 5, "best": {"gid": "c59973625df60d3e", "p": 209.5, "m": 227.5, "hill": "own-29", "day": "2026-12-11"}, "puchary": []}, {"nick": "Kryste_Panie", "uid": "1483967", "suma": 25491.4, "dni": 32, "place": 6, "best": {"gid": "a9868d153150bf1d", "p": 216.3, "m": 297, "hill": "own-33", "day": "2026-12-15"}, "puchary": []}, {"nick": "osk4rr", "uid": "652823", "suma": 20253, "dni": 22, "place": 7, "best": {"gid": "58790b811ce67616", "p": 216.6, "m": 298.5, "hill": "own-33", "day": "2026-12-15"}, "puchary": []}, {"nick": "James_On", "uid": "1436394", "suma": 10281.7, "dni": 12, "place": 8, "best": {"gid": "fc2c7eed623b992f", "p": 211.3, "m": 227, "hill": "own-29", "day": "2026-12-11"}, "puchary": []}, {"nick": "rudy", "uid": "94596", "suma": 4576.2, "dni": 7, "place": 9, "best": {"gid": "d2afcd787a55f1bf", "p": 188.6, "m": 173.5, "hill": "own-26", "day": "2026-12-08"}, "puchary": []}, {"nick": "kondes", "uid": "381004", "suma": 1747.4, "dni": 2, "place": 10, "best": {"gid": "a4ec665d04b08b0b", "p": 191.3, "m": 172, "hill": "own-26", "day": "2026-11-23"}, "puchary": []}, {"nick": "Pozdrawiam", "uid": "834312", "suma": 667.7, "dni": 1, "place": 11, "best": {"gid": "3bf2f77c9c158ffc", "p": 127.5, "m": 74.5, "hill": "own-16", "day": "2026-11-16"}, "puchary": []}, {"nick": "tx0", "uid": "1176551", "suma": 83.5, "dni": 3, "place": 12, "best": {"gid": "5d160f59d1db751b", "p": 34.5, "m": 16.5, "hill": "own-14", "day": "2026-11-17"}, "puchary": []}], "prev": {"key": "y2025", "zamkniety": true, "podium": []}}, {"k": "m", "dni": 20, "key": "m2026-12", "koniec": "2026-12-31", "koniecTs": 1798758000, "rows": [{"nick": "Unknown-X", "uid": "214442", "suma": 15178.4, "dni": 16, "place": 1, "best": {"gid": "2f565958f488857d", "p": 229.1, "m": 308.5, "hill": "own-33", "day": "2026-12-15"}, "puchary": ["m2026-11", "w2026-47", "w2026-48", "w2026-49", "w2026-50"]}, {"nick": "sasax", "uid": "1064325", "suma": 14860.4, "dni": 16, "place": 2, "best": {"gid": "6a5cab865d6c07ee", "p": 229, "m": 307.5, "hill": "own-33", "day": "2026-12-15"}, "puchary": []}, {"nick": "osk4rr", "uid": "652823", "suma": 14653.9, "dni": 16, "place": 3, "best": {"gid": "58790b811ce67616", "p": 216.6, "m": 298.5, "hill": "own-33", "day": "2026-12-15"}, "puchary": []}, {"nick": "hef", "uid": "254328", "suma": 14637.9, "dni": 16, "place": 4, "best": {"gid": "fdc8b046c3cc551d", "p": 211.8, "m": 294, "hill": "own-33", "day": "2026-12-15"}, "puchary": []}, {"nick": "Grzegorz_Braun", "uid": "670077", "suma": 14374.7, "dni": 16, "place": 5, "best": {"gid": "0863d80911353181", "p": 213.1, "m": 298, "hill": "own-33", "day": "2026-12-15"}, "puchary": []}, {"nick": "Kupcia", "uid": "1202225", "suma": 13577.6, "dni": 16, "place": 6, "best": {"gid": "c59973625df60d3e", "p": 209.5, "m": 227.5, "hill": "own-29", "day": "2026-12-11"}, "puchary": []}, {"nick": "Kryste_Panie", "uid": "1483967", "suma": 13190.9, "dni": 16, "place": 7, "best": {"gid": "a9868d153150bf1d", "p": 216.3, "m": 297, "hill": "own-33", "day": "2026-12-15"}, "puchary": []}, {"nick": "James_On", "uid": "1436394", "suma": 10281.7, "dni": 12, "place": 8, "best": {"gid": "fc2c7eed623b992f", "p": 211.3, "m": 227, "hill": "own-29", "day": "2026-12-11"}, "puchary": []}, {"nick": "rudy", "uid": "94596", "suma": 4576.2, "dni": 7, "place": 9, "best": {"gid": "d2afcd787a55f1bf", "p": 188.6, "m": 173.5, "hill": "own-26", "day": "2026-12-08"}, "puchary": []}], "prev": {"key": "m2026-11", "zamkniety": true, "podium": [{"nick": "Unknown-X", "uid": "214442", "suma": 9850.6, "dni": 15, "place": 1, "best": {"gid": "9eeef08c93f2d303", "p": 227.6, "m": 305.5, "hill": "own-33", "day": "2026-11-25"}, "puchary": ["m2026-11", "w2026-47", "w2026-48", "w2026-49", "w2026-50"]}, {"nick": "sasax", "uid": "1064325", "suma": 9422.9, "dni": 14, "place": 2, "best": {"gid": "2dfbd70d036564bd", "p": 213.6, "m": 295.5, "hill": "own-33", "day": "2026-11-25"}, "puchary": []}, {"nick": "hef", "uid": "254328", "suma": 9234.1, "dni": 14, "place": 3, "best": {"gid": "ffb20245eb95b9b6", "p": 207.3, "m": 291.5, "hill": "own-33", "day": "2026-11-25"}, "puchary": []}, {"nick": "Grzegorz_Braun", "uid": "670077", "suma": 9066.1, "dni": 16, "place": 4, "best": {"gid": "1ac8ca847ae282d3", "p": 219.6, "m": 301, "hill": "own-33", "day": "2026-11-25"}, "puchary": []}, {"nick": "Kupcia", "uid": "1202225", "suma": 8876.4, "dni": 16, "place": 5, "best": {"gid": "9f1b46aaf1fe70c4", "p": 204.1, "m": 308.5, "hill": "own-34", "day": "2026-11-19"}, "puchary": []}, {"nick": "Kryste_Panie", "uid": "1483967", "suma": 8794.1, "dni": 16, "place": 6, "best": {"gid": "66a2be60ab3978eb", "p": 204.3, "m": 181.5, "hill": "own-26", "day": "2026-11-30"}, "puchary": []}, {"nick": "osk4rr", "uid": "652823", "suma": 5599.1, "dni": 6, "place": 7, "best": {"gid": "311a160447753949", "p": 214.8, "m": 296.5, "hill": "own-33", "day": "2026-11-25"}, "puchary": []}, {"nick": "kondes", "uid": "381004", "suma": 1747.4, "dni": 2, "place": 8, "best": {"gid": "a4ec665d04b08b0b", "p": 191.3, "m": 172, "hill": "own-26", "day": "2026-11-23"}, "puchary": []}, {"nick": "Pozdrawiam", "uid": "834312", "suma": 667.7, "dni": 1, "place": 9, "best": {"gid": "3bf2f77c9c158ffc", "p": 127.5, "m": 74.5, "hill": "own-16", "day": "2026-11-16"}, "puchary": []}, {"nick": "tx0", "uid": "1176551", "suma": 83.5, "dni": 3, "place": 10, "best": {"gid": "5d160f59d1db751b", "p": 34.5, "m": 16.5, "hill": "own-14", "day": "2026-11-17"}, "puchary": []}]}}, {"k": "w", "dni": 5, "key": "w2026-51", "koniec": "2026-12-20", "koniecTs": 1797807600, "rows": [{"nick": "Unknown-X", "uid": "214442", "suma": 2980.8, "dni": 3, "place": 1, "best": {"gid": "2f565958f488857d", "p": 229.1, "m": 308.5, "hill": "own-33", "day": "2026-12-15"}, "puchary": ["m2026-11", "w2026-47", "w2026-48", "w2026-49", "w2026-50"]}, {"nick": "sasax", "uid": "1064325", "suma": 2959.5, "dni": 3, "place": 2, "best": {"gid": "6a5cab865d6c07ee", "p": 229, "m": 307.5, "hill": "own-33", "day": "2026-12-15"}, "puchary": []}, {"nick": "osk4rr", "uid": "652823", "suma": 2926, "dni": 3, "place": 3, "best": {"gid": "58790b811ce67616", "p": 216.6, "m": 298.5, "hill": "own-33", "day": "2026-12-15"}, "puchary": []}, {"nick": "hef", "uid": "254328", "suma": 2852.4, "dni": 3, "place": 4, "best": {"gid": "fdc8b046c3cc551d", "p": 211.8, "m": 294, "hill": "own-33", "day": "2026-12-15"}, "puchary": []}, {"nick": "Grzegorz_Braun", "uid": "670077", "suma": 2828.5, "dni": 3, "place": 5, "best": {"gid": "0863d80911353181", "p": 213.1, "m": 298, "hill": "own-33", "day": "2026-12-15"}, "puchary": []}, {"nick": "Kryste_Panie", "uid": "1483967", "suma": 2810.5, "dni": 3, "place": 6, "best": {"gid": "a9868d153150bf1d", "p": 216.3, "m": 297, "hill": "own-33", "day": "2026-12-15"}, "puchary": []}, {"nick": "James_On", "uid": "1436394", "suma": 2727, "dni": 3, "place": 7, "best": {"gid": "a97a393d7a9858c9", "p": 207.3, "m": 291.5, "hill": "own-33", "day": "2026-12-15"}, "puchary": []}, {"nick": "Kupcia", "uid": "1202225", "suma": 2435.9, "dni": 3, "place": 8, "best": {"gid": "2d7a68f8f6e238cc", "p": 193.1, "m": 258.5, "hill": "own-32", "day": "2026-12-16"}, "puchary": []}], "prev": {"key": "w2026-50", "zamkniety": true, "podium": [{"nick": "Unknown-X", "uid": "214442", "suma": 4958.8, "dni": 7, "place": 1, "best": {"gid": "39ad6e2dd4fca21e", "p": 209.8, "m": 227, "hill": "own-29", "day": "2026-12-11"}, "puchary": ["m2026-11", "w2026-47", "w2026-48", "w2026-49", "w2026-50"]}, {"nick": "sasax", "uid": "1064325", "suma": 4911.1, "dni": 7, "place": 2, "best": {"gid": "7475040d43721468", "p": 213.8, "m": 229.5, "hill": "own-29", "day": "2026-12-11"}, "puchary": []}, {"nick": "osk4rr", "uid": "652823", "suma": 4843.2, "dni": 7, "place": 3, "best": {"gid": "caf3b645d35b1217", "p": 206.1, "m": 223, "hill": "own-29", "day": "2026-12-11"}, "puchary": []}, {"nick": "hef", "uid": "254328", "suma": 4777.5, "dni": 7, "place": 4, "best": {"gid": "d64f7ef96f237801", "p": 210.3, "m": 226.5, "hill": "own-29", "day": "2026-12-11"}, "puchary": []}, {"nick": "Grzegorz_Braun", "uid": "670077", "suma": 4745.6, "dni": 7, "place": 5, "best": {"gid": "4de8adcf48a24408", "p": 211.3, "m": 229.5, "hill": "own-29", "day": "2026-12-11"}, "puchary": []}, {"nick": "Kupcia", "uid": "1202225", "suma": 4648.8, "dni": 7, "place": 6, "best": {"gid": "c59973625df60d3e", "p": 209.5, "m": 227.5, "hill": "own-29", "day": "2026-12-11"}, "puchary": []}, {"nick": "James_On", "uid": "1436394", "suma": 4593.9, "dni": 7, "place": 7, "best": {"gid": "fc2c7eed623b992f", "p": 211.3, "m": 227, "hill": "own-29", "day": "2026-12-11"}, "puchary": []}, {"nick": "Kryste_Panie", "uid": "1483967", "suma": 4575.9, "dni": 7, "place": 8, "best": {"gid": "fbe312e3df9d673d", "p": 192.8, "m": 172, "hill": "own-26", "day": "2026-12-13"}, "puchary": []}, {"nick": "rudy", "uid": "94596", "suma": 3643.3, "dni": 5, "place": 9, "best": {"gid": "d2afcd787a55f1bf", "p": 188.6, "m": 173.5, "hill": "own-26", "day": "2026-12-08"}, "puchary": []}]}}], "slawa": [{"nick": "Unknown-X", "uid": "214442", "puchary": ["m2026-11", "w2026-47", "w2026-48", "w2026-49", "w2026-50"]}], "dzis": [{"nick": "Unknown-X", "uid": "214442", "sumy": [280.1, 242.4, 419.1], "uzyte": [10, 10, 10], "skoki": 30, "wynik": 941.6, "place": 1}, {"nick": "sasax", "uid": "1064325", "sumy": [282.8, 242.4, 414.9], "uzyte": [10, 10, 10], "skoki": 30, "wynik": 940.1, "place": 2}, {"nick": "osk4rr", "uid": "652823", "sumy": [282.3, 248.3, 406.3], "uzyte": [10, 10, 10], "skoki": 30, "wynik": 936.9, "place": 3}, {"nick": "hef", "uid": "254328", "sumy": [277.6, 232, 403.1], "uzyte": [10, 10, 10], "skoki": 30, "wynik": 912.7, "place": 4}, {"nick": "Kryste_Panie", "uid": "1483967", "sumy": [266.9, 237.7, 378.4], "uzyte": [10, 10, 10], "skoki": 30, "wynik": 883, "place": 5}, {"nick": "Kupcia", "uid": "1202225", "sumy": [271.6, 222, 385.2], "uzyte": [10, 10, 10], "skoki": 30, "wynik": 878.8, "place": 6}, {"nick": "Grzegorz_Braun", "uid": "670077", "sumy": [274.6, 217.6, 381.7], "uzyte": [10, 10, 10], "skoki": 30, "wynik": 873.9, "place": 7}, {"nick": "James_On", "uid": "1436394", "sumy": [271.1, 192.5, 387.3], "uzyte": [10, 10, 10], "skoki": 30, "wynik": 850.9, "place": 8}], "rekordy": {"dzis": [{"hill": "own-19", "nick": "sasax", "uid": "1064325", "m": 108, "day": "2026-12-16"}, {"hill": "own-25", "nick": "osk4rr", "uid": "652823", "m": 143.5, "day": "2026-12-16"}, {"hill": "own-32", "nick": "Unknown-X", "uid": "214442", "m": 272.5, "day": "2026-12-16"}], "skocznia": [{"hill": "own-19", "nick": "Kupcia", "uid": "1202225", "m": 108.5, "day": "2026-11-27"}, {"hill": "own-25", "nick": "Unknown-X", "uid": "214442", "m": 161.5, "day": "2026-11-26"}, {"hill": "own-32", "nick": "Unknown-X", "uid": "214442", "m": 272.5, "day": "2026-12-16"}]}};
+const AVATARS = {"177019": "https://i.imgur.com/wySAjlf.gif", "183205": "https://forum.tibia.pl/customavatars/avatar53036_1.gif", "203350": "https://i.ibb.co/vGcjstq/Experience-Shrine-29.webp", "205276": "https://i.ibb.co/dpCnJbn/av50-min.png", "214442": "https://i.imgur.com/75dtNP9.jpeg", "231988": "https://static.wikia.nocookie.net/diablo_gamepedia/images/3/3c/Frenzy_Barb.gif/", "254328": "https://chelseazone.files.wordpress.com/2009/03/10barca_logo.jpg", "275797": "https://i.ibb.co/FbWWsY89/ab6761610000e5ebc6ad85a8a7db1a9082a85968.jpg", "281934": "https://i.ibb.co/p60VTkXd/godofgamblers.jpg", "284576": "https://i.imgur.com/xV0FjWm.jpg", "285584": "https://i.imgur.com/NbJLjka.png", "326998": "https://i.imgur.com/ZZGkePH.jpeg", "381004": "https://i.imgur.com/qxAyen6.gif", "382893": "https://i.imgur.com/5SQp3ph.gif", "393096": "https://i.imgur.com/8BQA6gZ.jpg", "393431": "https://zapodaj.net/images/65c95fc5aaeff.jpg", "402198": "https://i.imgur.com/usvoDbY.png", "410209": "https://i.imgur.com/1rvS9Uf.png", "453176": "https://i.imgur.com/fl5WbmO.gif", "517723": "https://i.imgur.com/j392dwE.png", "529157": "https://images-na.ssl-images-amazon.com/images/I/814KYBnmP%2BL._SX355_.jpg", "550796": "https://i.postimg.cc/dhjzNRjF/d2jsp-avatar-magikowaty-64.png", "559825": "https://media.tenor.com/GlW8mQWlO7gAAAAj/pixel-knuckles.gif", "563183": "https://imgur.com/DMlg2GP.jpeg", "578514": "https://i.ibb.co/pXgHQNv/ket.png", "616972": "https://i.ibb.co/xJrtPQT/rsz-kot.jpg", "658355": "https://i.imgur.com/ATXL1Xa.jpg", "670077": "https://flagcdn.com/w2560/pl.png", "719335": "https://i.ibb.co/DKSvkhZ/69884.jpg", "779837": "https://i.ibb.co/MxKmLCR8/untitled.jpg", "834312": "https://i.imgur.com/IuR5Hm0_d.webp", "839598": "https://i.postimg.cc/8zTQTT3r/Vex.jpg", "851576": "https://i.imgur.com/L7ApoKR.png", "852133": "https://i.ibb.co/r564k8r/xd2.jpg", "942860": "https://38.media.tumblr.com/dcb75989fbd69fe9e7c8cce01751e2d9/tumblr_nprcviYxd71syjt2wo1_1280.gif", "1053121": "https://i.imgur.com/sGGc4dy.gif", "1064325": "https://i.imgur.com/aD3EhOL.jpeg", "1075409": "https://i.imgur.com/wwcrNMt.png", "1086290": "https://i.imgur.com/2wVWSvA.png", "1107669": "https://i.imgur.com/turDslt.jpg", "1135636": "https://cdn.7tv.app/emote/01FKKW7C1G0008TM5NY9QEFEDW/2x.gif", "1155363": "https://i.imgur.com/GJ3KyNt.jpeg", "1170547": "https://static.tvtropes.org/pmwiki/pub/images/5bb8bb9a33d81_a1d28d6151118b6dd78566b6d91b8829.png", "1170872": "https://imgur.com/CH85Fjy.gif", "1176551": "https://i.imgur.com/AC6qClH.png", "1178553": "https://i.imgur.com/lSXhePz.png", "1193163": "https://us.v-cdn.net/6030983/uploads/userpics/LEODNTDMJF6M/n5AE22Q46ES34.png", "1201854": "https://i.imgur.com/HbWg8oy.png", "1202225": "https://i.imgur.com/PFkNhVR.png", "1231386": "https://i.imgur.com/N2zyph0.gif", "1371042": "https://imgup.uk/i/4yPhzRaI.jpg", "1387153": "https://i.imgur.com/lSXhePz.png", "1432661": "https://i.ibb.co/Z6nLW61G/IMG-20261019-115944.jpg", "1436394": "https://i.ibb.co/rR6s6yFy/ezgif-541f54c0bea05411.gif", "1442423": "https://sig.grumpybumpers.com/host/havoc2222.gif", "1454659": "https://parrotgif.gitlab.io/parrot.gif", "1456296": "https://cdn.7tv.app/emote/01HW87JM3800088VR62N1DAWTW/3x.png", "1475980": "https://i.imgur.com/IGdszaj.gif", "1483967": "https://i.ibb.co/LdVWGxVn/Pngegg-20.webp", "1484977": "https://avatars.steamstatic.com/b4f3c0a60995ab19d4a42d49f0ed28586d65ebc2_full.jpg"};
+const HILLS = [{"id": "own-14", "name": "Zajęcza", "k": 50, "g": "mała"}, {"id": "own-15", "name": "Polana", "k": 60, "g": "mała"}, {"id": "own-16", "name": "Wrzosowa", "k": 70, "g": "mała"}, {"id": "own-17", "name": "Mroźna", "k": 75, "g": "mała"}, {"id": "own-18", "name": "Słoneczna", "k": 85, "g": "mała"}, {"id": "own-3", "name": "Ćwiczebna", "k": 90, "g": "mała"}, {"id": "own-19", "name": "Wieczorna", "k": 95, "g": "mała"}, {"id": "own-20", "name": "Lodowa", "k": 100, "g": "średnia"}, {"id": "own-21", "name": "Halna", "k": 105, "g": "średnia"}, {"id": "own-22", "name": "Sokola", "k": 115, "g": "średnia"}, {"id": "own-23", "name": "Orla", "k": 120, "g": "średnia"}, {"id": "own-24", "name": "Jodłowa", "k": 135, "g": "średnia"}, {"id": "own-25", "name": "Grań", "k": 140, "g": "średnia"}, {"id": "own-26", "name": "Turnia", "k": 160, "g": "średnia"}, {"id": "own-27", "name": "Kozica", "k": 170, "g": "średnia"}, {"id": "own-28", "name": "Przełęcz", "k": 185, "g": "mamucia"}, {"id": "own-29", "name": "Smrekowa", "k": 200, "g": "mamucia"}, {"id": "own-30", "name": "Szczyt", "k": 215, "g": "mamucia"}, {"id": "own-31", "name": "Lawina", "k": 230, "g": "mamucia"}, {"id": "own-32", "name": "Wichura", "k": 245, "g": "mamucia"}, {"id": "own-33", "name": "Lodowiec", "k": 265, "g": "mamucia"}, {"id": "own-34", "name": "Grzmot", "k": 285, "g": "mamucia"}, {"id": "own-35", "name": "Olbrzym", "k": 300, "g": "mamucia"}];
+var LOTNIK = {"mode": "std", "okresy": {"a": {"key": "a", "top": [{"rank": 1, "nick": "Kryste_Panie", "meters": 171346, "verified": true, "uid": "1483967", "dev": "m", "plays": 153, "gid": "a00ec65fa71d9f1a"}, {"rank": 2, "nick": "tx0", "meters": 147841, "verified": true, "uid": "1176551", "dev": "m", "plays": 58, "gid": "912dcc21fdedf8e3"}, {"rank": 3, "nick": "BrakNicku", "meters": 89967, "verified": true, "uid": "393431", "dev": "d", "plays": 76, "gid": "45d58a24295bd0e3", "ban": true}, {"rank": 4, "nick": "Unknown-X", "meters": 37946, "verified": true, "uid": "214442", "dev": "m", "plays": 165, "gid": "48447b8bf9782c00"}, {"rank": 5, "nick": "FUSIK_PUSIK3000", "meters": 36057, "verified": true, "uid": "1456296", "dev": "d", "plays": 55, "gid": "cf1016a00d8eed90"}, {"rank": 6, "nick": "Grzegorz_Braun", "meters": 27827, "verified": true, "uid": "670077", "dev": "m", "plays": 101, "gid": "30444f2285646119"}, {"rank": 7, "nick": "Pozdrawiam", "meters": 13043, "verified": true, "uid": "834312", "dev": "m", "plays": 64, "gid": "fc0010e61f0b2929"}, {"rank": 8, "nick": "sasax", "meters": 3948, "verified": true, "uid": "1064325", "dev": "d", "plays": 4, "gid": "569ea8b2f2836a92"}, {"rank": 9, "nick": "Kupcia", "meters": 3590, "verified": true, "uid": "1202225", "dev": "d", "plays": 2, "gid": "a27fe75c03ab41eb"}], "total": 9, "me": null}, "w": {"key": "w2026-51", "top": [], "total": 0, "me": null}, "d": {"key": "d2026-12-16", "top": [], "total": 0, "me": null}}};
+var D = { avatars: AVATARS };
+// Strona zamiast serwera dostaje zapisany odczyt /tm/tabele z prod (16.12.2026).
+const realFetch = window.fetch;
+window.fetch = async (url, o) => String(url).includes('/tm/tabele') ? new Response(JSON.stringify(TABELE), { status: 200, headers: { 'Content-Type': 'application/json' } }) : realFetch(url, o);
+</script>
+<script>
+// Telemark na stronie licznika d2jsp (telemark/docs/zasady_d2jsp.md „Strona licznika”, wygląd: makieta C
+// telemark/proto/strona-mistrzowie/makieta-c.html): karta w lewej kolumnie z przyciskiem gry, mistrzami roku, miesiąca
+// i tygodnia (narty strony #nartyY, #nartyM, #nartyW), wyścigami trwających okresów i miejscem zalogowanego. Gra w dużym oknie
+// na wierzchu strony (jak okno nagrań Lotnika); ▶ odtwarza najlepszy skok osoby w okresie (?ogladaj=gid), klik w nick
+// otwiera w grze ekran „Skoki gracza” (?gracz=uid&okres=klucz). Tytuły do galerii sław: window.tmFame + drawFame strony.
+// Dane: /tm/tabele serwera Lotnika (lotnik/serwer/telemark.js). Kopiowane do docs[/test]/telemark/ przez scripts/d2jsp-publikuj.sh.
+(function () {
+  const SLOT = document.getElementById("telemark");
+  if (!SLOT) return;
+  const PROD = location.hostname === "kruszkush.github.io" && !location.pathname.includes("/test/");
+  const API = "https://us-east1-rich-chimera-344319.cloudfunctions.net/" + (PROD ? "lotnik" : "lotnik-test");
+  const GAME = "https://kruszkush.github.io/d2jsp-licznik/telemark/index.html";
+  const DEMO = !PROD && new URLSearchParams(location.search).has("tmdemo"); // podgląd z przykładowymi danymi (porównanie z makietą)
+  const ODSWIEZ_MS = 60000;
+  const esc = (s) =>
+    String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const pts = (p) => p.toLocaleString("pl-PL", { minimumFractionDigits: 1, maximumFractionDigits: 1, useGrouping: "always" });
+  const whole = (p) => Math.round(p).toLocaleString("pl-PL", { useGrouping: "always" });
+  const store = (k) => {
+    try {
+      return localStorage.getItem(k) || "";
+    } catch (e) {
+      return "";
+    }
+  };
+  const haslo = () => store("lotnik.haslo");
+
+  const css = document.createElement("style");
+  css.textContent = `
+#telemark{border-color:#c9a27e}
+@media (prefers-color-scheme:dark){#telemark{border-color:#4a3a2c}}
+#telemark .tm-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+#telemark .tm-play{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600}
+#telemark .tm-rules{color:var(--mute);font-size:12px;flex:1 1 240px}
+#telemark .tm-cols,#telemark .tm-races{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#telemark .tm-races{margin-top:10px}
+@media (max-width:760px){#telemark .tm-cols,#telemark .tm-races{grid-template-columns:minmax(0,1fr)}}
+#telemark .tmc{border-radius:10px;padding:10px 12px;border:1px solid var(--line);background:linear-gradient(170deg,var(--tint) 0%,transparent 75%);text-align:center;min-width:0}
+#telemark .tmc.ky,#telemark .tmr.ky{--c:#3fb0d8;--tint:rgba(63,176,216,.18)}
+#telemark .tmc.km,#telemark .tmr.km{--c:#9b5de5;--tint:rgba(155,93,229,.2)}
+#telemark .tmc.kw,#telemark .tmr.kw{--c:var(--gold);--tint:rgba(201,150,26,.2)}
+#telemark .tmc.ky .lab{color:#3fb0d8}#telemark .tmc.km .lab{color:#a46ff0}#telemark .tmc.kw .lab{color:var(--gold)}
+#telemark .tmc .big{width:44px;height:44px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))}
+#telemark .tmc .lab{font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+#telemark .tmc .per{font-size:11px;color:var(--mute)}
+#telemark .tmc .who{display:flex;align-items:center;justify-content:center;gap:2px;margin:4px 0 0;font-weight:700;font-size:17px;flex-wrap:wrap}
+#telemark .tmc .none{font-style:italic;color:var(--mute);margin:4px 0 0}
+#telemark .tmc .pts{font-size:11px;color:var(--mute)}
+#telemark .tmc ol{margin:8px 0 0;padding:6px 0 0;border-top:1px dashed var(--line);list-style:none;font-size:12px;text-align:left}
+#telemark .tmc ol .h{color:var(--mute);font-size:11px;margin-bottom:2px;display:block}
+#telemark .tmc li{display:flex;align-items:center;gap:4px;line-height:1.5;margin-top:4px}
+/* Odstęp wierszy jak „Wyniki końcowe” w kartach mistrzów postów (Mateusz 14.11: „wszystko nawalone”). */
+#telemark .tmc li .ln{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#telemark .tmc li .lv{color:var(--mute);font-variant-numeric:tabular-nums;min-width:4.6em;text-align:right;margin-left:4px}
+#telemark .rav{border:2px solid var(--c);width:22px;height:22px;margin-right:5px}
+#telemark .tmc li .rav,#telemark .tmr .rav{width:18px;height:18px;border-width:1px;font-size:10px;margin-right:4px}
+#telemark .nk{background:none;border:0;padding:0;color:inherit;font:inherit;font-weight:inherit;cursor:pointer;text-align:left}
+#telemark .nk:hover{color:var(--acc);text-decoration:underline}
+/* ▶ w wierszach (Mateusz 14.11): zawsze w tym samym miejscu za punktami, szary jak punkty, pomarańczowy po najechaniu;
+   przy mistrzu „▶ najlepszy skok” w kolorze strony jak na makiecie C. */
+#telemark .pl{background:none;border:0;padding:0;color:var(--mute);font-size:10px;line-height:1;cursor:pointer;width:1.8em;flex:none;text-align:right}
+#telemark .pl:not([disabled]):hover{color:var(--acc)}
+#telemark .pl[disabled]{opacity:.35;cursor:default}
+#telemark .pl.t{font-size:11px;color:var(--acc);width:auto;padding:0 2px}
+#telemark .pl-e{width:1.8em;flex:none}
+#telemark .tmr{border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-width:0}
+#telemark .tmr h4{margin:0 0 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:700}
+/* Bez overscroll-behavior: na końcu listy palec przewija dalej stronę (na telefonie listy zajmują pół ekranu). */
+/* Odstęp 9 px między ▶ a paskiem (Mateusz 18.11: pasek „bardzo blisko tych strzałek”; runda 2 prób). Miejsce na
+   odstęp i pasek: lista wchodzi 8 px w prawy margines karty, a pole ▶ w wyścigach jest o 4 px węższe (puste miejsce
+   przed strzałką), więc szara linijka pod nickiem dalej mieści „30 z 30 dni, dziś nie skakał” (sprawdz.mjs). */
+#telemark .tmr ul{margin:0 -8px 0 0;padding:0 9px 0 0;overflow-y:auto}
+#telemark .tmr .pl,#telemark .tmr .pl-e{width:1.4em}
+/* Pasek przewijania 3 px, szary w obu motywach, zaokrąglony (Mateusz 18.11: domyślny za szeroki, potem „węższy”;
+   proto/wyscig-przewijanie/proby.mjs). W kolorze wyścigu wyglądał jak kolejny pasek punktów. Firefox nie zna
+   ::-webkit-scrollbar: dostaje swój cienki pasek w tym samym kolorze. */
+#telemark .tmr ul::-webkit-scrollbar{width:3px}
+#telemark .tmr ul::-webkit-scrollbar-track{background:transparent}
+#telemark .tmr ul::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--mute) 45%,transparent);border-radius:3px}
+#telemark .tmr ul::-webkit-scrollbar-thumb:hover{background:var(--mute)}
+@supports not selector(::-webkit-scrollbar){#telemark .tmr ul{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--mute) 45%,transparent) transparent}}
+#telemark .tmr li{list-style:none;display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--line);font-size:13px}
+#telemark .tmr li:last-child{border:0}
+#telemark .tmr .pos{width:20px;height:20px;font-size:11px}
+#telemark .tmr .track i{background:var(--c)}
+#telemark .tmr .v{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums;min-width:3.6em;text-align:right}
+/* Średnia na dzień pod sumą (Mateusz 18.11, szkic proto/srednia-dnia wersja A). */
+/* Średnia na końcu wiersza z paskiem, nie w kolumnie sumy: szersza od sumy zabierała miejsce szarej linijce
+   pod nickiem („dziś nie ska…” przy średniej od 1000; pomiar proto/srednia-dnia/miesci.mjs, 18.11). */
+#telemark .tmr .tm-bar{display:flex;align-items:center;gap:6px;margin-top:1px}
+#telemark .tmr .tm-bar .track{flex:1;margin-top:0}
+/* Stała szerokość (zmieści „9 999/dzień” pogrubione), żeby każdy pasek w wyścigu miał tę samą długość. */
+#telemark .tmr .tm-avg{font-size:10px;line-height:1.15;color:var(--mute);opacity:.85;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:6.2em;text-align:right}
+#telemark .tmr .tm-avg.top{color:var(--c);font-weight:700;opacity:1}
+#telemark .tmr .end{font-size:11px;color:var(--mute);margin-top:4px}
+#telemark .tmr .end+.end{margin-top:2px}
+#telemark .tmr .tm-sub{font-size:11px;color:var(--mute);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#telemark .tmr .rule{font-size:11px;color:var(--mute);margin:-2px 0 4px}
+#telemark .tmr .empty{font-size:12px;padding:4px 0;border:0}
+#telemark .tm-demo{font-size:12px;color:var(--acc);margin:0 0 8px}
+.tm-okno{position:fixed;inset:0;z-index:97;background:#020617;display:flex;align-items:center;justify-content:center}
+.tm-okno[hidden]{display:none!important}
+.tm-okno .tm-box{position:relative;width:min(97vw,2200px);height:min(calc(100vh - 56px),1300px);margin-top:44px;background:#000;border-radius:10px;overflow:hidden}
+.tm-okno iframe{width:100%;height:100%;border:0;display:block}
+/* Krzyżyk na pasku nad grą, nie na niej: w rogu gry leży wskaźnik wiatru. */
+.tm-okno .tm-x{position:fixed;top:6px;right:max(8px,calc((100vw - min(97vw,2200px)) / 2));z-index:2;background:rgba(15,23,42,.85);color:#e2e8f0;border:1px solid rgba(248,250,252,.35);font-size:16px;line-height:1;padding:6px 11px}
+body.tm-on>:not(.tm-okno){visibility:hidden!important}
+body.tm-on *,body.tm-on ::before,body.tm-on ::after{animation-play-state:paused!important}
+@media (max-width:760px),(max-height:500px){.tm-okno{align-items:flex-end}.tm-okno .tm-box{width:100vw;height:calc(100% - 38px);margin:0;border-radius:0}.tm-okno .tm-x{right:6px}}
+`;
+  document.head.appendChild(css);
+
+  // --- okno gry -----------------------------------------------------------------------------------------------
+  let okno = null,
+    frame = null,
+    last = null;
+  function open(query) {
+    if (!okno) {
+      okno = document.createElement("div");
+      okno.className = "tm-okno";
+      okno.hidden = true;
+      okno.innerHTML =
+        '<div class="tm-box"><iframe title="Telemark" allow="fullscreen; gamepad"></iframe>' +
+        '<button type="button" class="tm-x" aria-label="Zamknij Telemark">✕</button></div>';
+      frame = okno.querySelector("iframe");
+      okno.querySelector(".tm-x").addEventListener("click", close);
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && okno && !okno.hidden && document.activeElement !== frame) close();
+      });
+      document.body.appendChild(okno);
+    }
+    last = document.activeElement;
+    frame.src = GAME + (query || "");
+    okno.hidden = false;
+    document.body.classList.add("tm-on");
+    // Na telefonie gra od razu na cały ekran (bez paska adresu i zakładek): przeglądarka pozwala na to tylko
+    // zaraz po stuknięciu, a open() woła klik. iPhone tego nie umie i zostaje okno. Mateusz 15.11.
+    if (matchMedia("(pointer: coarse)").matches && okno.requestFullscreen && !document.fullscreenElement) {
+      okno.requestFullscreen().catch(() => {});
+    }
+    frame.focus();
+  }
+  function close() {
+    if (!okno || okno.hidden) return;
+    okno.hidden = true;
+    if (document.fullscreenElement === okno) document.exitFullscreen().catch(() => {});
+    frame.src = "about:blank";
+    document.body.classList.remove("tm-on");
+    if (last && last.focus) last.focus();
+    load(true);
+  }
+
+  // --- okresy: nazwy i daty (tydzień ISO pn–nd, dzień w czasie polskim) ---------------------------------------
+  const MIES = ["Styczeń", "Luty", "Marzec", "Kwiecień", "Maj", "Czerwiec", "Lipiec", "Sierpień", "Wrzesień", "Październik", "Listopad", "Grudzień"];
+  const plus = (day, n) => new Date(Date.parse(day + "T12:00:00Z") + n * 864e5).toISOString().slice(0, 10);
+  const dow = (day) => new Date(day + "T12:00:00Z").getUTCDay() || 7;
+  const mondayOf = (day) => plus(day, 1 - dow(day));
+  function isoMonday(key) {
+    const [, y, w] = /^w(\d{4})-(\d{2})$/.exec(key);
+    const jan4 = y + "-01-04";
+    return plus(mondayOf(jan4), 7 * (+w - 1));
+  }
+  // „Listopad · tydzień 3”: jak tygodnie postów na stronie (weekNice): miesiąc czwartku, tydzień 1 = ten z 1. dniem miesiąca.
+  function weekName(key) {
+    const mon = isoMonday(key),
+      thu = plus(mon, 3);
+    const n = Math.round((Date.parse(mon) - Date.parse(mondayOf(thu.slice(0, 8) + "01"))) / (7 * 864e5)) + 1;
+    return `${MIES[+thu.slice(5, 7) - 1]} · tydzień ${n}`;
+  }
+  const name = (key) =>
+    key[0] === "y" ? key.slice(1) : key[0] === "m" ? `${MIES[+key.slice(6, 8) - 1]} ${key.slice(1, 5)}` : weekName(key);
+  const dm = (day) => `${+day.slice(8, 10)}.${day.slice(5, 7)}`;
+  function left(ts) {
+    const s = Math.max(0, ts - Date.now() / 1000),
+      d = Math.floor(s / 86400),
+      h = Math.floor((s % 86400) / 3600);
+    return d >= 3 ? `${d} d` : `${d ? d + " d " : ""}${h} h`;
+  }
+  const WD = ["", "poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota", "niedziela"];
+  const endText = (o) =>
+    `Koniec: ${o.k === "w" ? WD[dow(o.koniec)] + " 24:00" : dm(o.koniec)} (za ${left(o.koniecTs)})`;
+
+  // --- osoby: awatar, nick (otwiera „Skoki gracza”), ▶ najlepszego skoku -------------------------------------
+  const avatars = () => {
+    try {
+      return (typeof D !== "undefined" && D && D.avatars) || {};
+    } catch {
+      return {};
+    }
+  };
+  window.tmAvatars = avatars; // dla gry w oknie (src/d2jsp/week-table.tsx czyta parent.tmAvatars)
+  const av = (r) => {
+    const url = r.uid ? avatars()[r.uid] : "";
+    return url
+      ? `<span class="rav" style="background-image:url('${esc(url).replace(/['\\]/g, "")}')"></span>`
+      : `<span class="rav">${esc(String(r.nick || "?").charAt(0).toUpperCase())}</span>`;
+  };
+  let today = "";
+  const nickBtn = (r, key) =>
+    r.uid
+      ? `<button type="button" class="nk" data-uid="${esc(r.uid)}" data-okres="${esc(key)}" title="Skoki gracza ${esc(r.nick)}">${esc(r.nick)}</button>`
+      : esc(r.nick);
+  const play = (r, text) => {
+    const b = r.best;
+    if (!b) return text ? "" : '<span class="pl-e"></span>';
+    const later = b.day >= today;
+    const tip = later
+      ? "Dzisiejsze skoki można obejrzeć od jutra"
+      : `Najlepszy skok: ${String(b.m).replace(".", ",")} m, ${pts(b.p)} pkt`;
+    return `<button type="button" class="pl${text ? " t" : ""}" data-gid="${esc(b.gid)}"${later ? " disabled" : ""} title="${tip}" aria-label="Obejrzyj najlepszy skok ${esc(r.nick)}">▶${text ? " " + text : ""}</button>`;
+  };
+  // Narty za tytuły Telemarka stoją przy nicku w rankingu postów (nickBadges strony), nie tu (Mateusz 14.11).
+  const li = (r, i, key) =>
+    `<li><span class="ln">${i + 1}. ${nickBtn(r, key)}</span><span class="lv">${pts(r.suma)}</span>${play(r)}</li>`;
+
+  // --- karta mistrza: zwycięzca poprzedniego okresu, a bez niego „jeszcze nieznany” i kto na czele -----------
+  const CUP = { y: "nartyY", m: "nartyM", w: "nartyW" }; // narty Telemarka z <defs> strony licznika
+  const LAB = { y: "Mistrz roku", m: "Mistrz miesiąca", w: "Mistrz tygodnia" };
+  function champ(o) {
+    const prev = (o.prev && o.prev.podium) || [];
+    const win = prev.filter((r) => r.place === 1 && r.suma > 0);
+    const head = (key) =>
+      `<svg class="big"><use href="#${CUP[o.k]}"/></svg><div class="lab">${LAB[o.k]}${o.k === "y" ? " " + key.slice(1) : ""}</div>`;
+    if (win.length) {
+      const per = o.k === "y" ? "" : `<div class="per">${esc(name(o.prev.key))}</div>`;
+      return (
+        head(o.prev.key) +
+        per +
+        `<div class="who">${win.map((r) => av(r) + nickBtn(r, o.prev.key)).join(" i ")}</div>` +
+        `<div class="pts">${pts(win[0].suma)} pkt · ${play(win[0], "najlepszy skok")}${o.prev.zamkniety ? "" : " · puchar po 0:15"}</div>` +
+        `<ol><li class="h">wyniki końcowe</li>${prev.slice(0, 5).map((r, i) => li(r, r.place - 1, o.prev.key)).join("")}</ol>`
+      );
+    }
+    const per = o.k === "y" ? `przyznanie ${dm(o.koniec)}` : `${name(o.key)} · przyznanie ${dm(o.koniec)}`;
+    return (
+      head(o.key) +
+      `<div class="per">${esc(per)}</div><div class="none">jeszcze nieznany</div>` +
+      (o.rows.length
+        ? `<ol><li class="h">na czele</li>${o.rows.slice(0, 5).map((r, i) => li(r, r.place - 1, o.key)).join("")}</ol>`
+        : "")
+    );
+  }
+  const RACE = { y: (k) => "rok " + k.slice(1), m: (k) => MIES[+k.slice(6, 8) - 1], w: (k) => weekName(k).replace(" · ", ", ") };
+  // Liczba dni z serwera (o.dni): listopad 2026 i rok 2026 mają mniej (start gry 15.11, Mateusz 16.11: 10 i 30).
+  const DNI = { y: 200, m: 20, w: 5 };
+  const ndni = (o) => o.dni || DNI[o.k];
+  const RULE = {
+    y: (n) => `liczy się ${n} najlepszych dni roku`,
+    m: (n) => `liczy się ${n} najlepszych dni miesiąca`,
+    w: (n) => `liczy się ${n} najlepszych dni z 7`,
+  };
+  // Pod nickiem (Mateusz 16.11, szkic proto/wyscig-info wersja A): ile dni skakał z ilu się liczy („7 z 5” też, jego
+  // decyzja) i ile skoków oddał dziś; dzisiejsze skoki z tabeli „Dzisiaj” serwera (j.dzis).
+  let todayJumps = new Map();
+  const sub = (r, n) => {
+    const sk = todayJumps.get(r.uid) || 0;
+    // „tm-sub”, nie „sub”: strona licznika ma własne .sub z odstępem 20 px pod spodem (Mateusz 16.11: pasek „dziwnie na dole”).
+    return `<div class="tm-sub">${r.dni || 0} z ${n} dni, ${sk ? `dziś ${sk}/30` : "dziś nie skakał"}</div>`;
+  };
+  // Średnia na dzień pod sumą (Mateusz 18.11: kto dołączył później, widzi, czy przegrywa skokami, czy liczbą dni).
+  // Tylko z dni, które się liczą (suma to najlepsze n dni), więc dzielę przez mniejsze z dni gracza i n.
+  // Najwyższa średnia w wyścigu pogrubiona w kolorze wyścigu (Mateusz 18.11, szkic wersja „A z wyróżnieniem”);
+  // przy remisie wyróżnieni wszyscy z tą samą zaokrągloną średnią.
+  const perDay = (r, n) => {
+    const d = Math.min(r.dni || 0, n);
+    return d ? Math.round(r.suma / d) : 0;
+  };
+  const avg = (r, n, best) => {
+    const a = perDay(r, n);
+    return `<span class="tm-avg${a && a === best ? " top" : ""}">${whole(a)}/dzień</span>`;
+  };
+  function race(o) {
+    const lead = (o.rows[0] && o.rows[0].suma) || 1;
+    // Wszyscy uczestnicy (Mateusz 18.11: lista ma się przewijać); widać 5 wierszy, reszta pod przewijaniem (fit()).
+    const best = Math.max(0, ...o.rows.map((r) => perDay(r, ndni(o))));
+    const rows = o.rows
+      .map(
+        (r, i) =>
+          `<li><span class="pos ${r.place <= 3 ? "p" + r.place : ""}">${r.place}</span><div class="grow"><div class="nm">${nickBtn(r, o.key)}</div>${sub(r, ndni(o))}` +
+          `<div class="tm-bar"><div class="track"><i style="width:${(r.suma / lead) * 100}%"></i></div>${avg(r, ndni(o), best)}</div></div><span class="v">${whole(r.suma)}</span>${play(r)}</li>`,
+      )
+      .join("");
+    return (
+      `<h4>Wyścig · ${esc(RACE[o.k](o.key))}</h4><div class="rule">${RULE[o.k](ndni(o))}</div><ul>${rows || '<li class="empty">Jeszcze nikt nie skakał.</li>'}</ul>` +
+      `<div class="end">${endText(o)}</div>` +
+      (o.rows.length ? '<div class="end">klik w nick pokazuje wszystkie skoki gracza</div>' : "")
+    );
+  }
+  SLOT.className = "card";
+  SLOT.innerHTML =
+    // Bez nagłówka „Telemark: Skocznie dnia” (Mateusz 14.11: „nie wiadomo, o co chodzi”); przycisk mówi, co robi.
+    '<div class="tm-head"><button type="button" class="tm-play">Telemark – zagraj</button>' +
+    // Słowa Mateusza (14.11); zasady liczenia okresów pod nazwą każdego wyścigu (szkic proto/karta-zasady, wersja B).
+    '<span class="tm-rules">Codziennie o północy losowane są 3 skocznie z puli 23: mała, średnia i mamucia.</span></div>' +
+    (DEMO ? '<p class="tm-demo">Podgląd z przykładowymi danymi (adres z ?tmdemo).</p>' : "") +
+    '<div id="tm-body"><p class="empty">Ładowanie wyników Telemarka…</p></div>';
+  SLOT.querySelector(".tm-play").addEventListener("click", () => open(""));
+  SLOT.addEventListener("click", (e) => {
+    const p = e.target.closest("[data-gid]");
+    if (p && !p.disabled) return open("?ogladaj=" + encodeURIComponent(p.dataset.gid));
+    const n = e.target.closest("[data-uid]");
+    if (n) open("?gracz=" + encodeURIComponent(n.dataset.uid) + "&okres=" + encodeURIComponent(n.dataset.okres));
+  });
+
+  function draw(j) {
+    today = j.day;
+    todayJumps = new Map((j.dzis || []).map((r) => [r.uid, r.skoki]));
+    const by = (k) => j.okresy.find((o) => o.k === k);
+    const list = ["y", "m", "w"].map(by).filter(Boolean);
+    const body = document.getElementById("tm-body");
+    // Odświeżanie co minutę nie może zrzucać przewiniętej listy na górę.
+    const scrolled = {};
+    body.querySelectorAll(".tmr").forEach((b) => (scrolled[b.dataset.k] = b.querySelector("ul").scrollTop));
+    body.innerHTML =
+      `<div class="tm-cols">${list.map((o) => `<div class="tmc k${o.k}">${champ(o)}</div>`).join("")}</div>` +
+      `<div class="tm-races">${list.map((o) => `<div class="tmr k${o.k}" data-k="${o.k}">${race(o)}</div>`).join("")}</div>`;
+    fit();
+    body.querySelectorAll(".tmr").forEach((b) => (b.querySelector("ul").scrollTop = scrolled[b.dataset.k] || 0));
+    window.tmFame = j.slawa || [];
+    if (typeof window.drawFame === "function") window.drawFame();
+  }
+
+  // Okienko wyścigu na 5 wierszy (wysokość z prawdziwych wierszy, bo szara linijka i pasek zależą od czcionki).
+  // Wszystkie trzy wyścigi tej samej wysokości jak przed przewijaniem; liczone po każdym rysowaniu i zmianie okna.
+  function fit() {
+    SLOT.querySelectorAll(".tmr ul").forEach((ul) => {
+      ul.style.maxHeight = "";
+      const five = ul.children[4];
+      if (five && ul.children.length > 5) ul.style.maxHeight = five.offsetTop + five.offsetHeight - ul.offsetTop + "px";
+    });
+  }
+  addEventListener("resize", fit);
+
+  let timer = 0;
+  async function load(fresh) {
+    clearTimeout(timer);
+    if (DEMO) return draw(demo());
+    timer = setTimeout(() => load(false), ODSWIEZ_MS);
+    const headers = { "Content-Type": "application/json" };
+    if (!PROD && haslo()) headers["X-Lotnik-Haslo"] = haslo();
+    let j = null;
+    try {
+      const r = await fetch(API + "/tm/tabele", {
+        method: "POST",
+        headers,
+        body: JSON.stringify(fresh && !PROD ? { fresh: true } : {}),
+      });
+      j = await r.json();
+      if (!r.ok) throw new Error(j && j.error);
+    } catch (e) {
+      const msg =
+        j && j.haslo
+          ? "Wyniki: strona testowa wymaga hasła testerów (wpisz je w grze albo w Lotniku)."
+          : "Wyniki Telemarka chwilowo niedostępne.";
+      document.getElementById("tm-body").innerHTML = `<p class="empty tm-err">${esc(msg)}</p>`;
+      return;
+    }
+    draw(j);
+  }
+
+  // Przykładowe dane jak w makiecie C (tylko z ?tmdemo na stronie testowej).
+  function demo() {
+    const day = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Warsaw" });
+    const y = day.slice(0, 4);
+    const pm0 = plus(day.slice(0, 8) + "01", -1).slice(0, 7), wk0 = (n) => "w" + y + "-" + String(40 + n).padStart(2, "0");
+    const TYT = { Pozdrawiam: ["m" + pm0, wk0(1), wk0(3)], Kryste_Panie: ["y" + (y - 1), wk0(2), wk0(4)], BrakNicku: [wk0(5)] };
+    const row = (nick, suma, place, i) => ({ nick, uid: "demo" + i, suma, place, dni: 3, puchary: TYT[nick] || [],
+      best: { gid: ("000000000000000" + i).slice(-16), p: 150 + i, m: 120.5, hill: "own-20", day: plus(day, -1) } });
+    const top = (names, sums) => names.map((n, i) => row(n, sums[i], i + 1, i + names.length * 7));
+    const span = (k) => {
+      if (k === "y") return [y + "-12-31"];
+      if (k === "m") return [plus(day.slice(0, 8) + "28", 4).slice(0, 8) + "01"].map((f) => plus(f, -1));
+      return [plus(mondayOf(day), 6)];
+    };
+    const mid = (d) => Date.parse(plus(d, 1) + "T00:00:00+01:00") / 1000;
+    const wk = (d) => { const t = new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10) + 4 - dow(d))); return "w" + t.getUTCFullYear() + "-" + String(Math.floor((t - Date.UTC(t.getUTCFullYear(), 0, 1)) / 864e5 / 7) + 1).padStart(2, "0"); };
+    const pm = plus(day.slice(0, 8) + "01", -1).slice(0, 7);
+    const o = (k, key, rows, prevKey, prev) => ({ k, key, koniec: span(k)[0], koniecTs: mid(span(k)[0]), rows,
+      prev: { key: prevKey, zamkniety: true, podium: prev } });
+    return {
+      day,
+      slawa: Object.entries(TYT).map(([nick, puchary]) => ({ nick, uid: "demo-" + nick, puchary })),
+      okresy: [
+        o("y", "y" + y, top(["Kryste_Panie", "BrakNicku", "ripsi", "fafniro", "kondes"], [9412, 8970.5, 6115.5, 5020, 3904.5]), "y" + (y - 1), []),
+        o("m", "m" + day.slice(0, 7), top(["Kryste_Panie", "BrakNicku", "fafniro"], [4377, 3990, 2620]), "m" + pm,
+          top(["Pozdrawiam", "Kryste_Panie", "BrakNicku", "ripsi", "cbx1992"], [7830.5, 7611, 6902.5, 4210, 2877.5])),
+        o("w", wk(day), top(["BrakNicku", "Kryste_Panie", "ripsi"], [1205, 1130, 627]), wk(plus(day, -7)),
+          top(["Kryste_Panie", "BrakNicku", "fafniro", "Pozdrawiam", "ripsi"], [2034.5, 1987, 1540.5, 1322, 1101.5])),
+      ],
+    };
+  }
+  load(false);
+})();
+
+</script>
+<script>
+// Makieta 3 nowej strony Telemarka (16.12.2026): układ starej strony licznika (główna kolumna i prawa kolumna).
+// Warianty do porównania: tabela pucharów (liczby / narty obok siebie), historia (tabela / awatary / linijka),
+// rekordy (data drobnym druczkiem / data po najechaniu). Dane prawdziwe: TABELE (odczyt /tm/tabele z prod);
+// przykład ułożony na stałe: hef ma 2 lata, 2 miesiące i 4 tygodnie (pytanie Mateusza).
+(function () {
+  const E = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const MIES = ["Styczeń", "Luty", "Marzec", "Kwiecień", "Maj", "Czerwiec", "Lipiec", "Sierpień", "Wrzesień", "Październik", "Listopad", "Grudzień"];
+  const MIES_D = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"];
+  const plus = (day, n) => new Date(Date.parse(day + "T12:00:00Z") + n * 864e5).toISOString().slice(0, 10);
+  const dow = (day) => new Date(day + "T12:00:00Z").getUTCDay() || 7;
+  const mondayOf = (day) => plus(day, 1 - dow(day));
+  const isoMonday = (key) => { const [, y, w] = /^w(\d{4})-(\d{2})$/.exec(key); return plus(mondayOf(y + "-01-04"), 7 * (+w - 1)); };
+  // jak strona: tydzień należy do miesiąca swojego czwartku, tydzień 1 = ten z 1. dniem miesiąca
+  function weekInfo(key) {
+    const mon = isoMonday(key), thu = plus(mon, 3);
+    const n = Math.round((Date.parse(mon) - Date.parse(mondayOf(thu.slice(0, 8) + "01"))) / (7 * 864e5)) + 1;
+    return { m: "m" + thu.slice(0, 7), n, mon };
+  }
+  const dayWords = (day) => `${+day.slice(8, 10)} ${MIES_D[+day.slice(5, 7) - 1]}`;
+  // metry zawsze z jednym miejscem po przecinku („53,0”), żeby wszystkie liczby miały ten sam kształt (Mateusz 16.12)
+  const mm1 = (m) => (+m).toFixed(1).replace(".", ",");
+  const ski = (t) => `<svg class="cup"><use href="#${{ w: "nartyW", m: "nartyM", y: "nartyY" }[t]}"/></svg>`;
+  const av = (p, tip) => {
+    const url = p.uid ? AVATARS[p.uid] : "";
+    const t = tip ? ` title="${E(tip)}"` : "";
+    return url ? `<span class="rav"${t} style="background-image:url('${E(url)}')"></span>` : `<span class="rav"${t}>${E((p.nick || "?")[0].toUpperCase())}</span>`;
+  };
+  // awatar i nick w jednym kawałku: w wierszach z odstępami (flex) nick nie odjeżdża od awatara
+  const who = (p) => `<span class="who1">${av(p)}${E(p.nick)}</span>`;
+  const mname = (mk) => `${MIES[+mk.slice(6, 8) - 1]} ${mk.slice(1, 5)}`;
+
+  // --- dane ---
+  const T = TABELE;
+  const yearRows = T.okresy.find((o) => o.k === "y").rows;
+  const curM = T.okresy.find((o) => o.k === "m").key;
+  function realData() {
+    const titles = [];
+    for (const s of T.slawa) for (const k of s.puchary) titles.push({ key: k, p: { nick: s.nick, uid: s.uid }, ex: false });
+    return { titles, cur: curM };
+  }
+  function exampleData() {
+    let s = 7;
+    const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+    const top = yearRows.slice(0, 8).map((r) => ({ nick: r.nick, uid: r.uid }));
+    const hef = top.find((p) => p.nick === "hef") || top[2];
+    const others = top.filter((p) => p !== hef);
+    const W = [6, 5, 4, 3, 2, 1.5, 1];
+    const pick = () => { let x = rnd() * W.reduce((a, b) => a + b); for (let i = 0; i < others.length; i++) if ((x -= W[i]) < 0) return others[i]; return others[0]; };
+    const titles = [];
+    let mon = "2026-11-16";
+    const HEF_W = [1, 6, 11, 19], HEF_M = [1, 4];
+    for (let i = 0; i < 25; i++, mon = plus(mon, 7)) {
+      const thu = plus(mon, 3), wk = Math.round((Date.parse(mon) - Date.parse(mondayOf(thu.slice(0, 4) + "-01-04"))) / (7 * 864e5)) + 1;
+      titles.push({ key: `w${thu.slice(0, 4)}-${String(wk).padStart(2, "0")}`, p: HEF_W.includes(i) ? hef : pick(), ex: true });
+    }
+    ["m2026-11", "m2026-12", "m2027-01", "m2027-02", "m2027-03", "m2027-04"].forEach((m, i) => titles.push({ key: m, p: HEF_M.includes(i) ? hef : pick(), ex: true }));
+    titles.push({ key: "y2026", p: hef, ex: true }, { key: "y2025", p: hef, ex: true }); // drugi rok tylko po to, żeby było widać 2 lata
+    return { titles, cur: "m2027-05" };
+  }
+
+  // --- tabela pucharów: jak ranking postów ---
+  let cupV = "2"; // Mateusz 16.12: narty obok siebie
+  function drawCups({ titles }) {
+    const by = new Map();
+    for (const t of titles) (by.get(t.p.uid) || by.set(t.p.uid, { p: t.p, y: 0, m: 0, w: 0, ex: t.ex }).get(t.p.uid))[t.key[0]]++;
+    const list = [...by.values()].sort((a, b) => b.y - a.y || b.m - a.m || b.w - a.w || a.p.nick.localeCompare(b.p.nick));
+    let place = 0, prev = "";
+    const pl = (e, i) => { const sig = `${e.y}/${e.m}/${e.w}`; if (sig !== prev) place = i + 1; prev = sig; return place; };
+    const n = (t, v) => `<td class="n${v ? "" : " z"}">${v ? ski(t) + v : "–"}</td>`;
+    const rep = (t, v) => Array.from({ length: v }, () => ski(t)).join("");
+    let h;
+    if (cupV === "1") {
+      h = `<thead><tr><th>#</th><th>Użytkownik</th><th class="n">Rok</th><th class="n">Miesiąc</th><th class="n">Tydzień</th></tr></thead><tbody>` +
+        list.map((e, i) => `<tr class="${e.ex ? "ex" : ""}"><td>${pl(e, i)}</td><td>${who(e.p)}</td>${n("y", e.y)}${n("m", e.m)}${n("w", e.w)}</tr>`).join("");
+    } else {
+      h = `<thead><tr><th>#</th><th>Użytkownik</th><th>Puchary</th><th class="n">Razem</th></tr></thead><tbody>` +
+        list.map((e, i) => { const n = pl(e, i);
+          return `<tr class="${e.ex ? "ex" : ""}${n === 1 ? " lead" : ""}"><td>${n <= 3 ? `<span class="pos p${n}">${n}</span>` : n}</td><td style="white-space:nowrap">${who(e.p)}</td>` +
+          `<td><div class="shelf">${rep("y", e.y)}${rep("m", e.m)}${rep("w", e.w)}</div></td>` +
+          `<td class="n">${e.y + e.m + e.w}</td></tr>`; }).join("");
+    }
+    document.getElementById("cupTab").innerHTML = h + "</tbody>";
+  }
+
+  // --- historia: tylko zamknięte okresy; trwający miesiąc i rok pominięte ---
+  let histV = "a";
+  function drawHist({ titles, cur }) {
+    const months = new Map();
+    for (const t of titles) {
+      if (t.key[0] === "y") continue;
+      const mk = t.key[0] === "m" ? t.key : weekInfo(t.key).m;
+      if (mk >= cur) continue; // trwający miesiąc nie jest jeszcze historią (Mateusz 16.12)
+      const e = months.get(mk) || months.set(mk, { m: null, w: [] }).get(mk);
+      if (t.key[0] === "m") e.m = t; else e.w.push(t);
+    }
+    const keys = [...months.keys()].sort().reverse();
+    const yrs = titles.filter((t) => t.key[0] === "y").sort((a, b) => (a.key < b.key ? 1 : -1))
+      .map((t) => `<div class="hy${t.ex ? " ex" : ""}"><b>Rok ${t.key.slice(1)}</b><span class="chip chy">${ski("y")}${av(t.p)}<span class="n">${E(t.p.nick)}</span></span></div>`).join("");
+    // tygodnie bez numerów: po kolei w czasie, daty w dymku (tydzień 5 mylił: Mateusz 16.12)
+    const chip = (t) => { const w = weekInfo(t.key); return `<span class="chip${t.ex ? " ex" : ""}" title="${E(`tydzień ${dm2(w.mon)}–${dm2(plus(w.mon, 6))}: ${t.p.nick}`)}">${ski("w")}${av(t.p)}<span class="n">${E(t.p.nick)}</span></span>`; };
+    const h = keys.map((mk) => { const e = months.get(mk);
+      return `<div class="hm"><span class="ml${e.m && e.m.ex ? " ex" : ""}"><b>${mname(mk)}</b>${e.m ? `<span class="chip chm">${ski("m")}${av(e.m.p)}<span class="n">${E(e.m.p.nick)}</span></span>` : '<span class="e">–</span>'}</span>` +
+        `<span class="chips">${e.w.sort((a, b) => (a.key < b.key ? -1 : 1)).map(chip).join("")}</span></div>`; }).join("");
+    const el = document.getElementById("hist");
+    el.className = histV === "b" ? "hb" : "";
+    el.innerHTML = yrs + (keys.length ? h : '<p class="note">Jeszcze nie ma zamkniętych miesięcy.</p>');
+  }
+  const dm2 = (day) => `${+day.slice(8, 10)}.${day.slice(5, 7)}`;
+  function drawHistOld({ titles, cur }) {
+    const months = new Map();
+    for (const t of titles) {
+      if (t.key[0] === "y") continue;
+      const mk = t.key[0] === "m" ? t.key : weekInfo(t.key).m;
+      if (mk >= cur) continue; // trwający miesiąc nie jest jeszcze historią (Mateusz 16.12)
+      const e = months.get(mk) || months.set(mk, { m: null, w: {} }).get(mk);
+      if (t.key[0] === "m") e.m = t; else e.w[weekInfo(t.key).n] = t;
+    }
+    const keys = [...months.keys()].sort().reverse();
+    const years = titles.filter((t) => t.key[0] === "y").sort((a, b) => (a.key < b.key ? 1 : -1));
+    const yrs = years.map((t) => `<div class="hy${t.ex ? " ex" : ""}">${ski("y")}<b>Rok ${t.key.slice(1)}</b>${who(t.p)}</div>`).join("");
+    let h = "";
+    if (histV === "1") {
+      const cols = [1, 2, 3, 4, 5];
+      h = `<table class="ht"><thead><tr><th style="width:110px">Miesiąc</th>${cols.map((c) => `<th>Tydzień ${c}</th>`).join("")}<th class="mc">${ski("m")} Mistrz miesiąca</th></tr></thead><tbody>` +
+        keys.map((mk) => { const e = months.get(mk);
+          return `<tr><td class="mo">${mname(mk)}</td>${cols.map((c) => `<td>${e.w[c] ? who(e.w[c].p) : '<span class="e">–</span>'}</td>`).join("")}<td class="mc">${e.m ? who(e.m.p) : '<span class="e">–</span>'}</td></tr>`; }).join("") + "</tbody></table>";
+    } else if (histV === "2") {
+      h = `<ul class="ha">` + keys.map((mk) => { const e = months.get(mk);
+        const wk = Object.keys(e.w).sort().map((n) => av(e.w[n].p, `tydzień ${n}: ${e.w[n].p.nick}`)).join("");
+        return `<li><span class="mo">${mname(mk)}</span><span class="mc">${e.m ? av(e.m.p, "mistrz miesiąca") + E(e.m.p.nick) : '<span class="e">–</span>'}</span><span class="wk"><span class="lbl">tygodnie</span>${wk}</span></li>`; }).join("") + "</ul>";
+    } else {
+      h = `<ul class="h3">` + keys.map((mk) => { const e = months.get(mk);
+        const cnt = new Map();
+        for (const t of Object.values(e.w)) cnt.set(t.p.nick, (cnt.get(t.p.nick) || 0) + 1);
+        const wk = [...cnt].sort((a, b) => b[1] - a[1]).map(([nick, c]) => `<b>${E(nick)}</b>${c > 1 ? " ×" + c : ""}`).join(", ");
+        return `<li><span class="mo">${mname(mk)}</span><span class="mc">${ski("m")} ${e.m ? E(e.m.p.nick) : "–"}</span><span class="wk">${ski("w")} ${wk || "–"}</span></li>`; }).join("") + "</ul>";
+    }
+    document.getElementById("hist").innerHTML = yrs + (keys.length ? h : '<p class="note">Jeszcze nie ma zamkniętych miesięcy.</p>');
+  }
+
+  // --- rekordy skoczni: prawa kolumna, jedna linia; 3 prawdziwe (dzisiejsze skocznie), reszta przykład ---
+  const real = new Map(T.rekordy.skocznia.filter(Boolean).map((r) => [r.hill, r]));
+  const todayHills = new Set(T.rekordy.dzis.filter(Boolean).map((r) => r.hill));
+  function recOf(h, i) {
+    if (real.has(h.id)) return { ...real.get(h.id), ex: false };
+    const x = Math.sin(i * 12.9898) * 43758.5453, f = x - Math.floor(x);
+    const r = yearRows.slice(0, 10)[Math.floor(f * 7)];
+    return { nick: r.nick, uid: r.uid, m: Math.round(h.k * (1.06 + f * 0.1) * 2) / 2, day: plus("2026-11-16", Math.floor(f * 29)), ex: true };
+  }
+  let recV = "2"; // Mateusz 16.12: metry w ramce
+  function drawRec() {
+    let i = 0;
+    document.getElementById("rec").className = "r-" + recV;
+    document.getElementById("rec").innerHTML = [["mała", "Małe"], ["średnia", "Średnie"], ["mamucia", "Mamucie"]].map(([g, name]) =>
+      `<p class="gh">${name}</p><ul class="rec">` + HILLS.filter((h) => h.g === g).map((h) => {
+        const r = recOf(h, i++), dz = todayHills.has(h.id);
+        return `<li class="${dz ? "dz" : ""}${r.ex ? " ex" : ""}" title="${E(`${h.name} K${h.k}: ${mm1(r.m)} m, ${r.nick}, ${dayWords(r.day)}`)}">` +
+          `<span class="hn">${E(h.name)}<small>K${h.k}</small></span><span class="by">${who(r)}</span>` +
+          `<span class="mm">${mm1(r.m)} m<span class="d">${dayWords(r.day)}</span></span>` +
+          // ▶ za metrami, jak w wyścigach i kartach mistrzów (strona.js play): obejrzenie rekordowego skoku
+          `<button type="button" class="rpl" title="Obejrzyj skok: ${E(r.nick)}, ${mm1(r.m)} m" aria-label="Obejrzyj rekordowy skok">▶</button></li>`;
+      }).join("") + "</ul>").join("");
+  }
+
+  // --- legenda: tylko Telemark ---
+  const fire = (cls, sym, a, b, c) => `<svg class="cup fire ${cls}" viewBox="0 -14 64 78"><g class="fl"><path d="M32 -12c5 8 13 12 13 23a13 13 0 0 1-26 0c0-7 4-10 5-16 2 5 4 6 5 8 1-5 1-9 3-15z" fill="${a}"/><path d="M32 0c3 5 8 8 8 14a8 8 0 0 1-16 0c0-4 2-7 4-10 1 2 2 3 3 4z" fill="${b}"/><path d="M32 8c2 3 4 4 4 7a4 4 0 0 1-8 0c0-2 1-4 2-5z" fill="${c}"/></g><use href="#${sym}"/></svg>`;
+  document.getElementById("legendSlot").outerHTML = `<footer class="legend"><h2>Legenda</h2><div class="lg">
+    <div><span class="ic">${ski("y")}</span><p><b>Narty roku</b><span>najwięcej punktów z 200 najlepszych dni roku</span></p></div>
+    <div><span class="ic">${fire("fm", "nartyM", "#7b3fd1", "#b98cff", "#f0e2ff")}</span><p><b>Narty miesiąca</b><span>najwięcej punktów z 20 najlepszych dni miesiąca</span></p></div>
+    <div><span class="ic">${fire("fw", "nartyW", "#c9961a", "#f3c93a", "#fff3b8")}</span><p><b>Płonące złote narty</b><span>każdy tytuł mistrza miesiąca przekształca jedne złote narty w płonące</span></p></div>
+    <div><span class="ic">${ski("w")}</span><p><b>Narty tygodnia</b><span>najwięcej punktów z 5 najlepszych dni tygodnia (poniedziałek–niedziela)</span></p></div></div></footer>`;
+
+  // --- wejście do gry: 1 baner z obrazem gry, 2 karty dzisiejszych skoczni z przyciskiem ---
+  let ctaV = "1";
+  function drawCta() {
+    const hills = T.rekordy.dzis.map((r, g) => HILLS.find((x) => x.id === (r ? r.hill : T.rekordy.skocznia[g].hill)));
+    const left = (() => { const o = T.okresy.find((x) => x.k === "w"); const s = Math.max(0, o.koniecTs - Date.now() / 1000) % 86400; return `${Math.floor(s / 3600)} h ${Math.floor((s % 3600) / 60)} min`; })();
+    const G = ["mała", "średnia", "mamucia"];
+    const el = document.getElementById("cta");
+    if (ctaV === "1") {
+      el.innerHTML = `<div class="cta1"><div><div class="t">Skocznie dnia</div>` +
+        `<div class="hs">${hills.map((h) => `<span class="h1n">${E(h.name)}<small>K${h.k}</small></span>`).join("&nbsp;· ")}</div>` +
+        `<div class="s">10 skoków na każdej skoczni · nowe skocznie za <span class="left">${left}</span></div></div>` +
+        `<button type="button" class="playbtn">ZAGRAJ<small>skacz w przeglądarce</small></button></div>`;
+    } else {
+      el.innerHTML = `<div class="cta2">` + hills.map((h, g) => { const r = T.rekordy.dzis[g];
+        return `<div class="hc"><div class="g">${G[g]}</div><div class="n">${E(h.name)}<small>K${h.k}</small></div><div class="r">${r ? `dziś najdalej ${mm1(r.m)} m, ${E(r.nick)}` : "dziś jeszcze nikt"}</div></div>`; }).join("") +
+        `<button type="button" class="playbtn">Zagraj<small>nowe skocznie za ${left}</small></button></div>`;
+    }
+    el.querySelector(".playbtn").addEventListener("click", () => document.querySelector(".tm-play").click());
+  }
+  // licznik do nowych skoczni odlicza na żywo (co 30 s), bez przerysowania baneru
+  setInterval(() => {
+    const o = T.okresy.find((x) => x.k === "w"), s = Math.max(0, o.koniecTs - Date.now() / 1000) % 86400;
+    document.querySelectorAll("#cta .left").forEach((x) => (x.textContent = `${Math.floor(s / 3600)} h ${Math.floor((s % 3600) / 60)} min`));
+  }, 30000);
+
+  // --- przełączniki makiety; adres np. #pol,cta2,histb,rec3 ustawia je od razu (do zrzutów) ---
+  let tryb = "dzis";
+  const H = location.hash;
+  if (/pol/.test(H)) tryb = "pol";
+  const m1 = /cta(\d)/.exec(H); if (m1) ctaV = m1[1];
+  const m2 = /hist([ab])/.exec(H); if (m2) histV = m2[1];
+  const m3 = /rec(\d)/.exec(H); if (m3) recV = m3[1];
+  let szer = "1320"; // szerokość strony +10% (Mateusz 16.12; porównywane 1200, 1440, 1560)
+  const state = () => ({ tryb, cta: ctaV, hist: histV, rec: recV, szer });
+  const mark = () => document.querySelectorAll(".mk button").forEach((x) => x.classList.toggle("on", state()[x.dataset.k] === x.dataset.v));
+  const all = () => {
+    document.body.classList.toggle("t-pol", tryb === "pol");
+    document.documentElement.style.setProperty("--szer", szer + "px");
+    const d = tryb === "dzis" ? realData() : exampleData();
+    drawCta(); drawCups(d); drawHist(d); drawRec(); mark();
+  };
+  document.querySelector(".mk").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-k]");
+    if (!b) return;
+    ({ tryb: () => (tryb = b.dataset.v), cta: () => (ctaV = b.dataset.v), hist: () => (histV = b.dataset.v), rec: () => (recV = b.dataset.v), szer: () => (szer = b.dataset.v) })[b.dataset.k]();
+    all();
+    // zmiany są poza pierwszym ekranem: przewijam do zmienionej części
+    if (b.dataset.k === "cta") return scrollTo({ top: 0, behavior: "smooth" });
+    const el = document.getElementById({ rec: "rec", hist: "hist", tryb: "cupCard", szer: "hist" }[b.dataset.k]);
+    scrollTo({ top: el.getBoundingClientRect().top + scrollY - 60, behavior: "smooth" });
+  });
+  all();
+})();
+
+</script>
+<script type="module">
+// Karta „Lotnik · ranking” prawdziwym kodem ze strony głównej (lotnik/ranking.js), dane: zapisany odczyt /ranking z prod 16.12.
+import { mountPageRanking, RANKING_CSS } from "https://kruszkush.github.io/d2jsp-licznik/lotnik/ranking.js?v=80";
+const st = document.createElement("style"); st.textContent = RANKING_CSS; document.head.appendChild(st);
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+const apiPost = async () => ({ ok: true, j: LOTNIK });
+mountPageRanking(apiPost, el, () => "", () => AVATARS, () => {}, () => false);
+</script>
+</body>
+</html>
