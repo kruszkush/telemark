@@ -63,13 +63,13 @@
           `<td><div class="shelf">${rep("y", e.y)}${rep("m", e.m)}${rep("w", e.w)}</div></td><td class="n">${e.y + e.m + e.w}</td></tr>`; }).join("") + "</tbody>";
   }
 
-  // --- historia: tylko zamknięte okresy (trwający miesiąc nie jest historią, Mateusz 16.12) ---
-  function drawHist(titles, cur) {
+  // --- historia: przyznane puchary (zamknięte okresy). Trwający miesiąc ma swój wiersz z zakończonymi tygodniami i kreską
+  // zamiast mistrza miesiąca, żeby historia zgadzała się z tabelą pucharów (Mateusz 16.12: 4 złote narty w tabeli, 2 w historii).
+  function drawHist(titles) {
     const months = new Map();
     for (const t of titles) {
       if (t.key[0] === "y") continue;
       const mk = t.key[0] === "m" ? t.key : weekMonth(t.key);
-      if (mk >= cur) continue;
       const e = months.get(mk) || months.set(mk, { m: [], w: [] }).get(mk);
       e[t.key[0]].push(t);
     }
@@ -82,7 +82,7 @@
     const h = keys.map((mk) => { const e = months.get(mk);
       return `<div class="hm"><span class="ml"><b>${mname(mk)}</b>${e.m.length ? e.m.map(mchip).join("") : '<span class="e">–</span>'}</span>` +
         `<span class="chips">${e.w.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0)).map(chip).join("")}</span></div>`; }).join("");
-    $("hist").innerHTML = yrs + (keys.length ? h : '<p class="note">Jeszcze nie ma zamkniętych miesięcy.</p>');
+    $("hist").innerHTML = yrs + (keys.length ? h : '<p class="note">Jeszcze nikt nie zdobył pucharu.</p>');
   }
 
   // --- rekordy 23 skoczni: najdłuższy ustany skok ze wszystkich dni; ▶ ogląda go w grze ---
@@ -118,10 +118,9 @@
   window.tmStrona = function (T) {
     const titles = [];
     for (const s of T.slawa || []) for (const k of s.puchary) titles.push({ key: k, p: { nick: s.nick, uid: s.uid } });
-    const m = (T.okresy || []).find((o) => o.k === "m");
     drawCta(T);
     drawCups(titles);
-    drawHist(titles, m ? m.key : "m9999-99");
+    drawHist(titles);
     drawRec(T);
   };
   drawRec({}); // lista skoczni z kreskami, zanim przyjdą dane
