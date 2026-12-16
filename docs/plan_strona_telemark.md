@@ -59,3 +59,11 @@ Krytyk: tak (4 pliki kodu w dwóch repo i serwer). Runda 1 (plan-critic, 16.12):
 
 ## Rozliczenie
 (na koniec wykonania)
+
+### Wykonanie 16.12 wieczorem
+| próg | wynik | kto zdecydował o zmianie |
+|---|---|---|
+| strona jak makieta na komputerze i telefonie | zrzuty strony głównej na żywych danych: 1920 px i 390 px zgodne z makietą, bez przewijania w bok | — |
+| rekordy 23 skoczni z ▶ | prod: 22 z 23 skoczni ma rekord (Mroźna jeszcze bez), 22 ▶ na stronie | — |
+| Lotnik | usunięty ze strony | Mateusz („niech ich nie będzie”) |
+Uwagi krytyka: filtr postów dla Lotnika i zgodność z publikacją Lotnika — nie do oceny (Lotnik usunięty); ZAGRAJ bez danych — sprawdziła się (strona testowa bez hasła pokazała baner i ZAGRAJ z napisem o haśle); jedna lista skoczni, definicje SVG, szerokość 1320 — sprawdziły się (wpisane od razu, zrzuty zgodne). Nie sprawdzone: klik ▶ rekordu w grze.
