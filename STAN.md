@@ -13,6 +13,7 @@ Ustalenia z Mateuszem: `docs/zasady_d2jsp.md`. Plan, przebieg skoku dnia, model 
 - Znane: po skoku obraz mówi „jeszcze raz”, klik wraca do listy skoczni (jak w zawodach autora); dzisiejsze ▶ działa od jutra (sprawdzenie dziś: `telemark/index.html?ogladaj=<gid>&test`).
 
 ## Następny krok
+20.12: karta skoczni z przyciskiem „Skacz” pod nazwą (próba 8 z `proto/przycisk-skacz/`, wybrana przez Mateusza) na stronie TESTOWEJ (24.1-test, Telemark b07e975). Czeka na ocenę Mateusza; na prod dopiero na jego słowo (`sh scripts/d2jsp-publikuj.sh prod`).
 LIVE 16.12 wieczorem: nowa strona Telemarka bez licznika postów i bez Lotnika (strona główna 15.9, test 23.8-test, Telemark 3e3e1c4; serwer prod i test z rekordami 23 skoczni, lotnik commit na main). Ustalenia: `docs/zasady_strona_telemark.md`; plan i wykonanie: `docs/plan_strona_telemark.md`. Źródło strony: `d2jsp/strona-glowna/` (szablon, rysuj.js, stary CSS, narty), składa `scripts/d2jsp-strona.py`, publikuje `sh scripts/d2jsp-publikuj.sh test|prod` (na Linuksie z `LICZNIK="$HOME/Vibe coding/d2jsp-licznik"`). Serwer na Linuksie: `~/Vibe coding/lotnik`, `GCLOUD=~/google-cloud-sdk/bin/gcloud sh serwer/deploy.sh test` (prod wkleja Mateusz). Makieta `proto/strona-telemark/` zostaje jako wzór. Awatar nowego gracza: wpis w `d2jsp-licznik/docs/data.json` i publikacja.
    NASTĘPNIE: czekam na ocenę Mateusza strony głównej (komputer i telefon); na później w zasadach: kronika, „Jak dołączyć”.
    Niezapisane w gicie 16.12: STAN.md, docs/zasady_d2jsp.md, docs/history.md, proto/strona-telemark/. Ostatni commit: 57030b1.
