@@ -1,11 +1,12 @@
-import { UI_TEXT } from "../text/ui-text";
 import { D2_TEXT as T } from "../text/d2jsp-text";
 import type { DayRecords, DayState, HillInfo, HillRecord, JumpScore } from "./api";
 import { Avatar } from "./week-table";
 
 /**
  * Karta skoczni na ekranie dnia (Mateusz 14.11, makieta proto/uklad-dnia, wygląd wymyślony): nazwa, rekord dnia i
- * rekord skoczni z awatarem, pod kreską 2 najlepsze skoki gracza z kwadracikami zużytych skoków, „Razem” i przycisk.
+ * rekord skoczni z awatarem, pod kreską 2 najlepsze skoki gracza z kwadracikami zużytych skoków i „Razem”.
+ * Przycisk pod nazwą, nie na dole (Mateusz 20.12, próba 8 z proto/przycisk-skacz: na małym ekranie trzeba było
+ * przewijać): żółty na skoczni z kolejki, w innych kartach szary bez działania z „Czeka w kolejce”.
  */
 interface Props {
   hill: HillInfo;
@@ -76,9 +77,38 @@ export function HillCard({ hill, g, day, records, next, starting, onJump, onTria
   const best = day.najlepsze?.[g] ?? [];
   return (
     <section className={g === next ? "d2-hill d2-next" : "d2-hill"} aria-labelledby={`d2-hill-${g}`}>
-      <h3 className="hill-section-title" id={`d2-hill-${g}`}>
-        {`${T.groups[g] ?? ""}: ${UI_TEXT.hillLabel(hill.name, hill.kPointM)}`}
+      <h3 className="d2-hill-head" id={`d2-hill-${g}`}>
+        <span className="d2-hill-cat">{T.groups[g] ?? ""}</span>
+        <span className="d2-hill-name">
+          {`${hill.name} `}
+          <span className="d2-hill-k">{`K${hill.kPointM}`}</span>
+        </span>
       </h3>
+      {guest ? (
+        <button
+          type="button"
+          className="d2-act d2-go"
+          disabled={starting}
+          onClick={() => onTrial(hill.id)}
+          aria-label={T.trial}
+        >
+          <span className="d2-act-big">{T.jumpBig}</span>
+          <span className="d2-act-small">{T.trialSmall}</span>
+        </button>
+      ) : g === next ? (
+        <button
+          type="button"
+          className="d2-act d2-go"
+          disabled={starting}
+          onClick={() => onJump(g)}
+          aria-label={T.jump(used + 1, day.limit)}
+        >
+          <span className="d2-act-big">{T.jumpBig}</span>
+          <span className="d2-act-small">{T.jumpCount(used + 1, day.limit)}</span>
+        </button>
+      ) : (
+        <p className="d2-act d2-wait">{used >= day.limit ? T.allUsed : T.waiting}</p>
+      )}
       <div className="d2-recs">
         <Record label={T.recordDay} rec={recordFor(records?.dzis, g, hill.id)} withDate={false} />
         <Record label={T.recordHill} rec={recordFor(records?.skocznia, g, hill.id)} withDate />
@@ -96,17 +126,6 @@ export function HillCard({ hill, g, day, records, next, starting, onJump, onTria
           </div>
         </>
       )}
-      {guest ? (
-        <button type="button" className="pixel-button" disabled={starting} onClick={() => onTrial(hill.id)}>
-          {T.trial}
-        </button>
-      ) : g === next ? (
-        <button type="button" className="pixel-button" disabled={starting} onClick={() => onJump(g)}>
-          {T.jump(used + 1, day.limit)}
-        </button>
-      ) : used >= day.limit ? (
-        <p className="note">{T.allUsed}</p>
-      ) : null}
     </section>
   );
 }

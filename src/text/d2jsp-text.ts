@@ -100,7 +100,13 @@ export const D2_TEXT = {
   metersUnit: (m: number) => `${meters(m)} m`,
   pointsUnit: (p: number) => `${pts(p)} pkt`,
   jump: (n: number, limit: number) => `Skacz (skok ${n} z ${limit})`,
-  allUsed: "Komplet skoków na tej skoczni.",
+  /** Przycisk na karcie skoczni: duże „Skacz”, obok mniejszym numer skoku albo „na próbę”. */
+  jumpBig: "Skacz",
+  jumpCount: (n: number, limit: number) => `skok ${n} z ${limit}`,
+  trialSmall: "na próbę",
+  /** Szary przycisk bez działania na karcie skoczni, która nie jest następna w kolejce 2-2-2. */
+  waiting: "Czeka w kolejce",
+  allUsed: "Komplet skoków",
   trial: "Skacz na próbę",
   dayTotal: (p: number) => `Wynik dnia: ${pts(p)} pkt`,
   starting: "Wychodzisz na belkę…",

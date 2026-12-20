@@ -211,6 +211,84 @@
   font-size: clamp(13px, 3.4vw, 16px);
   color: var(--tone-white);
 }
+/*
+ * Góra karty skoczni na ekranie dnia (Mateusz 20.12, próba 8 z proto/przycisk-skacz, wygląd wymyślony w kolorach
+ * gry): ciemnoniebieski pasek przez całą szerokość karty, na środku rodzaj skoczni małym szarym, pod nim nazwa i
+ * żółte K; pod paskiem przycisk przez całą szerokość karty, wypukły (jaśniejsza krawędź u góry, ciemna u dołu).
+ */
+.d2-hill-head {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin: -10px -12px 0;
+  padding: 8px 12px 10px;
+  font-weight: 400;
+  text-align: center;
+  background: var(--panel);
+}
+.d2-hill-cat {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.d2-hill-name {
+  font-size: clamp(16px, 4.4vw, 19px);
+  color: var(--tone-white);
+}
+.d2-hill-k {
+  font-size: 0.8em;
+  color: var(--accent);
+}
+.d2-act {
+  all: unset;
+  box-sizing: border-box;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7em;
+  min-height: 47px;
+  margin: 0 -12px 8px;
+  border-top: 3px solid;
+  border-bottom: 4px solid;
+}
+.d2-go {
+  cursor: pointer;
+  color: #000;
+  background: var(--accent);
+  border-color: #fff3a0 transparent #a8860c;
+}
+.d2-go:hover,
+.d2-go:focus-visible {
+  background: #ffe066;
+}
+.d2-go:focus-visible {
+  outline: 3px solid var(--tone-white);
+  outline-offset: -6px;
+}
+.d2-go:disabled {
+  cursor: default;
+  background: var(--tone-yellow-quiet);
+  border-color: #c8c88a transparent #6e6e3a;
+}
+.d2-act-big {
+  font-size: 22px;
+}
+.d2-act-small {
+  font-size: 12px;
+  color: #3a3410;
+}
+.d2-wait {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: #121b3e;
+  border-color: #1c2752 transparent #070b1e;
+}
 /* Lista skoków na ekranie „Skoki gracza” (player-screen.tsx). */
 .d2-lines {
   list-style: none;
@@ -242,7 +320,8 @@
   align-self: stretch;
   row-gap: 5px;
   padding: 2px 0 8px;
-  border-bottom: 1px solid var(--line);
+  /* Słabsza od kreski nad „Razem” (Mateusz 20.12: mniej linii, ta mniej widoczna). */
+  border-bottom: 1px solid #18224a;
   font-size: clamp(12px, 3vw, 13px);
 }
 /*

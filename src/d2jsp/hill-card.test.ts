@@ -18,9 +18,9 @@ const DAY: DayState = {
   wynik: 23.5,
 };
 const rec = (hill: string, m: number, nick = "Kupcia") => ({ hill, nick, uid: null, m, day: "2026-11-02" });
-const card = (records: DayRecords | null, day: DayState = DAY) =>
+const card = (records: DayRecords | null, day: DayState = DAY, next = 0) =>
   renderToStaticMarkup(
-    createElement(HillCard, { hill: SMALL, g: 0, day, records, next: 0, starting: false, onJump: () => {}, onTrial: () => {} }),
+    createElement(HillCard, { hill: SMALL, g: 0, day, records, next, starting: false, onJump: () => {}, onTrial: () => {} }),
   );
 
 describe("karta skoczni", () => {
@@ -49,6 +49,12 @@ describe("karta skoczni", () => {
     expect(html.match(/d2-dot-used/g)?.length).toBe(3);
     expect(html).toContain("23,5 pkt");
     expect(html).toContain("Skacz (skok 4 z 10)");
+  });
+  it("skocznia spoza kolejki: szary napis zamiast przycisku, po 10 skokach komplet", () => {
+    const waiting = card(null, { ...DAY, uzyte: [3, 2, 2] }, 1);
+    expect(waiting).toContain("Czeka w kolejce");
+    expect(waiting).not.toContain("<button");
+    expect(card(null, { ...DAY, uzyte: [10, 2, 2] }, 1)).toContain("Komplet skoków");
   });
   it("gość: rekordy i skok na próbę, bez skoków gracza", () => {
     const html = card({ dzis: [rec("own-1", 50), null, null], skocznia: [null, null, null] }, { ...DAY, gosc: "x" });
