@@ -20,7 +20,7 @@ S = GRA / "node_modules/@fontsource/silkscreen/files"
 font = "".join('@font-face{font-family:"%s";src:url(data:font/woff2;base64,%s) format("woff2");unicode-range:%s}' % x for x in (
     ("Silkscreen", b64(S / "silkscreen-latin-400-normal.woff2"), "U+0000-00FF,U+2013-2014"),
     ("Telemark Polish", b64(GRA / "src/ui/fonts/telemark-polish.woff2"), "U+0104-0107,U+0118-0119,U+0141-0144,U+015A-015B,U+0179-017C")))
-dane = "const HILLS=%s,AVATARS=%s,REKORDY=%s,BANER='data:image/png;base64,%s';" % (json.dumps(lista, ensure_ascii=False),
+dane = "const WYG=" + (TU / "skocznie.json").read_text(encoding="utf-8") + ",HILLS=%s,AVATARS=%s,REKORDY=%s,BANER='data:image/png;base64,%s';" % (json.dumps(lista, ensure_ascii=False),
     json.dumps({n: av[u] for n, u in uid.items() if u in av}, ensure_ascii=False), json.dumps(T["rekordy"]["wszystkie"], ensure_ascii=False), b64(SG / "baner.png"))
 out = (TU / "szablon.html").read_text(encoding="utf-8")
 for a, b in (("/*CSS_STRONY*/", css), ("/*CZCIONKI*/", font), ("<!--NARTY-->", (SG / "narty.svg").read_text(encoding="utf-8")), ("/*DANE*/", dane),

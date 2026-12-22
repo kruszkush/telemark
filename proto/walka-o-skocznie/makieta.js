@@ -9,11 +9,14 @@ const bier = (h) => BIERNIK[h.name] || h.name;
 const p1 = (x) => x.toFixed(1).replace(".", ","), cal = (x) => Math.floor(x).toLocaleString("pl-PL", { useGrouping: "always" });
 const av = (n) => (AVATARS[n] ? `<span class="rav" style="--k:${KOL[n]};background-image:url('${AVATARS[n]}')"></span>` : `<span class="rav" style="--k:${KOL[n]}">${n[0].toUpperCase()}</span>`);
 const nar = (t) => `<svg class="cup"><use href="#${{ w: "nartyW", m: "nartyM", y: "nartyY", g: "szczyt" }[t]}"/></svg>`;
-const S = HILLS.map((h, i) => ({ ...h, kto: MA[h.id], dni: (i * 7) % 5, godz: ((i * 7) % 5) * 24 + 3 + ((i * 5) % 17), baza: (h.k < 100 ? 121 : h.k < 145 ? 138 : 202) + ((i * 13) % 9) * 0.7, wiatr: 0.4 + ((i * 11) % 23) / 10, pod: i % 3 !== 0 }));
+const S = HILLS.map((h, i) => ({ ...h, kto: MA[h.id], dni: (i * 7) % 5, godz: ((i * 7) % 5) * 24 + 3 + ((i * 5) % 17), baza: (h.k < 100 ? 121 : h.k < 145 ? 138 : 202) + ((i * 13) % 9) * 0.7, zar: (((i * 7) % 5) * 24 + 3 + ((i * 5) % 17)) * NA_H, wiatr: 0.4 + ((i * 11) % 23) / 10, pod: i % 3 !== 0 }));
 const sk = (id) => S.find((h) => h.id === id), prog = (h) => h.baza - SLAB * h.dni, ile = (n) => S.filter((h) => h.kto === n).length;
 const metry = (h, p) => (Math.round((h.k + (p - (h.k < 145 ? 117 : 177)) / (h.k <= 90 ? 2 : h.k < 145 ? 1.8 : 1.2)) * 2) / 2);
 const skoczni = (n) => `${n} ${n === 1 ? "skocznia" : n % 10 >= 2 && n % 10 <= 4 && (n < 10 || n > 20) ? "skocznie" : "skoczni"}`;
-let uzyte = 7, wyb = null, M = null, tryb = "noc", proba = 0;
+const SKOKI = { "Unknown-X": 24, sasax: 30, osk4rr: 17, hef: 11, Kupcia: 5, Grzegorz_Braun: 0, [JA]: 7, Kryste_Panie: 20, James_On: 0 };
+const kwad = (n) => `<span class="dz30" title="${n} z 30 skoków dziś">${Array.from({ length: 30 }, (_, i) => `<i class="${i < n ? "z" : ""}"></i>`).join("")}</span>`;
+const punkty = (h, m, p) => { const o = Math.round(((h.k < 145 ? 60 : 120) + (m - h.k) * (h.k <= 90 ? 2 : h.k < 145 ? 1.8 : 1.2)) * 10) / 10; return `<u>${p1(m)} m = ${p1(o)} pkt</u><u>styl = ${p1(p - o)} pkt</u>`; };
+let ozdoby = true, wyb = null, M = null, tryb = "noc", proba = 0;
 
 // --- główna gra: liderzy i ekran w grze ---
 const T4 = { Dziś: [["sasax", 1064.7], ["Unknown-X", 1057.8], ["osk4rr", 1050.4], ["Kupcia", 1041.4], ["hef", 1029.5], ["James_On", 1016.6], [JA, 1009.3], ["Kryste_Panie", 1005.2], ["Grzegorz_Braun", 996.3]],
@@ -21,11 +24,16 @@ const T4 = { Dziś: [["sasax", 1064.7], ["Unknown-X", 1057.8], ["osk4rr", 1050.4
   Miesiąc: [["Unknown-X", 16702.4], ["sasax", 16655.1], ["osk4rr", 16490.8], ["hef", 15988.3], ["Kupcia", 15764], ["Grzegorz_Braun", 15702.6], [JA, 15411.9], ["Kryste_Panie", 15012.2], ["James_On", 14870.5]],
   Rok: [["Unknown-X", 48911.7], ["sasax", 48230.9], ["osk4rr", 47715.3], ["hef", 46102.8], ["Grzegorz_Braun", 45388.1], ["Kupcia", 45120.6], ["Kryste_Panie", 43870.4], [JA, 42655.2], ["James_On", 41002.7]] };
 const pp = (x) => x.toLocaleString("pl-PL", { minimumFractionDigits: 1, useGrouping: "always" });
-$("lid").innerHTML = Object.entries(T4).map(([o, r]) => `<button data-o="${o}" title="Otwórz pełną tabelę w grze"><span class="o">${o}</span>${av(r[0][0])}<b>${r[0][0]}</b><span class="p">${pp(r[0][1])}</span></button>`).join("");
+const OKR = { // nazwa okresu, narty, zasada, koniec, liczone dni do średniej
+  Dziś: ["Wtorek 16 lutego", "", "2 najlepsze skoki z każdej skoczni", "koniec o północy", 0], Tydzień: ["Luty · tydzień 3", "w", "5 najlepszych dni", "koniec za 5 dni", 2],
+  Miesiąc: ["Luty 2027", "m", "20 najlepszych dni", "koniec za 12 dni", 16], Rok: ["Rok 2027", "y", "200 najlepszych dni", "koniec za 318 dni", 47] };
+const NARTY = { w: "złote narty tygodnia", m: "fioletowe narty miesiąca", y: "niebieskie narty roku" };
+$("lid").innerHTML = Object.entries(T4).map(([o, r]) => { const [n, t, z, k, d] = OKR[o]; return `<button data-o="${o}" title="${t ? `Do zdobycia: ${NARTY[t]}. ` : ""}Otwórz pełną tabelę w grze">${t ? `<span class="ik">${nar(t)}</span>` : ""}<span class="sr"><span class="g1l"><strong>${n}</strong><span>${k}</span></span><span class="g2l">${av(r[0][0])}<b>${r[0][0]}</b><span class="p">${pp(r[0][1])}</span></span><span class="g3l">${z}${d ? ` · ${cal(r[0][1] / d)} na dzień` : ""}</span></span></button>`; }).join("");
 function ekranDnia(o) {
   const dni = { Dziś: "Skoki", Tydzień: "Dni", Miesiąc: "Dni", Rok: "Dni" }[o], d = { Dziś: "30/30", Tydzień: "2 z 5", Miesiąc: "16 z 20", Rok: "47 z 200" }[o];
   $("gra").innerHTML = `<div class="gs px"><div class="g1"><b>Telemark</b><span>Wtorek 16.02 · skaczesz jako ${JA}</span></div><div class="zak">${Object.keys(T4).map((k) => `<button class="px ${k === o ? "on" : ""}" data-zak="${k}">${k}</button>`).join("")}</div>
-  <table><thead><tr><th>#</th><th>Gracz</th>${o === "Dziś" ? '<th class="n kk">Mała</th><th class="n kk">Średnia</th><th class="n kk">Mamucia</th>' : ""}<th class="n">${dni}</th><th class="n">Punkty</th></tr></thead><tbody>${T4[o].map(([n, p], i) => `<tr class="${n === JA ? "ja" : ""}"><td>${i + 1}.</td><td>${av(n)}${n}</td>${o === "Dziś" ? [0.231, 0.379].map((q, k) => Math.round((p * q - ((i * (k + 3)) % 4)) * 10) / 10).concat(0).map((x, k, a) => `<td class="n kk">${pp(k < 2 ? x : Math.round((p - a[0] - a[1]) * 10) / 10)}</td>`).join("") : ""}<td class="n">${n === JA && o === "Dziś" ? "12/30" : d}</td><td class="n">${pp(p)}</td></tr>`).join("")}</tbody></table>
+  <div class="okr">${OKR[o][1] ? nar(OKR[o][1]) : ""}<span><b>${OKR[o][0]}</b>${OKR[o][1] ? `Do zdobycia ${NARTY[OKR[o][1]]}<br>` : ""}Liczy się ${OKR[o][2]} · ${OKR[o][3]}</span></div>
+  <table><thead><tr><th>#</th><th>Gracz</th>${o === "Dziś" ? '<th class="n kk">Mała</th><th class="n kk">Średnia</th><th class="n kk">Mamucia</th>' : ""}<th class="n">${dni}</th>${OKR[o][4] ? '<th class="n">Na dzień</th><th class="n kk">Skoki dziś</th>' : ""}<th class="n">Punkty</th></tr></thead><tbody>${T4[o].map(([n, p], i) => `<tr class="${n === JA ? "ja" : ""}"><td>${i + 1}.</td><td>${av(n)}${n}</td>${o === "Dziś" ? [0.231, 0.379].map((q, k) => Math.round((p * q - ((i * (k + 3)) % 4)) * 10) / 10).concat(0).map((x, k, a) => `<td class="n kk">${pp(k < 2 ? x : Math.round((p - a[0] - a[1]) * 10) / 10)}</td>`).join("") : ""}<td class="n">${n === JA && o === "Dziś" ? "12/30" : d}</td>${OKR[o][4] ? `<td class="n ${i ? "" : "naj"}">${cal(p / OKR[o][4])}</td><td class="n kk">${n === JA ? 12 : 30}/30</td>` : ""}<td class="n">${pp(p)}</td></tr>`).join("")}</tbody></table>
   <h4>Skocznie dnia</h4><div class="k3"><div>Mała<b>Wrzosowa <i>K70</i></b><span>Czeka w kolejce</span></div><div class="akt">Średnia<b>Lodowa <i>K100</i></b><span>Skacz</span></div><div>Mamucia<b>Smrekowa <i>K200</i></b><span>Czeka w kolejce</span></div></div></div>`;
   $("okno").hidden = false; zamknijKarte();
 }
@@ -34,38 +42,41 @@ $("zagraj").onclick = () => ekranDnia("Dziś");
 
 // --- mapa ---
 const rgb = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), RGB = Object.fromEntries(Object.entries(KOL).map(([n, c]) => [n, rgb(c)]));
+let ruch = null; const FAZA = {};
 const kolory = () => M.koloruj((id) => RGB[sk(id).kto]);
 function mapa() {
-  M = MAPA.rysuj($("c1"), $("c2"), HILLS, tryb); kolory();
+  M = MAPA.rysuj($("c1"), $("c2"), HILLS, tryb, WYG, ozdoby); ruch = MAPA.ruch($("c3"), M.gdzie, ozdoby); kolory();
   document.querySelectorAll(".sk").forEach((b) => b.remove());
   for (const h of S) { const p = M.poz[h.id], b = document.createElement("button"); b.className = "sk"; b.dataset.id = h.id;
     b.style.cssText = `left:${p.x - p.w / 2}%;top:${p.gora}%;width:${p.w}%;height:${p.dol - p.gora}%`; $("map").append(b); znak(h); }
 }
-function znak(h) { const b = document.querySelector(`.sk[data-id="${h.id}"]`); b.innerHTML = `${av(h.kto)}<span class="naz">${h.name}<small>K${h.k}</small></span>`; b.classList.toggle("moja", h.kto === JA); b.setAttribute("aria-label", `${h.name} K${h.k}, ma ją ${h.kto}`); return b; }
+function znak(h) { const b = document.querySelector(`.sk[data-id="${h.id}"]`); FAZA[h.id] ??= Math.random() * 36; b.style.setProperty("--k", KOL[h.kto]); b.style.setProperty("--od", `-${FAZA[h.id]}s`);
+  b.innerHTML = `<span class="kol">${av(h.kto)}</span><span class="plus1 px">+1</span><span class="naz">${h.name}<small>K${h.k}</small></span>`; b.classList.toggle("moja", h.kto === JA); b.setAttribute("aria-label", `${h.name} K${h.k}, ma ją ${h.kto}`); return b; }
 $("map").onclick = (e) => { const b = e.target.closest(".sk"); b ? karta(b.dataset.id) : zamknijKarte(); };
 function zamknijKarte() { $("kar").hidden = true; wyb = null; document.querySelectorAll(".sk.wyb").forEach((x) => x.classList.remove("wyb")); }
 function karta(id) {
   zamknijKarte(); wyb = id; const h = sk(id), b = document.querySelector(`.sk[data-id="${id}"]`), k = $("kar"), moja = h.kto === JA; b.classList.add("wyb");
   const czas = h.godz < 1 ? "od przed chwili" : h.godz < 24 ? `od ${h.godz} h` : `od ${Math.floor(h.godz / 24)} d ${h.godz % 24} h`;
-  k.innerHTML = `<button class="x" aria-label="Zamknij">✕</button><h3>${h.name}<small>K${h.k}</small></h3><div class="wl">${av(h.kto)}<span><b>${moja ? "Twoja skocznia" : h.kto}</b><br>${czas} · zarobek ${cal(h.godz * NA_H)} pkt</span></div>
-  <div class="cel">${moja ? "Twój wynik do obrony" : "Dziś do pobicia"}<b>${p1(prog(h))} pkt</b>${h.dni ? `skok był za ${p1(h.baza)}, słabnie o ${SLAB} dziennie` : `świeży skok, od jutra słabnie o ${SLAB} dziennie`}</div>
-  <div class="wi">Wiatr zawsze ten sam: ${p1(h.wiatr)} m/s ${h.pod ? "pod narty" : "w plecy"}</div><button class="playbtn" data-skacz="${id}">${moja ? "WZMOCNIJ" : "SKACZ"}<small>zostało ${30 - uzyte} z 30 skoków</small></button>`;
+  k.innerHTML = `<button class="x" aria-label="Zamknij">✕</button><h3>${h.name}<small>K${h.k}</small></h3><div class="wl">${av(h.kto)}<span><b>${moja ? "Twoja skocznia" : h.kto}</b><br>${czas} · zarobek <span id="zar">${cal(h.zar)}</span> pkt</span></div>
+  <div class="cel">${moja ? "Twój wynik do obrony" : "Dziś do pobicia"}<b>${p1(prog(h))} pkt</b>razem za odległość i styl<br>${h.dni ? `skok był za ${p1(h.baza)}, słabnie o ${SLAB} dziennie` : `świeży skok, od jutra słabnie o ${SLAB} dziennie`}</div>
+  <div class="wi">Wiatr zawsze ten sam: ${p1(h.wiatr)} m/s ${h.pod ? "pod narty" : "w plecy"}</div><button class="playbtn" data-skacz="${id}">${moja ? "WZMOCNIJ" : "SKACZ"}<small>zostało ${30 - SKOKI[JA]} z 30 skoków</small></button>`;
   k.hidden = false;
   if (innerWidth <= 900) { // telefon: karta leży na dole ekranu, więc skocznia jedzie nad nią
     const z = document.querySelector(".prz"); z.scrollLeft = b.offsetLeft - z.clientWidth / 2; scrollTo({ top: b.getBoundingClientRect().top + scrollY - 150, behavior: "smooth" }); return;
   }
   const r = document.querySelector(".ram").getBoundingClientRect(), q = b.getBoundingClientRect(), sz = k.offsetWidth, w = k.offsetHeight;
   let x = q.right - r.left + 14; if (x + sz > r.width - 8) x = q.left - r.left - sz - 14;
-  k.style.left = Math.max(8, x) + "px"; k.style.top = Math.max(8, Math.min(r.height - w - 8, q.top - r.top + q.height / 2 - w / 2)) + "px";
+  k.style.left = Math.max(8, x) + "px"; k.style.top = Math.max(8, Math.min(r.height - w - 8, innerHeight - r.top - w - 8, q.top - r.top + q.height / 2 - w / 2)) + "px";
 }
 $("kar").onclick = (e) => { if (e.target.closest(".x")) zamknijKarte(); const s = e.target.closest("[data-skacz]"); if (s) { proba = 0; skok(s.dataset.skacz); } };
 
 // --- tabela, Twoje skoki, pasek, lista ---
+const CZAPKA = `<svg class="czapka" viewBox="-1 -1 29 23" stroke="#5b1a22" stroke-width="1"><path d="M3 15C5 5 13 1 23 9l-2 2c-2-2-3-2-4-1l4 6z" fill="#d6283a"/><rect x="1" y="14" width="22" height="6" rx="3" fill="#fff"/><circle cx="23" cy="10" r="3.4" fill="#fff"/></svg>`;
 const kolej = () => Object.keys(PKT).sort((a, b) => PKT[b] - PKT[a]);
 function tabela(zm = {}) {
-  $("tz").innerHTML = kolej().map((n, i) => `<li data-n="${n}" class="${n === JA ? "ja" : ""} ${zm[n] > 0 ? "plus" : zm[n] < 0 ? "minus" : ""}"><span class="m">${i + 1}</span>${av(n)}<span class="n">${n}<small>${skoczni(ile(n))}</small></span><span class="pk"><span>${cal(PKT[n])}</span><small>+${ile(n) * NA_H} na godz.</small></span></li>`).join("");
+  $("tz").innerHTML = kolej().map((n, i) => `<li data-n="${n}" style="--k:${KOL[n]}" class="${n === JA ? "ja" : ""} ${zm[n] > 0 ? "plus" : zm[n] < 0 ? "minus" : ""}"><span class="m">${i + 1}</span>${av(n)}${!i && ozdoby ? CZAPKA : ""}<span class="n">${n}<small>${skoczni(ile(n))}</small></span><span class="pk"><span>${cal(PKT[n])}</span><small>+${ile(n) * NA_H} na godz.</small></span>${kwad(SKOKI[n])}<i class="pas3"></i></li>`).join("");
   const moje = S.filter((h) => h.kto === JA), sl = moje.slice().sort((a, b) => b.dni - a.dni)[0];
-  $("tw").innerHTML = `<h2>Twoje skoki dziś</h2><div class="kw">${Array.from({ length: 30 }, (_, i) => `<i class="${i < uzyte ? "z" : ""}"></i>`).join("")}</div><p>Zostało <b>${30 - uzyte} z 30</b>, na dowolne skocznie.</p>${sl && sl.dni ? `<button class="uw" data-id="${sl.id}">${sl.name} słabnie: rywalom wystarczy ${p1(prog(sl))} pkt</button>` : ""}`;
+  $("tw").innerHTML = `<h2>Twoje skoki dziś <span>zostało ${30 - SKOKI[JA]} z 30</span></h2>${kwad(SKOKI[JA])}${sl && sl.dni ? `<button class="uw" data-id="${sl.id}">${sl.name} słabnie: rywalom wystarczy ${p1(prog(sl))} pkt</button>` : ""}`;
   $("lista").innerHTML = S.slice().reverse().map((h) => `<li><span>${h.name}<small>K${h.k}</small></span><span class="kto">${av(h.kto)}${h.kto}</span><span>${p1(prog(h))}</span><button data-id="${h.id}">Skacz</button></li>`).join("");
 }
 $("tw").onclick = $("lista").onclick = (e) => { const b = e.target.closest("[data-id]"); if (b) karta(b.dataset.id); };
@@ -76,22 +87,22 @@ const kiedy = (m) => (m < 1 ? "teraz" : m < 60 ? `${m} min temu` : `${Math.floor
 function pasek(nowy) { $("zywo").innerHTML = ZD.map(([a, b, h, m], i) => `<button data-id="${h}" class="${nowy && !i ? "nowy" : ""}"><b>${a}</b> zabiera <b>${bier(sk(h))}</b> graczowi ${b}<small>${kiedy(m)}</small></button>`).join(""); }
 $("zywo").onclick = (e) => { const b = e.target.closest("button"); if (b) { const s = document.querySelector(`.sk[data-id="${b.dataset.id}"]`), z = document.querySelector(".prz"); z.scrollLeft = s.offsetLeft - z.clientWidth / 2; karta(b.dataset.id); } };
 function przejmij(id, kto, wynik) {
-  const h = sk(id), byl = h.kto; Object.assign(h, { kto, dni: 0, godz: 0, baza: wynik }); 
+  const h = sk(id), byl = h.kto; SKOKI[kto] = Math.min(30, kto === JA ? SKOKI[JA] : SKOKI[kto] + 1); Object.assign(h, { kto, dni: 0, godz: 0, zar: 0, baza: wynik }); 
   if (byl !== kto) { ZD.unshift([kto, byl, id, 0]); ZD.length = 6; pasek(true); }
-  kolory(); const b = znak(h); b.classList.remove("zmiana"); void b.offsetWidth; b.classList.add("zmiana"); tabela(byl === kto ? {} : { [kto]: 1, [byl]: -1 });
+  FAZA[id] = 0; kolory(); const b = znak(h); b.classList.remove("zmiana"); void b.offsetWidth; b.classList.add("zmiana"); tabela(byl === kto ? {} : { [kto]: 1, [byl]: -1 });
 }
 
 // --- skok w oknie gry: pierwsza próba za krótka, druga zdobywa skocznię ---
 let czeka = 0;
 function skok(id) {
-  const h = sk(id), cel = prog(h), moja = h.kto === JA; uzyte = Math.min(30, uzyte + 1); proba++; const ok = proba > 1, w = cel + (ok ? 2.4 : -1.8), g = $("gra");
+  const h = sk(id), cel = prog(h), moja = h.kto === JA; SKOKI[JA] = Math.min(30, SKOKI[JA] + 1); proba++; const ok = proba > 1, w = cel + (ok ? 2.4 : -1.8), g = $("gra");
   zamknijKarte(); $("okno").hidden = false; clearTimeout(czeka);
-  g.innerHTML = `<div class="lot"><span class="nz px">${h.name} K${h.k}</span><div class="pd px"><span>${JA}</span><span>tu leci prawdziwy skok</span><span>skok ${uzyte} z 30</span></div></div>`;
+  g.innerHTML = `<div class="lot"><span class="nz px">${h.name} K${h.k}</span><div class="pd px"><span>${JA}</span><span>tu leci prawdziwy skok</span><span>skok ${SKOKI[JA]} z 30</span></div></div>`;
   czeka = setTimeout(() => {
     const kol = kolej(), i = kol.indexOf(JA), od = Math.max(0, Math.min(kol.length - 3, i - 1)), dod = ok && !moja ? 1 : 0;
     const wyc = kol.slice(od, od + 3).map((n, q) => `<div class="${n === JA ? "ja" : ""}"><span>${od + q + 1}.</span>${av(n)}<span>${n}</span><span>${cal(PKT[n])}</span><span>+${(ile(n) + (n === JA ? dod : n === h.kto ? -dod : 0)) * NA_H}/h</span></div>`).join("");
     g.firstChild.classList.add("po"); g.querySelector(".pd").children[1].textContent = "";
-    g.firstChild.insertAdjacentHTML("beforeend", `<div class="wyn px ${ok ? "ok" : ""}"><h5>${ok ? (moja ? "Obrona wzmocniona!" : "Skocznia jest Twoja!") : `Zabrakło ${p1(cel - w)} punktu`}</h5><div class="dw"><span>Twój skok<b>${p1(w)}</b>${p1(metry(h, w))} m</span><span>Do pobicia<b>${p1(cel)}</b>${h.kto}</span></div><div class="tr">${wyc}</div>${ok ? "<span>Wracasz na mapę…</span>" : `<div class="pr"><button class="px gl" data-jesz="${id}">Jeszcze raz</button><button class="px" data-wroc>Wróć na mapę</button></div>`}</div>`);
+    g.firstChild.insertAdjacentHTML("beforeend", `<div class="wyn px ${ok ? "ok" : ""}"><h5>${ok ? (moja ? "Obrona wzmocniona!" : "Skocznia jest Twoja!") : `Zabrakło ${p1(cel - w)} punktu`}</h5><div class="dw"><span>Twój skok<b>${p1(w)} <small>pkt</small></b>${punkty(h, metry(h, w), w)}</span><span>Do pobicia<b>${p1(cel)} <small>pkt</small></b><u>wynik gracza ${h.kto}</u>${h.dni ? `<u>skok za ${p1(h.baza)}, osłabł o ${h.dni * SLAB}</u>` : ""}</span></div><div class="tr"><div class="gl2"><span></span><span></span><span>Tabela mapy</span><span>punkty</span><span>na godz.</span></div>${wyc}</div>${ok ? "<span>Wracasz na mapę…</span>" : `<div class="pr"><button class="px gl" data-jesz="${id}">Jeszcze raz</button><button class="px" data-wroc>Wróć na mapę</button></div>`}</div>`);
     tabela();
     if (ok) czeka = setTimeout(() => { $("okno").hidden = true; const z = document.querySelector(".prz"), s = document.querySelector(`.sk[data-id="${id}"]`); z.scrollLeft = s.offsetLeft - z.clientWidth / 2; setTimeout(() => przejmij(id, JA, w), 350); }, 2600);
   }, 1500);
@@ -103,12 +114,12 @@ addEventListener("keydown", (e) => { if (e.key === "Escape") { zamknij(); zamkni
 // --- historia, puchary, rekordy ---
 const HIS = [["Luty 2027", null, null, ["sasax", "osk4rr"]], ["Styczeń 2027", "sasax", "osk4rr", ["Unknown-X", "sasax", "osk4rr", "Grzegorz_Braun"]], ["Grudzień 2026", "Unknown-X", "", ["Unknown-X", "Unknown-X", "Unknown-X", "sasax", "Kryste_Panie"]], ["Listopad 2026", "Unknown-X", "", ["Unknown-X", "Unknown-X"]]];
 const chip = (t, n, c = "") => `<span class="chip ${c}">${nar(t)}${av(n)}<span class="n">${n}</span></span>`;
-$("hist").innerHTML = `<div class="hy"><b>Rok 2026</b>${chip("y", "Unknown-X", "chy")}</div>` + HIS.map(([m, a, g, w]) => `<div class="hm"><span class="ml"><b>${m}</b>${a ? chip("m", a, "chm") : '<span class="e">–</span>'}</span><span class="mg">${g ? chip("g", g, "chg") : g === null ? '<span class="e">–</span>' : ""}</span><span class="chips">${w.map((n) => chip("w", n)).join("")}</span></div>`).join("");
+$("hist").innerHTML = `<div class="hy"><b>Rok 2026</b>${chip("y", "Unknown-X", "chy")}</div>` + HIS.map(([m, a, g, w]) => `<div class="hm"><span class="ml"><b>${m}</b>${a ? chip("m", a, "chm") : '<span class="e">–</span>'}</span><span class="mg">${g ? chip("g", g, "chg") : '<span class="e">–</span>'}</span><span class="chips">${w.map((n) => chip("w", n)).join("")}</span></div>`).join("");
 const L = {}; const dod = (n, t) => { (L[n] ||= { y: 0, m: 0, g: 0, w: 0 })[t]++; };
 dod("Unknown-X", "y"); HIS.forEach(([, a, g, w]) => { if (a) dod(a, "m"); if (g) dod(g, "g"); w.forEach((n) => dod(n, "w")); });
 $("cupTab").innerHTML = `<thead><tr><th>#</th><th>Użytkownik</th><th>Puchary</th><th class="n">Razem</th></tr></thead><tbody>` + Object.entries(L).sort(([, a], [, b]) => b.y - a.y || b.m - a.m || b.g - a.g || b.w - a.w).map(([n, c], i) => `<tr class="${i ? "" : "lead"}"><td>${i < 3 ? `<span class="pos p${i + 1}">${i + 1}</span>` : i + 1}</td><td style="white-space:nowrap">${av(n)}${n}</td><td><div class="shelf">${["y", "m", "g", "w"].map((t) => nar(t).repeat(c[t])).join("")}</div></td><td class="n">${c.y + c.m + c.g + c.w}</td></tr>`).join("") + "</tbody>";
 const R = new Map(REKORDY.filter(Boolean).map((r) => [r.hill, r]));
-$("rec").innerHTML = [["mała", "Małe"], ["średnia", "Średnie"], ["mamucia", "Mamucie"]].map(([g, n]) => `<p class="gh">${n}</p><ul class="rec">${HILLS.filter((h) => h.g === g).map((h) => { const r = R.get(h.id); return `<li><span class="hn">${h.name}<small>K${h.k}</small></span><span class="by">${r ? av(r.nick) + r.nick : ""}</span><span class="mm">${r ? p1(r.m) + " m" : "–"}</span></li>`; }).join("")}</ul>`).join("");
+$("rec").innerHTML = [["mała", "Małe"], ["średnia", "Średnie"], ["mamucia", "Mamucie"]].map(([g, n]) => `<div><p class="gh">${n}</p><ul class="rec">${HILLS.filter((h) => h.g === g).map((h) => { const r = R.get(h.id); return `<li><span class="hn">${h.name}<small>K${h.k}</small></span><span class="by">${r ? av(r.nick) + r.nick : ""}</span><span class="mm">${r ? p1(r.m) + " m" : "–"}</span></li>`; }).join("")}</ul></div>`).join("");
 
 $("leg").innerHTML = [["y", "Narty roku", "najwięcej punktów w roku, Skocznie dnia"], ["m", "Narty miesiąca", "najwięcej punktów w miesiącu, Skocznie dnia"], ["w", "Narty tygodnia", "najwięcej punktów w tygodniu, Skocznie dnia"], ["g", "Szczyt miesiąca", "wygrana Walka o skocznie w miesiącu"]].map(([t, b, o]) => `<li>${nar(t)}<span><b>${b}</b><br>${o}</span></li>`).join("");
 
@@ -117,7 +128,10 @@ mapa(); tabela(); pasek();
 document.querySelector(".prz").scrollLeft = 200;
 document.querySelectorAll("[data-tryb]").forEach((b) => (b.onclick = () => { tryb = b.dataset.tryb; document.querySelectorAll("[data-tryb]").forEach((x) => x.classList.toggle("on", x === b)); zamknijKarte(); mapa(); }));
 let t0 = performance.now();
-setInterval(() => { const t = performance.now(), d = (t - t0) / 3.6e6; t0 = t; for (const n in PKT) PKT[n] += ile(n) * NA_H * d; document.querySelectorAll("#tz li").forEach((l) => { l.querySelector(".pk span").textContent = cal(PKT[l.dataset.n]); }); }, 500);
+setInterval(() => { const t = performance.now(), d = (t - t0) / 3.6e6; t0 = t; for (const n in PKT) PKT[n] += ile(n) * NA_H * d; for (const h of S) h.zar += NA_H * d; if (wyb && $("zar")) $("zar").textContent = cal(sk(wyb).zar);
+  document.querySelectorAll("#tz li").forEach((l) => { const s = l.querySelector(".pk span"), n = cal(PKT[l.dataset.n]); if (s.textContent !== n) { s.textContent = n; s.classList.remove("hop"); void s.offsetWidth; s.classList.add("hop"); } l.querySelector(".pas3").style.width = `calc(${(PKT[l.dataset.n] % 1) * 100}% - ${(PKT[l.dataset.n] % 1) * 16}px)`; }); }, 100);
+let kl = 0; requestAnimationFrame(function k(t) { if (t - kl > 60 && ruch && $("okno").hidden) { kl = t; ruch(t / 1000); } requestAnimationFrame(k); });
+$("swieta").onclick = () => { ozdoby = !ozdoby; $("swieta").classList.toggle("on", ozdoby); zamknijKarte(); mapa(); tabela(); };
 const SCEN = [["own-22", "hef"], ["own-31", "sasax"], ["own-14", "Kupcia"], ["own-24", "osk4rr"], ["own-20", "Kryste_Panie"], ["own-35", "sasax"], ["own-26", "Unknown-X"], ["own-17", "Grzegorz_Braun"]]; let nr = 0;
 function udaj() { for (let q = 0; q < SCEN.length; q++) { const [id, kto] = SCEN[nr++ % SCEN.length], h = sk(id); if (h.kto === kto || h.kto === JA) continue; przejmij(id, kto, prog(h) + 1.7); return; } }
 $("pokaz").onclick = () => { zamknijKarte(); udaj(); };

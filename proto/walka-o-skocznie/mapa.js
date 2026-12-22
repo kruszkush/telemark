@@ -7,9 +7,9 @@ const MAPA = (() => {
     "own-35": [0.535, 0.045], "own-34": [0.335, 0.13], "own-33": [0.74, 0.12], "own-32": [0.125, 0.2], "own-31": [0.915, 0.215],
     "own-30": [0.555, 0.255], "own-29": [0.245, 0.325], "own-28": [0.745, 0.33],
     "own-27": [0.07, 0.45], "own-26": [0.41, 0.42], "own-25": [0.9, 0.475], "own-24": [0.585, 0.485], "own-23": [0.245, 0.545],
-    "own-22": [0.745, 0.6], "own-21": [0.425, 0.62], "own-20": [0.085, 0.675],
-    "own-19": [0.9, 0.735], "own-3": [0.585, 0.74], "own-18": [0.265, 0.765], "own-17": [0.77, 0.84], "own-16": [0.43, 0.845],
-    "own-15": [0.1, 0.855], "own-14": [0.6, 0.895],
+    "own-22": [0.745, 0.6], "own-21": [0.425, 0.62], "own-20": [0.115, 0.675],
+    "own-19": [0.9, 0.735], "own-3": [0.585, 0.74], "own-18": [0.305, 0.775], "own-17": [0.77, 0.84], "own-16": [0.43, 0.845],
+    "own-15": [0.185, 0.87], "own-14": [0.645, 0.88],
   };
   const PAL = {
     noc: { ramp: [[22, 27, 58], [30, 36, 74], [38, 46, 90], [47, 56, 106], [58, 68, 122], [74, 86, 142], [98, 112, 168]], niebo: [[4, 6, 24], [22, 28, 70]],
@@ -28,30 +28,34 @@ const MAPA = (() => {
     return e * e * (6 + szczyty) + gran(u * 4.4, v * 3.4) * (26 * (1 - v) + 8) + szum(u * 2.6 + 7, v * 9) * (4 + 15 * Math.min(1, v * 2.2)) - 20;
   }
   const ekrY = (u, v) => Y0 + v * (Y1 - Y0) - wys(u, v);
-  const szer = (k) => Math.round(17 + k * 0.095);
+  const szer = (k) => Math.round(27 + k * 0.083);
 
-  function skocznia(put, x, y, k, P, noc) { // boczny widok: wieża, rozbieg, próg, zeskok z bandą, wybieg
-    const w = szer(k), h = Math.round(w * 0.74), x0 = Math.round(x - w / 2), y0 = Math.round(y - h);
-    const prof = (t) => t < 0.36 ? 0.02 + 0.5 * (t / 0.36) ** 0.86 : t < 0.42 ? 0.53 : t < 0.86 ? 0.6 + 0.4 * Math.sin(((t - 0.42) / 0.44) * Math.PI / 2) ** 1.12 : 1;
+  // Skocznia z prawdziwego zapisu gry (skocznie.json z src/hills): kształt, podpory, kolor ścian rozbiegu, band i belki.
+  function skocznia(put, x, y, w, G, noc) {
+    const s = w / (G.koniec - G.x0), H0 = Math.round((G.najazd[0] - G.zeskok[40]) * s), x0 = Math.round(x - w / 2), y0 = y - H0, j = noc ? 0.92 : 1;
+    const c = (q) => q.map((v) => v * j), lin = (t, a) => { const q = Math.max(0, Math.min(a.length - 1.001, t * (a.length - 1))), i = Math.floor(q); return a[i] + (a[i + 1] - a[i]) * (q - i); };
+    const wiersz = (X) => y0 + Math.round((G.najazd[0] - (X <= G.prog ? lin((X - G.x0) / (G.prog - G.x0), G.najazd) : lin((X - G.prog) / (G.koniec - G.prog), G.zeskok))) * s);
+    const prog = wiersz(G.prog - 0.1), snieg = noc ? [214, 222, 242] : [252, 252, 255], cien = noc ? [140, 152, 190] : [188, 192, 212], slup = noc ? [66, 70, 88] : [104, 104, 116], g = w > 40 ? 4 : 3;
+    for (const [a, b] of G.podpory) for (let i = Math.round((a - G.x0) * s); i <= Math.max(Math.round((a - G.x0) * s) + 1, Math.round((b - G.x0) * s)); i++)
+      for (let q = wiersz(G.x0 + i / s) + 2; q <= prog + Math.round((y - prog) * 0.4); q++) put(x0 + i, q, i === Math.round((a - G.x0) * s) ? slup.map((v) => v * 1.35) : slup);
     for (let i = 0; i <= w; i++) {
-      const t = i / w, yy = y0 + Math.round(prof(t) * h);
-      if (t < 0.42) {
-        for (let q = 0; q < 2; q++) put(x0 + i, yy + q, P.rozbieg);
-        put(x0 + i, yy + 2, P.rozbieg.map((c) => c * 0.6));
-        if (i === 1 || i === 2 || i === Math.round(w * 0.22)) for (let q = yy + 3; q <= y + 1; q++) put(x0 + i, q, P.slup);
-      } else {
-        const g = 4 + Math.round(k / 90);
-        put(x0 + i, yy - 1, P.banda);
-        for (let q = 0; q < g; q++) put(x0 + i, yy + q, q < g - 2 ? P.stok : P.cien);
-      }
+      const X = G.x0 + i / s, r = wiersz(X);
+      if (X <= G.prog) { put(x0 + i, r - 2, c(G.sciana[2])); put(x0 + i, r - 1, c(G.sciana[1])); put(x0 + i, r, snieg); put(x0 + i, r + 1, c(G.sciana[2])); put(x0 + i, r + 2, c(G.sciana[1])); put(x0 + i, r + 3, c(G.sciana[0])); }
+      else { put(x0 + i, r - 1, c(G.banda[1])); for (let q = 0; q < g; q++) put(x0 + i, r + q, q < g - 1 ? snieg : cien); put(x0 + i, r + g, c(G.banda[1])); put(x0 + i, r + g + 1, c(G.banda[0])); }
     }
-    for (let q = -3; q < 0; q++) { put(x0, y0 + q, P.slup); put(x0 + 1, y0 + q, P.slup); }
-    if (noc) for (const t of [0.05, 0.5, 0.72, 0.95]) put(x0 + Math.round(t * w), y0 + Math.round(prof(t) * h) - 4, P.lampa);
-    return { x0, y0: y0 - 3, w, h: h + 3 };
+    if (noc) for (const t of [0.42, 0.62, 0.8, 0.97]) { const r = wiersz(G.x0 + t * (G.koniec - G.x0)), q = x0 + Math.round(t * w); put(q, r - 3, [90, 94, 110]); put(q, r - 4, [252, 248, 224]); }
+    return { x0, y0: y0 - 3, w, h: H0 + 3 };
   }
+  // zimowe drobiazgi: b biały, s cień, k czarny, m marchewka, c czerwony, d drewno, z okno, g gwiazda
+  const FARBY = { b: [246, 248, 255], s: [186, 194, 222], k: [24, 22, 30], m: [255, 140, 40], c: [214, 40, 48], d: [122, 76, 40], e: [92, 56, 30], z: [255, 214, 96], g: [255, 226, 90] };
+  const BALWAN = ["....ccc....", "...ccccb...", "..bbbbbb...", "...bbbbb...", "...bkbkb...", "...bbmmm...", "...bbbbs...", "..ccccccc..", "..bbbbbbcs.", "d.bbbkbbc.d", ".dbbbbbbbd.", "..bbbkbbs..", ".bbbbbbbss.", ".bbbbkbbss.", "..bbbbbss.."];
+  const CHATKA = ["..............ee....", "........bb....ee....", "......bbbbbb..bb....", "....bbbbbbbbbbee....", "..bbbbbbbbbbbbbb....", "bbbbbbbbbbbbbbbbbb..", ".eddddddddddddde....", ".eddzzkzzdddeede....", ".eddzzkzzdddeede....", ".eddkkkkkdddeede....", ".eddzzkzzdddeezd....", ".eddzzkzzdddeede....", "bbbbbbbbbbbbbbbbbbb."];
+  const CHOINKA = [".......g.......", "......ggg......"];
+  const obraz = (put, x, y, w) => w.forEach((l, r) => [...l].forEach((z, i) => FARBY[z] && put(x - (l.length >> 1) + i, y - w.length + 1 + r, FARBY[z])));
+  const OZDOBY = [{ u: 0.345, v: 0.955, t: "balwan" }, { u: 0.915, v: 0.925, t: "chatka" }, { u: 0.862, v: 0.965, t: "choinka" }, { u: 0.655, v: 0.36, t: "balwan" }];
   function swierk(put, x, y, n, P) { for (let r = 0; r < n; r++) { const s = Math.floor((r % 3 + r / 2.2) / 1.5); for (let q = -s; q <= s; q++) put(x + q, y - n + r, P.drzewo[q < 0 ? 1 : 0]); } put(x, y, P.slup); }
 
-  function rysuj(canvas, warstwa, HILLS, tryb) {
+  function rysuj(canvas, warstwa, HILLS, tryb, WYG, ozdoby) {
     const P = PAL[tryb], noc = tryb === "noc";
     canvas.width = warstwa.width = W; canvas.height = warstwa.height = H;
     const g = canvas.getContext("2d"), img = g.createImageData(W, H), A = img.data, czyje = new Int8Array(W * H).fill(-1);
@@ -62,9 +66,9 @@ const MAPA = (() => {
       for (let y = -8; y <= 8; y++) for (let x = -8; x <= 8; x++) if (x * x + y * y < 66) put(420 + x, 26 + y, x > 3 || (x * 7 + y * 5) % 13 === 0 ? [196, 192, 172] : [236, 232, 208]); }
     const rzedy = 620, h = HILLS.map((q) => ({ ...q, u: POZ[q.id][0], v: POZ[q.id][1] }));
     const drzewa = [];
-    for (let k = 0; k < 1500; k++) { const u = hash(k, 11), v = 0.16 + 0.84 * hash(k, 12); if (szum(u * 9, v * 9) < 0.55 || h.some((q) => Math.abs(q.u - u) < 0.058 && v - q.v < 0.1 && v - q.v > -0.13)) continue; drzewa.push({ u, v, n: Math.round(4 + v * 6 + hash(k, 13) * 3) }); }
-    const rz = [...drzewa.map((d) => ({ v: d.v, d })), ...h.map((q) => ({ v: q.v + 0.04, q }))].sort((a, b) => a.v - b.v);
-    let nr = 0; const poz = {};
+    for (let k = 0; k < 1500; k++) { const u = hash(k, 11), v = 0.16 + 0.84 * hash(k, 12); if (szum(u * 9, v * 9) < 0.55 || OZDOBY.some((q) => Math.abs(q.u - u) < 0.045 && Math.abs(v - q.v) < 0.07) || h.some((q) => Math.abs(q.u - u) < 0.058 && v - q.v < 0.1 && v - q.v > -0.13)) continue; drzewa.push({ u, v, n: Math.round(4 + v * 6 + hash(k, 13) * 3) }); }
+    const rz = [...drzewa.map((d) => ({ v: d.v, d })), ...h.map((q) => ({ v: q.v + 0.04, q })), ...(ozdoby ? OZDOBY.map((o) => ({ v: o.v + 0.03, o })) : [])].sort((a, b) => a.v - b.v);
+    let nr = 0; const poz = {}, gdzie = {};
     for (let r = 0; r <= rzedy; r++) {
       const v = r / rzedy;
       for (let x = 0; x < W; x++) {
@@ -76,8 +80,8 @@ const MAPA = (() => {
         akt = bi; for (let q = 0; q < 3; q++) put(x, y + q, P.ramp[s]);
       }
       akt = -1; // skocznie i drzewa zostają w swoich kolorach
-      while (nr < rz.length && rz[nr].v <= v) { const o = rz[nr++], m = o.d || o.q, x = Math.round(m.u * W), y = Math.round(ekrY(m.u, m.v));
-        if (o.d) swierk(put, x, y, m.n, P); else { const b = skocznia(put, x, y, m.k, P, noc); poz[m.id] = { x: x / W * 100, gora: b.y0 / H * 100, dol: (y + 4) / H * 100, w: b.w / W * 100 }; } }
+      while (nr < rz.length && rz[nr].v <= v) { const o = rz[nr++], m = o.d || o.q || o.o, x = Math.round(m.u * W), y = Math.round(ekrY(m.u, m.v));
+        if (o.d) swierk(put, x, y, m.n, P); else if (o.o) { if (m.t === "balwan") obraz(put, x, y, BALWAN); else if (m.t === "chatka") { obraz(put, x, y, CHATKA); gdzie.dym = [x + 5, y - 14]; } else { swierk(put, x, y, 24, P); obraz(put, x, y - 23, CHOINKA); gdzie.choinka = [x, y]; } } else { const b = skocznia(put, x, y, szer(m.k), WYG[m.id], noc); poz[m.id] = { x: x / W * 100, gora: b.y0 / H * 100, dol: (y + 6) / H * 100, w: b.w / W * 100 }; } }
     }
     g.putImageData(img, 0, 0);
     const wg = warstwa.getContext("2d");
@@ -89,7 +93,25 @@ const MAPA = (() => {
         const i = (y * W + x) * 4; B[i] = c[0]; B[i + 1] = c[1]; B[i + 2] = c[2]; B[i + 3] = gr ? 225 : noc ? 84 : 78; }
       wg.putImageData(o, 0, 0);
     }
-    return { poz, koloruj };
+    return { poz, koloruj, gdzie };
   }
-  return { rysuj, W, H };
+  // Ruch na mapie: śnieg w dwóch warstwach, dym z chatki, lampki na choince i co jakiś czas sanie Mikołaja.
+  function ruch(canvas, gdzie, ozdoby) {
+    canvas.width = W; canvas.height = H; const g = canvas.getContext("2d"), pl = Array.from({ length: 150 }, (_, k) => ({ x: hash(k, 21) * W, y: hash(k, 22) * H, v: 9 + 15 * hash(k, 23), f: hash(k, 24) * 6, d: hash(k, 25) > 0.72 ? 2 : 1 }));
+    const p = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
+    function sanie(x, y, t) {
+      for (let r = 0; r < 3; r++) { const a = x - r * 11, b = y + Math.round(Math.sin(t * 5 - r) * 1.2), n = Math.floor(t * 8 + r) % 2; p(a, b, 6, 2, "#9a6a3c"); p(a + 5, b - 2, 2, 2, "#9a6a3c"); p(a + 5, b - 4, 1, 2, "#d8c49a"); p(a + 7, b - 4, 1, 1, "#d8c49a"); p(a + (n ? 0 : 1), b + 2, 1, 2, "#6e4a28"); p(a + (n ? 5 : 4), b + 2, 1, 2, "#6e4a28"); if (!r) p(a + 7, b - 1, 1, 1, "#ff3b3b"); p(a - 5, b, 5, 1, "#c9a24a"); }
+      const q = x - 42; p(q, y - 1, 11, 4, "#c8283a"); p(q - 1, y - 4, 2, 5, "#c8283a"); p(q - 1, y + 4, 14, 1, "#e8c24a"); p(q + 1, y - 4, 4, 4, "#8a5a2c"); p(q + 6, y - 5, 4, 5, "#e23444"); p(q + 7, y - 8, 3, 2, "#f4d2b4"); p(q + 7, y - 6, 3, 2, "#fff"); p(q + 6, y - 10, 4, 2, "#e23444"); p(q + 5, y - 9, 1, 1, "#fff");
+    }
+    return (t) => {
+      g.clearRect(0, 0, W, H);
+      if (ozdoby) {
+        const s = t % 48; if (s > 5 && s < 31) sanie(-10 + (s - 5) * 21, 40 + Math.sin(s * 0.7) * 2, t);
+        if (gdzie.dym) for (let k = 0; k < 5; k++) { const a = (t * 0.35 + k / 5) % 1; g.globalAlpha = 0.5 * (1 - a); p(gdzie.dym[0] + Math.sin(a * 6 + k) * 2 + a * 5, gdzie.dym[1] - a * 20, 2 + (a > 0.5), 2, "#dfe4f5"); } g.globalAlpha = 1;
+        if (gdzie.choinka) for (let k = 0; k < 11; k++) { const r = 3 + k * 1.75, sz = 1 + r / 3.6; if (Math.floor(t * 1.6 + k * 1.7) % 3) p(gdzie.choinka[0] + Math.sin(k * 2.4) * sz, gdzie.choinka[1] - 22 + r, 1, 1, ["#ff4d4d", "#ffd84d", "#5ad1ff", "#ff8ae2"][k % 4]); }
+      }
+      g.globalAlpha = 0.85; for (const f of pl) p((f.x + Math.sin(t * 0.7 + f.f) * 5 + t * 3) % W, (f.y + t * f.v) % H, f.d, f.d, "#f4f6fc"); g.globalAlpha = 1;
+    };
+  }
+  return { rysuj, ruch, W, H };
 })();
