@@ -13,7 +13,7 @@ Plan: `docs/plan_szczytowanie.md`.
 - Gracze poznają skocznię i wyniki urosną do sufitu. Próba z wynikami wyższymi o 6 punktów dała podobny obraz. Tempo osłabiania to dwie liczby, zmieniane tylko od nowego miesiąca.
 - Jedna osoba wygrywa zawsze: tak wyszło w 48 z 48 próbnych miesięcy. Plan tego nie rozwiązuje; oceniamy po styczniu.
 - Uczciwy skok uznany za kopię: każdy przypadek trafia do dziennika, a skok da się przywrócić przeliczeniem miesiąca.
-- Bezpiecznik kosztów przy 0,50 funta wyłącza obie gry: strona pyta rzadko, zużycie sprawdzane 2 i 5 stycznia.
+- Bezpiecznik kosztów przy 0,50 funta wyłącza obie gry: strona pyta rzadko, zużycie sprawdzane 24 i 27 grudnia oraz 2 stycznia.
 
 ## Furtki
 Zwiad `plan-furtki` 23.12, wpuszczone do danych (ok. 40 minut, w krokach 1 i 4): miejsce skoku w jego numerze, zasady i ziarna zapisane przy miesiącu, historia przejęć w skokach, sekundy osobno na skocznię.

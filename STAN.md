@@ -10,4 +10,4 @@ Ustalenia: `docs/zasady_d2jsp.md` (Skocznie dnia), `docs/zasady_strona_telemark.
 - Szybkie sprawdzenie: `npx vitest run src/d2jsp` (23.12: 34 przeszły, 1 pominięty) i `node test-telemark.mjs` w lotniku (23.12: wszystko ok). Inne: `node scripts/d2jsp-sim-node.mjs`, `node scripts/d2jsp-strona-zrzuty.mjs <folder>`, makieta `node proto/walka-o-skocznie/sprawdz.mjs <folder>`.
 
 ## Następny krok
-Plan prawdziwej gry „Szczytowanie miesiąca” gotowy 23.12: `docs/plan_szczytowanie.md` (obok `_pomiary.md` i `_krytyka.md`). Czeka na „tak” Mateusza do sekcji „Rozstrzygnięcia”. Potem budowa w nowym czacie, effort medium, od kroku 0 wydania A: strona testowa do 27.12, ocena Mateusza 27–29.12, prawdziwa strona 30.12, start 1 stycznia 2027.
+Plan prawdziwej gry „Szczytowanie miesiąca” gotowy 23.12: `docs/plan_szczytowanie.md` (obok `_pomiary.md` i `_krytyka.md`). Mateusz 23.12: budować od razu, start jeszcze dziś; końcówka grudnia i styczeń to jeden sezon. Teraz: budowa wydania A w nowym czacie, effort medium, od kroku 0 do 12. Potem wydanie B w następnych dniach i C przed 31 stycznia.

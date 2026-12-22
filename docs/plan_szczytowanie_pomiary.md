@@ -46,6 +46,9 @@ Przy wybranych liczbach właściciel trzyma skocznię zwykle 18–24 godziny. Os
 - Losowanie gry daje 50% wiatru w plecy na jednej skoczni. Na 23 skocznie: średnio 12, od 6 do 18 (150 próbnych miesięcy).
 - Zgodność kierunku na belce z kierunkiem w locie (4600 prób): przy 0–0,5 m/s 75%, 0,5–1 m/s 96%, 1–1,5 m/s 99%, od 1,5 m/s 99,9%.
 
+- Wiatr rusza się w trakcie skoku (`src/sim/wind.ts`, zmiana co 1/7 sekundy). 54 prawdziwe skoki, po 18 na trzech skoczniach dnia: każdy skok zaczyna z tym samym wiatrem i ma identyczne zmiany przez pierwsze 5–9 sekund, potem przebieg trochę zależy od samego skoku. Średni wiatr w locie na jednej skoczni: od 2,1 do 3,1 m/s (own-16), od 3,5 do 3,6 (own-20), od -0,1 do 0,25 (own-34).
+- 1380 próbnych wiatrów od 1 m/s: siła wzdłuż skoczni zwykle 1,3–4,3 m/s, zmiana w trakcie lotu zwykle 0,2–0,7 m/s, kierunek choć na chwilę odwraca się w 0,4% lotów.
+
 ## Koszt serwera
 - Baza w grudniu (2–23.12, cały projekt): od 27 do 102 tys. odczytów dziennie, ponad darmowe 50 tys. dziennie razem 218 tys., czyli ok. 0,07 dolara. Zapisy 1–2 tys. dziennie przy darmowych 20 tys. Cena: 0,03 dolara za 100 tys. odczytów (cloud.google.com/firestore/pricing).
 - Bezpiecznik, który odłącza płatności całego projektu, ma na serwerze próg **0,50 funta** (odczytane 23.12 z ustawień funkcji `bezpiecznik`). `lotnik/docs/serwer.md` mówi o 1 funcie.

@@ -20,7 +20,8 @@ Druga gra obok Skoczni dnia, na miesiąc albo dłużej. Dziś w grze jej nie ma:
 - Dół strony: tabela pucharów na całą szerokość pod mapą, pod nią historia mistrzów obok „Za co są puchary”.
 - Nazwa gry: Szczytowanie miesiąca (22.12). Nagroda: szczyt stycznia, szczyt lutego itd.
 - Mapa zawsze nocna, ozdoby świąteczne włączone, ładowanie punktu jako cienka obwódka awatara.
-- Start od pierwszego dnia miesiąca, żeby nagroda była za cały miesiąc; pierwszy ma być szczyt stycznia.
+- Start 23.12.2026, od razu gdy gra jest gotowa. Końcówka grudnia i cały styczeń liczą się jako jeden miesiąc, od lutego zwykłe miesiące (Mateusz 23.12; zastąpione: start od pierwszego dnia miesiąca). Nagroda za pierwszy sezon: szczyt stycznia.
+- Zbanowani w Skoczniach dnia są zbanowani także tutaj (Mateusz 23.12).
 - Przy nazwie skoczni odległość skoku właściciela.
 - Pasek na żywo podaje godzinę; najechanie na wpis pokazuje skocznię na mapie. Wybrana skocznia wyraźnie się wyróżnia (reszta ciemnieje, awatar pulsuje).
 - Rekordy skoczni wspólne dla obu gier: liczy się najdłuższy skok, obojętnie w której grze. Serwer ma już jeden zapis rekordu na skocznię (`recHill` w `lotnik/serwer/telemark.js`).
@@ -31,7 +32,7 @@ Druga gra obok Skoczni dnia, na miesiąc albo dłużej. Dziś w grze jej nie ma:
 - Pod paskiem na żywo ciekawostki o próbach (np. „Kupcia ma już 29 skoków na Orlej i dopiero 3. miejsce”).
 - Karta skoczni ma pod właścicielem listę kolejnych miejsc (2., 3., 4. i dalej) z odległością i punktami (23.12).
 - Karta i okno po skoku mają wygląd kart z gry: czarne tło, granatowy pasek z nazwą, wypukły żółty przycisk, własny nick na błękitno (23.12).
-- Wiatr w plecy ma mieć trochę mniej niż połowa skoczni, a losowanie nie może dać np. 80% skoczni w plecy (Mateusz 23.12: „skoki z wiatrem w plecy powinny być trochę mniejszością”). Dokładna liczba: propozycja w `docs/plan_szczytowanie.md`.
+- Wiatr w plecy ma mieć trochę mniej niż połowa skoczni, a losowanie nie może dać np. 80% skoczni w plecy (Mateusz 23.12: „skoki z wiatrem w plecy powinny być trochę mniejszością”). Liczba nie jest stała, co sezon 6–9 z 23 (Mateusz 23.12: „istnieje wariacja”; zakres mój, `docs/plan_szczytowanie.md`).
 - Telefon ma osobną, pionową mapę w trzech kolumnach, cała szerokość widoczna bez przesuwania w bok (23.12).
 
 ## Moje propozycje, widoczne na makiecie i przyjęte razem z nią 23.12 (osobno o nich nie rozmawialiśmy)
@@ -43,5 +44,5 @@ Druga gra obok Skoczni dnia, na miesiąc albo dłużej. Dziś w grze jej nie ma:
 - Strzałka przy tabeli pokazuje końcową tabelę poprzednich miesięcy.
 - Awatary na mapie jako pikselowe flagi wbite w zeskok i delikatniejsze kolory terenu (domyślne na przyjętej makiecie; przełącznik na okrągłe zdjęcia był tylko do porównania).
 
-## Do rozstrzygnięcia przed budową
-Propozycje z powodami (kopiowanie, oglądanie, osłabianie, gość, północ, początek miesiąca, wiatr, awaria) są w `docs/plan_szczytowanie.md`, sekcja „Rozstrzygnięcia”. Do czasu „tak” Mateusza to propozycje, nie ustalenia (23.12).
+## Rozstrzygnięte w planie
+Kopiowanie, oglądanie skoków, słabnięcie, gość, północ, początek sezonu, wiatr, awaria i bany: `docs/plan_szczytowanie.md`, sekcja „Rozstrzygnięcia”. Mateusz widział je 23.12 i kazał budować od razu.
