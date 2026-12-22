@@ -44,7 +44,7 @@ const MAPA = (() => {
       else { put(x0 + i, r - 1, c(G.banda[1])); for (let q = 0; q < g; q++) put(x0 + i, r + q, q < g - 1 ? snieg : cien); put(x0 + i, r + g, c(G.banda[1])); put(x0 + i, r + g + 1, c(G.banda[0])); }
     }
     if (noc) for (const t of [0.42, 0.62, 0.8, 0.97]) { const r = wiersz(G.x0 + t * (G.koniec - G.x0)), q = x0 + Math.round(t * w); put(q, r - 3, [90, 94, 110]); put(q, r - 4, [252, 248, 224]); }
-    return { x0, y0: y0 - 3, w, h: H0 + 3 };
+    return { x0, y0: y0 - 3, w, h: H0 + 3, stok: wiersz(G.x0 + 0.86 * (G.koniec - G.x0)) };
   }
   // zimowe drobiazgi: b biały, s cień, k czarny, m marchewka, c czerwony, d drewno, z okno, g gwiazda
   const FARBY = { b: [246, 248, 255], s: [186, 194, 222], k: [24, 22, 30], m: [255, 140, 40], c: [214, 40, 48], d: [122, 76, 40], e: [92, 56, 30], z: [255, 214, 96], g: [255, 226, 90] };
@@ -81,16 +81,16 @@ const MAPA = (() => {
       }
       akt = -1; // skocznie i drzewa zostają w swoich kolorach
       while (nr < rz.length && rz[nr].v <= v) { const o = rz[nr++], m = o.d || o.q || o.o, x = Math.round(m.u * W), y = Math.round(ekrY(m.u, m.v));
-        if (o.d) swierk(put, x, y, m.n, P); else if (o.o) { if (m.t === "balwan") obraz(put, x, y, BALWAN); else if (m.t === "chatka") { obraz(put, x, y, CHATKA); gdzie.dym = [x + 5, y - 14]; } else { swierk(put, x, y, 24, P); obraz(put, x, y - 23, CHOINKA); gdzie.choinka = [x, y]; } } else { const b = skocznia(put, x, y, szer(m.k), WYG[m.id], noc, (X) => { let q = H; for (let k = 0; k <= 20; k++) q = Math.min(q, ekrY(X / W, m.v * k / 20)); return Math.round(q) + 2; }); poz[m.id] = { x: x / W * 100, gora: b.y0 / H * 100, dol: (y + 6) / H * 100, w: b.w / W * 100 }; } }
+        if (o.d) swierk(put, x, y, m.n, P); else if (o.o) { if (m.t === "balwan") obraz(put, x, y, BALWAN); else if (m.t === "chatka") { obraz(put, x, y, CHATKA); gdzie.dym = [x + 5, y - 14]; } else { swierk(put, x, y, 24, P); obraz(put, x, y - 23, CHOINKA); gdzie.choinka = [x, y]; } } else { const b = skocznia(put, x, y, szer(m.k), WYG[m.id], noc, (X) => { let q = H; for (let k = 0; k <= 20; k++) q = Math.min(q, ekrY(X / W, m.v * k / 20)); return Math.round(q) + 2; }); poz[m.id] = { x: x / W * 100, gora: b.y0 / H * 100, dol: (y + 6) / H * 100, w: b.w / W * 100, stok: (b.stok + 1) / H * 100 }; } }
     }
     g.putImageData(img, 0, 0);
     const wg = warstwa.getContext("2d");
-    function koloruj(kolorSkoczni) { // teren właściciela: lekki kolor w środku, mocna granica
+    function koloruj(kolorSkoczni, moc = 1) { // teren właściciela: lekki kolor w środku, mocna granica
       const o = wg.createImageData(W, H), B = o.data, kol = h.map((q) => kolorSkoczni(q.id));
       const kl = (x, y) => (x < 0 || y < 0 || x >= W || y >= H || czyje[y * W + x] < 0 ? null : kol[czyje[y * W + x]]);
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const c = kl(x, y); if (!c) continue;
         const gr = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => { const d = kl(x + a, y + b); return d && d !== c; });
-        const i = (y * W + x) * 4; B[i] = c[0]; B[i + 1] = c[1]; B[i + 2] = c[2]; B[i + 3] = gr ? 225 : noc ? 84 : 78; }
+        const i = (y * W + x) * 4; B[i] = c[0]; B[i + 1] = c[1]; B[i + 2] = c[2]; B[i + 3] = gr ? 225 : Math.round((noc ? 84 : 78) * moc); }
       wg.putImageData(o, 0, 0);
     }
     return { poz, koloruj, gdzie };
@@ -106,7 +106,7 @@ const MAPA = (() => {
     return (t) => {
       g.clearRect(0, 0, W, H);
       if (ozdoby) {
-        const s = t % 48; if (s > 5 && s < 31) { const x = -10 + (s - 5) * 21, q = (a, b) => gl(Math.max(0, Math.min(1, (x - a) / (b - a)))); sanie(x, 40 - 28 * q(150, 235) + 14 * q(330, 420) + Math.sin(s * 0.7) * 2, t); }
+        const s = t % 48; if (s > 5 && s < 31) { const x = -10 + (s - 5) * 21, q = (a, b) => gl(Math.max(0, Math.min(1, (x - a) / (b - a)))); sanie(x, 40 - 28 * q(185, 250) + 14 * q(330, 420) + Math.sin(s * 0.7) * 2, t); }
         if (gdzie.dym) for (let k = 0; k < 5; k++) { const a = (t * 0.35 + k / 5) % 1; g.globalAlpha = 0.5 * (1 - a); p(gdzie.dym[0] + Math.sin(a * 6 + k) * 2 + a * 5, gdzie.dym[1] - a * 20, 2 + (a > 0.5), 2, "#dfe4f5"); } g.globalAlpha = 1;
         if (gdzie.choinka) for (let k = 0; k < 11; k++) { const r = 3 + k * 1.75, sz = 1 + r / 3.6; if (Math.floor(t * 1.6 + k * 1.7) % 3) p(gdzie.choinka[0] + Math.sin(k * 2.4) * sz, gdzie.choinka[1] - 22 + r, 1, 1, ["#ff4d4d", "#ffd84d", "#5ad1ff", "#ff8ae2"][k % 4]); }
       }

@@ -1,6 +1,6 @@
-# Walka o skocznie: ustalenia z Mateuszem (rozmowa 22.12.2026)
+# Szczytowanie miesiąca (dawniej robocza nazwa „Walka o skocznie”): ustalenia z Mateuszem (rozmowa 22.12.2026)
 
-Druga gra obok Skoczni dnia, na miesiąc albo dłużej. Dziś w grze jej nie ma: jest tylko makieta `proto/walka-o-skocznie/index.html` (składa `zbuduj.py`, klika i robi zrzuty `sprawdz.mjs <folder>`). Mateusz ocenił pierwszą wersję 22.12 („cała reszta wygląda w porządku”), po drugiej ocenie (22.12) powstała trzecia wersja, która czeka na ocenę.
+Druga gra obok Skoczni dnia, na miesiąc albo dłużej. Dziś w grze jej nie ma: jest tylko makieta `proto/walka-o-skocznie/index.html` (składa `zbuduj.py`, klika i robi zrzuty `sprawdz.mjs <folder>`). Mateusz ocenił pierwszą wersję 22.12 („cała reszta wygląda w porządku”), po trzeciej ocenie (22.12) powstała czwarta wersja, która czeka na ocenę.
 
 ## Przyjęte przez Mateusza
 - Mapa zimowych gór z 23 skoczniami, przy każdej awatar właściciela. Skocznię przejmuje ten, kto pobije wynik właściciela. Przejęcie działa od razu.
@@ -18,16 +18,22 @@ Druga gra obok Skoczni dnia, na miesiąc albo dłużej. Dziś w grze jej nie ma:
 - Widać, że punkty rosną na żywo: w tabeli i na mapie. Na mapie ruch: śnieg i świąteczne ozdoby (bałwan, czapka Mikołaja).
 - Przy liderach Skoczni dnia wracają informacje z dawnego rankingu: miesiąc, który tydzień, narty do zdobycia, punkty na dzień.
 - Dół strony: tabela pucharów na całą szerokość pod mapą, pod nią historia mistrzów obok „Za co są puchary”.
+- Nazwa gry: Szczytowanie miesiąca (22.12). Nagroda: szczyt stycznia, szczyt lutego itd.
+- Mapa zawsze nocna, ozdoby świąteczne włączone, ładowanie punktu jako cienka obwódka awatara.
+- Start od pierwszego dnia miesiąca, żeby nagroda była za cały miesiąc; pierwszy ma być szczyt stycznia.
+- Przy nazwie skoczni odległość skoku właściciela.
+- Pasek na żywo podaje godzinę; najechanie na wpis pokazuje skocznię na mapie. Wybrana skocznia wyraźnie się wyróżnia (reszta ciemnieje, awatar pulsuje).
+- Rekordy skoczni wspólne dla obu gier: liczy się najdłuższy skok, obojętnie w której grze. Serwer ma już jeden zapis rekordu na skocznię (`recHill` w `lotnik/serwer/telemark.js`).
+- Koszt serwera ma zostać praktycznie zerowy: nic nie zapisuje się co godzinę, punkty liczy się z godzin przejęć; pasek i tabela na żywo z jednego wspólnego odczytu dla wszystkich.
 
 ## Moje propozycje, pokazane na makiecie, bez decyzji Mateusza
 - Wynik właściciela słabnie co dzień (na makiecie 2 punkty), żeby nie zarabiał bez grania.
 - Sezon to miesiąc kalendarzowy: potem pusta mapa i nowe wiatry; zwycięzca dostaje „szczyt miesiąca” (zielona góra) w historii i tabeli pucharów.
 - Każda skocznia daje tyle samo: 100 punktów na godzinę (setki, żeby licznik ruszał się na oczach).
 - Tabele tygodnia, miesiąca i roku przechodzą ze strony do gry (przełącznik Dziś, Tydzień, Miesiąc, Rok); na stronie jeden rząd z czterema liderami.
-- Ładowanie do następnego punktu na mapie: szeroki pierścień Mateusz odrzucił (za bardzo się narzuca). Na makiecie do wyboru: cienka obwódka awatara (moja propozycja), awatar wypełniający się od dołu, samo „+1”.
 - Nagroda tylko za miesiąc („szczyt miesiąca”), bez tygodniowej i rocznej; rok widać po liczbie szczytów w tabeli pucharów. Nagroda i liczba dni do końca stoją nad tabelą.
 - Strzałka przy tabeli pokazuje końcową tabelę poprzednich miesięcy.
-- Mapa nocna albo dzienna (na makiecie obie do wyboru).
+- Awatary na mapie jako pikselowe flagi wbite w zeskok i delikatniejsze kolory terenu (na makiecie do porównania z okrągłymi zdjęciami; Mateusz: „coś mi nie pasuje w tym, jak są skocznie i awatary, jakby to się gryzło”).
 
 ## Do rozstrzygnięcia przed budową
 - Oglądanie skoków: przy stałym wietrze ▶ pokazuje rywalom gotowy przepis na skok.
