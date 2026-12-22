@@ -39,7 +39,6 @@
 /* mapa i tabela */
 .gram{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:stretch;margin-bottom:16px}
 .ram{position:relative;border-radius:14px;overflow:hidden;background:#0a0c28}
-.prz{overflow-x:auto;overflow-y:hidden;scrollbar-width:none}.prz::-webkit-scrollbar{display:none}
 .map{position:relative;aspect-ratio:464/336;width:100%}
 .map canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block}
 .tyt{position:absolute;left:18px;top:12px;pointer-events:none;color:#fff;z-index:3;text-shadow:2px 2px 0 #000}
@@ -70,18 +69,23 @@
 .sk.zmiana .kol{animation:zmiana 1.5s ease-out}
 @keyframes zmiana{0%{transform:scale(.2) rotate(-200deg);box-shadow:0 0 0 0 var(--k)}45%{transform:scale(1.9)}100%{transform:scale(1);box-shadow:0 0 0 60px transparent}}
 /* karta skoczni */
-.kar{position:absolute;z-index:5;width:348px;background:#0b1130;color:#fff;border:3px solid #2c3872;padding:14px 16px 12px;box-shadow:0 12px 34px rgba(0,0,0,.6);font-size:13px;line-height:1.4}
+.kar{position:absolute;z-index:5;width:348px;background:#000;color:#fff;border:2px solid #2a3a6c;padding:0 16px;box-shadow:0 12px 34px rgba(0,0,0,.6);font-size:13px;line-height:1.4}
 .kar[hidden]{display:none}
-.kar .x{position:absolute;right:4px;top:4px;border:0;background:none;padding:6px 9px;color:#9aa0c0;font-size:13px}.kar .x:hover{color:#fff}
-.kar .gk{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;padding-right:24px}
-.kar h3{margin:0;font-size:22px;line-height:1.1;font-weight:400;text-transform:none;letter-spacing:0;color:#f8d038}.kar h3 small{display:block;font-size:14px;color:#9aa0c0;font-weight:400;margin-top:3px}
-.kar .wia{display:flex;align-items:flex-end;gap:7px;color:#9aa0c0;font-size:12px;line-height:1.25}.kar .wia canvas{width:54px;height:51px;margin:-4px 0;image-rendering:pixelated;flex:none}.kar .wia b{display:block;font-weight:400;font-size:12px;color:#fff;white-space:nowrap}.kar .wia .px{font-size:16px}
+.kar .x{position:absolute;right:4px;top:4px;border:0;background:none;padding:6px 9px;color:#a0a8c0;font-size:13px}.kar .x:hover{color:#fff}
+.kar .gk{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin:0 -16px;padding:12px 40px 10px 16px;background:#0c1430}
+.kar h3{margin:0;font-size:22px;line-height:1.1;font-weight:400;text-transform:none;letter-spacing:0;color:#e8e8f0}.kar h3 small{display:block;font-size:15px;color:#f8d038;font-weight:400;margin-top:3px}
+.kar .wia{display:flex;align-items:flex-end;gap:7px;color:#a0a8c0;font-size:12px;line-height:1.25}.kar .wia canvas{width:54px;height:51px;margin:-4px 0;image-rendering:pixelated;flex:none}.kar .wia b{display:block;font-weight:400;font-size:12px;color:#fff;white-space:nowrap}.kar .wia .px{font-size:16px}
 .kar .wl{display:flex;align-items:center;gap:12px;margin:13px 0;color:#b4badb}.kar .wl b{display:block;color:#fff;font-size:17px;line-height:1.25;font-weight:600}
 .kar .pix2{width:60px;height:60px;image-rendering:pixelated;border:3px solid var(--k);flex:none}
-.kar .li2{display:grid;grid-template-columns:1fr 1fr;border-top:2px solid #26305f;border-bottom:2px solid #26305f;margin-bottom:13px}.kar .li2 div{padding:9px 0 10px}.kar .li2 div+div{padding-left:14px;border-left:2px solid #26305f}
-.kar .li2 i{display:block;font-style:normal;font-size:12px;color:#9aa0c0;white-space:nowrap}.kar .li2 b{display:block;font-weight:400;font-size:14px;line-height:30px;white-space:nowrap;color:#b4badb}.kar .li2 .px{font-size:24px;color:#fff}.kr{display:none}
-.st{color:#ff8b7a;font-size:12px;margin-left:5px;white-space:nowrap}.st s{color:#9aa0c0}
-.kar .playbtn{width:100%;padding:11px;font-size:20px;font-weight:400;border-radius:0;background:#f8d038;color:#000;box-shadow:none}.kar .playbtn:hover{background:#ffe25e}.kar .zos{margin:7px 0 0;text-align:center;color:#9aa0c0;font-size:12px}
+.kar .li2{display:grid;grid-template-columns:1fr 1fr;border-top:2px solid #2a3a6c;border-bottom:2px solid #2a3a6c}.kar .li2 div{padding:9px 0 10px}.kar .li2 div+div{padding-left:14px;border-left:2px solid #2a3a6c}
+.kar .li2 i{display:block;font-style:normal;font-size:12px;color:#a0a8c0;white-space:nowrap}.kar .li2 b{display:block;font-weight:400;font-size:14px;line-height:30px;white-space:nowrap;color:#b4badb}.kar .li2 .px{font-size:24px;color:#fff}.kr{display:none}
+.st{color:#ff8b7a;font-size:12px;margin-left:5px;white-space:nowrap}.st s{color:#a0a8c0}
+.kar .nast{list-style:none;margin:0;padding:6px 9px 6px 0;margin-right:-9px;max-height:226px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#4a5682 transparent}
+.kar .nast li{display:grid;grid-template-columns:20px 20px minmax(0,1fr) 58px 66px;gap:0 7px;align-items:center;height:25px;color:#a0a8c0;font-size:13px;font-variant-numeric:tabular-nums}.kar .nast .rav{width:20px;height:20px;margin:0;background-color:#2a3768;color:#c8cce0;font-size:11px}
+.kar .nast b{font-weight:500;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kar .nast .n{text-align:right;white-space:nowrap}.kar .nast .n:last-child{color:#fff}.kar .nast .ja b{color:#40e8ec}
+/* przyciski jak „Skacz” na karcie skoczni w grze (.d2-go i .d2-wait w src/d2jsp/d2jsp.css) */
+.kar .playbtn,.wyn .pr button{display:flex;align-items:center;justify-content:center;gap:.7em;min-height:50px;border:0 solid;border-width:3px 0 4px;border-radius:0;font-weight:400;font-size:20px;padding:4px 6px;box-shadow:none;color:#000;background:#f8d038;border-color:#fff3a0 transparent #a8860c}
+.kar .playbtn small,.wyn .pr small{font-size:12px;color:#3a3410}.kar .playbtn:hover,.wyn .pr .gl:hover{background:#ffe066}.kar .playbtn{width:calc(100% + 32px);margin:0 -16px}.kar .playbtn:disabled,.wyn .pr button:not(.gl){color:#fff;background:#121b3e;border-color:#2c3a74 transparent #070b1e}.kar .playbtn:disabled small,.wyn .pr button:not(.gl) small{color:#a0a8c0}.wyn .pr button:not(.gl):hover{background:#1b2757}
 .cie{display:flex;align-items:center;border-top:1px solid var(--line);min-height:32px}.cie .l{color:var(--mute)}.cie button{border:0;background:none;border-left:1px solid var(--line);border-radius:0;padding:5px 14px;font-size:13.5px;text-align:left;animation:wjc .5s}.cie button:hover{color:var(--acc)}@keyframes wjc{from{opacity:0;transform:translateY(6px)}}
 .telo{position:fixed;inset:0;z-index:90;background:rgba(5,7,24,.82);display:flex;align-items:center;justify-content:center;gap:24px}.telo iframe{width:390px;height:min(844px,94vh);border:10px solid #15161d;border-radius:38px;box-sizing:content-box;background:#fff}.ramka .pasekm{display:none}
 /* tabela na żywo */
@@ -126,31 +130,31 @@ details.card summary{cursor:pointer;font-weight:700;font-size:15px}details .rec 
 .okno>.xx{position:absolute;right:12px;top:8px;z-index:3;background:#0f172a;color:#e2e8f0;border-color:rgba(248,250,252,.35)}
 .gs{max-width:1100px;margin:0 auto;padding:26px 20px}
 .gs .g1{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.gs .g1 b{font-size:32px;color:#e8e43c;font-weight:400;text-shadow:3px 3px 0 #74741e}
-.okr{display:flex;align-items:center;justify-content:center;gap:12px;max-width:760px;margin:8px auto 10px;font-size:14px;color:#9aa0c0;line-height:1.5}.okr .cup{font-size:40px;flex:none}.okr b{display:block;font-weight:400;font-size:17px;color:#fff}
+.okr{display:flex;align-items:center;justify-content:center;gap:12px;max-width:760px;margin:8px auto 10px;font-size:14px;color:#a0a8c0;line-height:1.5}.okr .cup{font-size:40px;flex:none}.okr b{display:block;font-weight:400;font-size:17px;color:#fff}
 .gs tr td.naj{color:#7fe0a0}
 .zak{display:flex;justify-content:center;gap:8px;margin:18px 0 6px}
-.zak button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:#9aa0c0;font-size:16px;padding:6px 14px}
+.zak button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:#a0a8c0;font-size:16px;padding:6px 14px}
 .zak button.on{color:#fff;background:none;border-color:#f8d038}
-.gs table{max-width:760px;margin:0 auto;font-size:15px}.gs th{color:#9aa0c0;font-size:13px}.gs th,.gs td{border-color:#26305f;padding:6px 8px;font-weight:400}
-.gs td{color:#fff}.gs tr.ja td{color:#f8d038}.gs .rav{background-color:#2a3768;color:#c8cce0}
+.gs table{max-width:760px;margin:0 auto;font-size:15px}.gs th{color:#a0a8c0;font-size:13px}.gs th,.gs td{border-color:#2a3a6c;padding:6px 8px;font-weight:400}
+.gs td{color:#fff}.gs tr.ja td,.wyn tr.ja td{background:#0c1430}.gs tr.ja td:nth-child(2),.wyn tr.ja td:nth-child(2){color:#40e8ec}.gs .rav{background-color:#2a3768;color:#c8cce0}
 .gs h4{font-size:20px;color:#f8d038;font-weight:400;margin:22px 0 10px}
-.k3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.k3 div{border:2px solid #26305f;background:#0b1130;text-align:center;padding:12px 8px;font-size:13px;color:#9aa0c0}
+.k3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.k3 div{border:2px solid #2a3a6c;background:#0c1430;text-align:center;padding:12px 8px;font-size:13px;color:#a0a8c0}
 .k3 b{display:block;color:#fff;font-size:19px;font-weight:400;margin:2px 0 10px}.k3 b i{color:#f8d038;font-style:normal}.k3 .akt{border-color:#f8d038}
 .k3 span{display:block;margin:0 -8px -12px;padding:10px;background:#111a44}.k3 .akt span{background:#f8d038;color:#000;font-size:19px}
 .lot{position:absolute;inset:0;background:url(BANER) center/cover;image-rendering:pixelated}
 .lot::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.12)}.lot.po::after{background:rgba(2,4,20,.62)}
 .lot .nz{position:absolute;left:16px;top:12px;font-size:22px;color:#f8d038;text-shadow:2px 2px 0 #000;z-index:1}
 .lot .pd{position:absolute;left:0;right:0;bottom:0;background:#101018;border-top:3px solid #6a6a78;padding:8px 16px;font-size:20px;display:flex;justify-content:space-between;z-index:1;color:#fff}
-.wyn{position:absolute;z-index:2;left:50%;top:47%;transform:translate(-50%,-50%);width:min(660px,96%);max-height:92%;overflow:auto;background:#0b1130;border:3px solid #26305f;padding:22px 24px;text-align:center}
+.wyn{position:absolute;z-index:2;left:50%;top:47%;transform:translate(-50%,-50%);width:min(660px,96%);max-height:92%;overflow:auto;background:#000;border:2px solid #2a3a6c;padding:0 24px;text-align:center}
 .wyn.ok{border-color:#f8d038}
-.wyn h5{margin:0 0 14px;font-size:28px;line-height:1.2;font-weight:400;color:#fff}.wyn.ok h5{color:#f8d038}
-.wyn .dw{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;font-size:13px;color:#9aa0c0}.wyn .dw b{display:block;font-size:26px;font-weight:400;color:#fff}
-.wyn .dw b small{font-size:15px;color:#9aa0c0}.wyn .dw u{text-decoration:none;display:block;line-height:1.7}
-.wyn table{width:100%;font-size:15px;margin:0 0 16px;text-align:left}.wyn th{color:#9aa0c0;font-size:12px}.wyn th,.wyn td{border-color:#26305f;padding:6px 5px;font-weight:400;white-space:nowrap}.wyn td{color:#fff}.wyn tr.ja td{color:#f8d038}.wyn .rav{background-color:#2a3768;color:#c8cce0}
-.wyn .pr{display:flex;gap:10px}.wyn .pr button{flex:1;border-radius:0;border:2px solid #26305f;background:#111a44;color:#fff;font-size:17px;padding:12px 6px}.wyn .pr .gl{background:#f8d038;color:#000;border-color:#f8d038}
+.wyn h5{margin:0 -24px 14px;padding:15px 24px 13px;background:#0c1430;font-size:28px;line-height:1.2;font-weight:400;color:#fff}.wyn.ok h5{color:#f8d038}
+.wyn .dw{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;font-size:13px;color:#a0a8c0}.wyn .dw b{display:block;font-size:26px;font-weight:400;color:#fff}
+.wyn .dw b small{font-size:15px;color:#a0a8c0}.wyn .dw u{text-decoration:none;display:block;line-height:1.7}
+.wyn table{width:100%;font-size:15px;margin:0 0 16px;text-align:left}.wyn th{color:#a0a8c0;font-size:12px}.wyn th,.wyn td{border-color:#2a3a6c;padding:6px 5px;font-weight:400;white-space:nowrap}.wyn td{color:#fff}.wyn .rav{background-color:#2a3768;color:#c8cce0}
+.wyn .pr{display:flex;gap:2px;margin:0 -24px}.wyn .pr button{flex:1}
 @media (max-width:900px){
  .gram,.dol{grid-template-columns:minmax(0,1fr)}
- .map{width:800px}.kar{position:fixed;left:8px!important;right:8px;bottom:8px;top:auto!important;width:auto;z-index:20}
+ .kar{position:fixed;left:8px!important;right:8px;bottom:8px;top:auto!important;width:auto;z-index:20}
  .lista{display:block}.lista ul{margin:8px 0 0;padding:0;list-style:none}
  .lista li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto auto;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0;font-size:14px;font-variant-numeric:tabular-nums}
  .lista .rav{border:2px solid var(--k);width:24px;height:24px}.lista small{color:var(--mute);margin-left:3px}.lista li button{padding:5px 11px;font-size:13px}
@@ -161,7 +165,13 @@ details.card summary{cursor:pointer;font-weight:700;font-size:15px}details .rec 
  .lid{grid-template-columns:1fr}.lid button{border-left:0}
  .lid button:nth-child(n+2){border-top:1px solid var(--line)}.rk3{grid-template-columns:minmax(0,1fr)}.hm .ml .chip,.hm .mg,.hm .mg .chip{width:auto}.hm .ml .e{width:auto}.hm.gl{display:none}#cupTab td:nth-child(2){width:auto}
  .tyt{position:static;padding:10px 14px}.tyt b{font-size:20px}.hm .mg{width:auto}.hm .mg:has(.e),.hm .mg:empty{display:none}.k3{grid-template-columns:1fr}.gs{padding:48px 12px 20px}.gs table{font-size:13px}.gs th,.gs td{padding:6px 3px}
- .kk{display:none}.zak{gap:0}.zak button{font-size:13px;padding:6px 8px}.wyn{padding:16px 12px}.dl{display:none}.kr{display:inline}.wyn table{font-size:11.5px}.wyn th{font-size:9.5px}.wyn th,.wyn td{padding:5px 2px}.wyn .rav{width:18px;height:18px;margin-right:4px}.wyn .pr button{font-size:14px}.wyn h5{font-size:22px}.lot .pd{font-size:14px}
+ .kk{display:none}.zak{gap:0}.zak button{font-size:13px;padding:6px 8px}.wyn{padding:0 12px}.wyn h5,.wyn .pr{margin-left:-12px;margin-right:-12px}.dl{display:none}.kr{display:inline}.wyn table{font-size:11.5px}.wyn th{font-size:9.5px}.wyn th,.wyn td{padding:5px 2px}.wyn .rav{width:18px;height:18px;margin-right:4px}.wyn .pr button{font-size:15px;flex-direction:column;gap:0}.wyn .pr small{font-size:11px}.wyn h5{font-size:22px}.lot .pd{font-size:14px}
+}
+@media (max-width:700px){ /* telefon: pionowa mapa, cała szerokość naraz */
+ .map{aspect-ratio:185/366}.tyt{position:static;padding:10px 14px}.tyt b{font-size:20px}
+ .flagi .kol{left:-18px;bottom:11px;width:36px;height:36px}.flagi .kol{clip-path:polygon(2px 0,34px 0,34px 2px,36px 2px,36px 34px,34px 34px,34px 36px,2px 36px,2px 34px,0 34px,0 2px,2px 2px)}.flagi .kol .pix{width:30px;height:30px}.flagi .flaga::before{height:13px}.flagi .plus1{bottom:calc(100% - var(--fy) + 46px)}
+ .sk .naz{font-size:11px;padding:0 4px}.sk .naz small{display:none}.sk .naz em{margin-left:4px}.snop{background:radial-gradient(circle 90px at var(--x) var(--y),transparent 55%,rgba(3,5,22,.62))}
+ .kar .nast{max-height:118px}
 }
 </style></head><body>
 <!--NARTY-->
@@ -171,7 +181,7 @@ details.card summary{cursor:pointer;font-weight:700;font-size:15px}details .rec 
 <header class="top"><h1>Telemark — d2jsp Polska</h1><p class="sub">Skoki narciarskie forum</p></header>
 <section class="sd"><div class="pas"><div><div class="t">Skocznie dnia</div><div class="hs">Wrzosowa<small>K70</small> · Lodowa<small>K100</small> · Smrekowa<small>K200</small></div></div><div class="kiedy">nowe skocznie za 5 h 12 min</div><button class="playbtn" id="zagraj">ZAGRAJ</button></div><div class="lid" id="lid"></div></section>
 <div class="zyb"><div class="zywo"><span class="l"><i></i>NA ŻYWO</span><div class="w" id="zywo"></div></div><div class="cie"><span class="l">CIEKAWOSTKI</span><div id="cie"></div></div></div>
-<section class="gram"><div class="ram"><div class="tyt px"><b>Szczytowanie miesiąca</b><span>Luty · koniec za 12 dni</span></div><div class="prz"><div class="map" id="map"><canvas id="c1"></canvas><canvas id="c2"></canvas><canvas id="c3"></canvas><div class="snop" id="snop" hidden></div></div></div><div class="kar" id="kar" hidden></div></div>
+<section class="gram"><div class="ram"><div class="tyt px"><b>Szczytowanie miesiąca</b><span>Luty · koniec za 12 dni</span></div><div class="map" id="map"><canvas id="c1"></canvas><canvas id="c2"></canvas><canvas id="c3"></canvas><div class="snop" id="snop" hidden></div></div><div class="kar" id="kar" hidden></div></div>
 <div class="obok"><div class="card tz"><h2 class="mies"><span id="tzT">Kto wygrywa w lutym</span><span><button id="mPop" aria-label="Poprzedni miesiąc" title="Poprzedni miesiąc">‹</button><button id="mNas" aria-label="Następny miesiąc" title="Następny miesiąc" disabled>›</button></span></h2><p class="nagr" id="nagr"></p><ol id="tz"></ol><ol id="tzS" hidden></ol></div><div class="card tw" id="tw"></div></div></section>
 <details class="card lista"><summary>Lista wszystkich skoczni</summary><ul id="lista"></ul></details>
 <div class="card" id="cupCard"><div class="head"><h2>Tabela pucharów</h2></div><table id="cupTab"></table></div>

@@ -1,6 +1,6 @@
 # Szczytowanie miesiąca (dawniej robocza nazwa „Walka o skocznie”): ustalenia z Mateuszem (rozmowa 22.12.2026)
 
-Druga gra obok Skoczni dnia, na miesiąc albo dłużej. Dziś w grze jej nie ma: jest tylko makieta `proto/walka-o-skocznie/index.html` (składa `zbuduj.py`, klika i robi zrzuty `sprawdz.mjs <folder>`). Mateusz ocenił pierwszą wersję 22.12 („cała reszta wygląda w porządku”), po czwartej ocenie (22.12) powstała piąta wersja, która czeka na ocenę.
+Druga gra obok Skoczni dnia, na miesiąc albo dłużej. Dziś w grze jej nie ma: jest tylko makieta `proto/walka-o-skocznie/index.html` (składa `zbuduj.py`, klika i robi zrzuty `sprawdz.mjs <folder>`). Mateusz ocenił pierwszą wersję 22.12 („cała reszta wygląda w porządku”), po piątej ocenie (23.12) powstała szósta wersja, która czeka na ocenę.
 
 ## Przyjęte przez Mateusza
 - Mapa zimowych gór z 23 skoczniami, przy każdej awatar właściciela. Skocznię przejmuje ten, kto pobije wynik właściciela. Przejęcie działa od razu.
@@ -8,7 +8,7 @@ Druga gra obok Skoczni dnia, na miesiąc albo dłużej. Dziś w grze jej nie ma:
 - Na danej skoczni zawsze ten sam wiatr dla wszystkich.
 - Skocznie zarabiają punkty co godzinę (jak kopalnie). Tabela na żywo: ile kto ma, ile zyskuje na godzinę.
 - Wszystko na stronie głównej, bez zakładek: mapa, tabela, pasek na żywo „kto komu co zabrał”. Rekordy skoczni na dół albo rozwijane.
-- Klik w skocznię otwiera kartę z wynikiem do pobicia i „Skacz” (nie zaczyna skoku od razu). Po nieudanym skoku zostaje się w oknie („Jeszcze raz” albo „Wróć na mapę”), po zdobyciu skoczni okno zamyka się samo i mapa pokazuje zmianę.
+- Klik w skocznię otwiera kartę z wynikiem do pobicia i „Skacz” (nie zaczyna skoku od razu). Po każdym skoku, także po zdobyciu skoczni, zostaje się w oknie: „Jeszcze raz” albo „Wróć na mapę”; wszystkie 30 skoków można oddać na jednej skoczni (23.12; zastąpione: samo zamykanie okna po zdobyciu). Przejęcie działa od razu, mapa pokazuje zmianę po powrocie. Poprawienie własnego wyniku nie zeruje czasu posiadania ani zarobku.
 - Historia mistrzów zostaje i obejmuje obie gry.
 - W Skoczniach dnia tabela zostaje w grze, bo ogląda się ją po każdym skoku.
 - Punkty zależą od samej skoczni, nie od przewagi nad rywalem.
@@ -29,6 +29,9 @@ Druga gra obok Skoczni dnia, na miesiąc albo dłużej. Dziś w grze jej nie ma:
 - Osłabiony wynik: pierwotny przekreślony, obok ile już odjęto, pod nim aktualny.
 - Po skoku tabela tej skoczni, wygląd jak tabela „Dziś” w grze: miejsce, nick, odległość, punkty (najlepszy skok), skoki dziś i łącznie. Są w niej wszyscy, którzy skakali, także bez powodzenia.
 - Pod paskiem na żywo ciekawostki o próbach (np. „Kupcia ma już 29 skoków na Orlej i dopiero 3. miejsce”).
+- Karta skoczni ma pod właścicielem listę kolejnych miejsc (2., 3., 4. i dalej) z odległością i punktami (23.12).
+- Karta i okno po skoku mają wygląd kart z gry: czarne tło, granatowy pasek z nazwą, wypukły żółty przycisk, własny nick na błękitno (23.12).
+- Telefon ma osobną, pionową mapę w trzech kolumnach, cała szerokość widoczna bez przesuwania w bok (23.12).
 
 ## Moje propozycje, pokazane na makiecie, bez decyzji Mateusza
 - Wynik właściciela słabnie co dzień (na makiecie 2 punkty), żeby nie zarabiał bez grania. Tak samo słabną wyniki wszystkich w tabeli skoczni, więc pierwsze miejsce ma zawsze właściciel.

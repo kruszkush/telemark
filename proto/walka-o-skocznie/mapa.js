@@ -1,9 +1,10 @@
 // Mapa „Walka o skocznie”: teren z wysokości rysowany od tyłu do przodu, w kolorach gry (src/render/palette.ts).
 // Zwraca pozycje skoczni w % i funkcję malującą teren w kolorach właścicieli.
 const MAPA = (() => {
-  const W = 464, H = 336, Y0 = 96, Y1 = 338;
+  // Dwa układy tej samej mapy: szeroki na komputer i pionowy na telefon (te same 23 skocznie, trzy kolumny).
+  let W, H, Y0, Y1, POZ, OZDOBY, U;
   // u: lewo–prawo, v: głębokość (0 tył, 1 przód); mamucie wysoko w górach, małe w dolinie
-  const POZ = {
+  const POZ_SZER = {
     "own-35": [0.535, 0.05], "own-34": [0.335, 0.13], "own-33": [0.74, 0.12], "own-32": [0.125, 0.2], "own-31": [0.915, 0.215],
     "own-30": [0.555, 0.255], "own-29": [0.245, 0.325], "own-28": [0.745, 0.33],
     "own-27": [0.07, 0.45], "own-26": [0.41, 0.42], "own-25": [0.9, 0.475], "own-24": [0.585, 0.485], "own-23": [0.245, 0.545],
@@ -11,6 +12,9 @@ const MAPA = (() => {
     "own-19": [0.9, 0.735], "own-3": [0.585, 0.74], "own-18": [0.305, 0.775], "own-17": [0.77, 0.84], "own-16": [0.43, 0.845],
     "own-15": [0.185, 0.87], "own-14": [0.645, 0.88],
   };
+  // telefon: [lewo–prawo, wysokość na obrazku w pikselach mapy]; równe rzędy co 40, kolumny przesunięte o pół rzędu, żeby flagi i nazwy na siebie nie wchodziły
+  const kolumna = (u, y, ids) => ids.map((n, i) => ["own-" + n, [u, y + i * 40]]);
+  const EKR_PION = Object.fromEntries([...kolumna(0.17, 72, [34, 32, 29, 27, 23, 20, 18, 15]), ...kolumna(0.5, 52, [35, 30, 26, 24, 21, 3, 16, 14]), ...kolumna(0.825, 72, [33, 31, 28, 25, 22, 19, 17])]);
   const PAL = {
     noc: { ramp: [[22, 27, 58], [30, 36, 74], [38, 46, 90], [47, 56, 106], [58, 68, 122], [74, 86, 142], [98, 112, 168]], niebo: [[4, 6, 24], [22, 28, 70]],
       drzewo: [[10, 26, 32], [16, 40, 42]], stok: [206, 214, 236], cien: [128, 140, 180], rozbieg: [40, 176, 200], slup: [52, 56, 72], banda: [176, 112, 44], lampa: [252, 248, 224] },
@@ -24,8 +28,8 @@ const MAPA = (() => {
   const gran = (x, y) => { let s = 0, a = 0.55, f = 1; for (let k = 0; k < 3; k++) { s += a * (1 - Math.abs(2 * szum(x * f + k * 17, y * f + k * 9) - 1)); a *= 0.5; f *= 2.05; } return s; };
   const garb = (u, c, w, h) => h * Math.max(0, 1 - Math.abs(u - c) / w) ** 1.25;
   function wys(u, v) {
-    const e = Math.max(0, 1 - v / 0.42), szczyty = garb(u, 0.487, 0.235, 64) + garb(u, 0.17, 0.2, 34) + garb(u, 0.86, 0.22, 40);
-    return e * e * (6 + szczyty) + gran(u * 4.4, v * 3.4) * (26 * (1 - v) + 8) + szum(u * 2.6 + 7, v * 9) * (4 + 15 * Math.min(1, v * 2.2)) - 20;
+    const e = Math.max(0, 1 - v / 0.42), szczyty = U.szczyty.reduce((q, [c, w, h]) => q + garb(u, c, w, h), 0);
+    return e * e * (6 + szczyty) + gran(u * 4.4 * U.su, v * 3.4 * U.sv) * (26 * (1 - v) + 8) + szum(u * 2.6 * U.su + 7, v * 9 * U.sv) * (4 + 15 * Math.min(1, v * 2.2)) - 20;
   }
   const ekrY = (u, v) => Y0 + v * (Y1 - Y0) - wys(u, v);
   const szer = (k) => Math.round(27 + k * 0.083);
@@ -52,10 +56,16 @@ const MAPA = (() => {
   const CHATKA = ["..............ee....", "........bb....ee....", "......bbbbbb..bb....", "....bbbbbbbbbbee....", "..bbbbbbbbbbbbbb....", "bbbbbbbbbbbbbbbbbb..", ".eddddddddddddde....", ".eddzzkzzdddeede....", ".eddzzkzzdddeede....", ".eddkkkkkdddeede....", ".eddzzkzzdddeezd....", ".eddzzkzzdddeede....", "bbbbbbbbbbbbbbbbbbb."];
   const CHOINKA = [".......g.......", "......ggg......"];
   const obraz = (put, x, y, w) => w.forEach((l, r) => [...l].forEach((z, i) => FARBY[z] && put(x - (l.length >> 1) + i, y - w.length + 1 + r, FARBY[z])));
-  const OZDOBY = [{ u: 0.345, v: 0.955, t: "balwan" }, { u: 0.915, v: 0.925, t: "chatka" }, { u: 0.862, v: 0.965, t: "choinka" }, { u: 0.655, v: 0.36, t: "balwan" }];
+  // su, sv: ile razy układ jest węższy i wyższy od szerokiego (żeby góry, plamy i odstępy miały tę samą wielkość w pikselach)
+  const UKLADY = {
+    szeroki: { W: 464, H: 336, Y0: 96, Y1: 338, su: 1, sv: 1, szczyty: [[0.487, 0.235, 64], [0.17, 0.2, 34], [0.86, 0.22, 40]], POZ: POZ_SZER, OZDOBY: [{ u: 0.345, v: 0.955, t: "balwan" }, { u: 0.915, v: 0.925, t: "chatka" }, { u: 0.862, v: 0.965, t: "choinka" }, { u: 0.655, v: 0.36, t: "balwan" }] },
+    pionowy: { W: 185, H: 366, Y0: 68, Y1: 368, su: 185 / 464, sv: 300 / 242, szczyty: [[0.47, 0.42, 46], [0.08, 0.36, 22], [0.94, 0.36, 24]], EKR: EKR_PION, OZDOBY: [{ u: 0.36, v: 0.965, t: "balwan" }, { u: 0.88, v: 0.965, t: "chatka" }, { u: 0.73, v: 0.968, t: "choinka" }] },
+  };
   function swierk(put, x, y, n, P) { for (let r = 0; r < n; r++) { const s = Math.floor((r % 3 + r / 2.2) / 1.5); for (let q = -s; q <= s; q++) put(x + q, y - n + r, P.drzewo[q < 0 ? 1 : 0]); } put(x, y, P.slup); }
 
-  function rysuj(canvas, warstwa, HILLS, tryb, WYG, ozdoby) {
+  function rysuj(canvas, warstwa, HILLS, tryb, WYG, ozdoby, uklad = "szeroki") {
+    U = UKLADY[uklad]; ({ W, H, Y0, Y1, POZ, OZDOBY } = U);
+    if (U.EKR) POZ = Object.fromEntries(Object.entries(U.EKR).map(([id, [u, y]]) => { let v = 0; while (v < 1 && ekrY(u, v) < y) v += 0.002; return [id, [u, v]]; }));
     const P = PAL[tryb], noc = tryb === "noc";
     canvas.width = warstwa.width = W; canvas.height = warstwa.height = H;
     const g = canvas.getContext("2d"), img = g.createImageData(W, H), A = img.data, czyje = new Int8Array(W * H).fill(-1);
@@ -63,20 +73,20 @@ const MAPA = (() => {
     const put = (x, y, c) => { if (x < 0 || y < 0 || x >= W || y >= H) return; const i = (y * W + x) * 4; A[i] = c[0]; A[i + 1] = c[1]; A[i + 2] = c[2]; A[i + 3] = 255; if (akt >= -1) czyje[y * W + x] = akt; };
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const t = Math.floor(Math.min(1, y / 110) * 9) / 9; put(x, y, P.niebo[0].map((c, k) => c + (P.niebo[1][k] - c) * t)); }
     if (noc) { for (let k = 0; k < 120; k++) put(Math.floor(hash(k, 1) * W), Math.floor(hash(k, 2) * 90), [150 + 90 * hash(k, 3), 160 + 80 * hash(k, 3), 230]);
-      for (let y = -8; y <= 8; y++) for (let x = -8; x <= 8; x++) if (x * x + y * y < 66) put(420 + x, 26 + y, x > 3 || (x * 7 + y * 5) % 13 === 0 ? [196, 192, 172] : [236, 232, 208]); }
+      for (let y = -8; y <= 8; y++) for (let x = -8; x <= 8; x++) if (x * x + y * y < 66) put(W - (W < 300 ? 20 : 44) + x, 26 + y, x > 3 || (x * 7 + y * 5) % 13 === 0 ? [196, 192, 172] : [236, 232, 208]); }
     const rzedy = 620, h = HILLS.map((q) => ({ ...q, u: POZ[q.id][0], v: POZ[q.id][1] }));
     const drzewa = [];
-    for (let k = 0; k < 1500; k++) { const u = hash(k, 11), v = 0.16 + 0.84 * hash(k, 12); if (szum(u * 9, v * 9) < 0.55 || OZDOBY.some((q) => Math.abs(q.u - u) < 0.045 && Math.abs(v - q.v) < 0.07) || h.some((q) => Math.abs(q.u - u) < 0.058 && v - q.v < 0.1 && v - q.v > -0.13)) continue; drzewa.push({ u, v, n: Math.round(4 + v * 6 + hash(k, 13) * 3) }); }
+    for (let k = 0; k < 1500 * U.su * U.sv; k++) { const u = hash(k, 11), v = 0.16 + 0.84 * hash(k, 12); if (szum(u * 9 * U.su, v * 9 * U.sv) < 0.55 || OZDOBY.some((q) => Math.abs(q.u - u) * U.su < 0.045 && Math.abs(v - q.v) * U.sv < 0.07) || h.some((q) => Math.abs(q.u - u) * U.su < 0.058 && (v - q.v) * U.sv < 0.1 && (v - q.v) * U.sv > -0.13)) continue; drzewa.push({ u, v, n: Math.round(4 + v * 6 + hash(k, 13) * 3) }); }
     const rz = [...drzewa.map((d) => ({ v: d.v, d })), ...h.map((q) => ({ v: q.v + 0.04, q })), ...(ozdoby ? OZDOBY.map((o) => ({ v: o.v + 0.03, o })) : [])].sort((a, b) => a.v - b.v);
     let nr = 0; const poz = {}, gdzie = {};
     for (let r = 0; r <= rzedy; r++) {
       const v = r / rzedy;
       for (let x = 0; x < W; x++) {
         const u = x / W, y = Math.round(ekrY(u, v)); if (y >= H) continue;
-        const e = 0.011, du = wys(u + e, v) - wys(u - e, v), dv = wys(u, v + e) - wys(u, v - e);
-        const s = Math.max(0, Math.min(6, Math.floor(3.2 + du * 0.42 - dv * 0.17 + (szum(u * 70, v * 60) - 0.5) * 0.45)));
-        let best = 9, bi = 0; const wu = u + (szum(u * 14, v * 14) - 0.5) * 0.05, wv = v + (szum(u * 14 + 50, v * 14) - 0.5) * 0.07;
-        for (let i = 0; i < h.length; i++) { const a = (h[i].u - wu) * 1.55, b = h[i].v - wv - 0.03, d = a * a + b * b; if (d < best) { best = d; bi = i; } }
+        const e = 0.011, eu = e / U.su, ev = e / U.sv, du = wys(u + eu, v) - wys(u - eu, v), dv = wys(u, v + ev) - wys(u, v - ev), Q = u * U.su, R = v * U.sv;
+        const s = Math.max(0, Math.min(6, Math.floor(3.2 + du * 0.42 - dv * 0.17 + (szum(Q * 70, R * 60) - 0.5) * 0.45)));
+        let best = 9, bi = 0; const wu = Q + (szum(Q * 14, R * 14) - 0.5) * 0.05, wv = R + (szum(Q * 14 + 50, R * 14) - 0.5) * 0.07;
+        for (let i = 0; i < h.length; i++) { const a = (h[i].u * U.su - wu) * 1.55, b = h[i].v * U.sv - wv - 0.03, d = a * a + b * b; if (d < best) { best = d; bi = i; } }
         akt = bi; for (let q = 0; q < 3; q++) put(x, y + q, P.ramp[s]);
       }
       akt = -1; // skocznie i drzewa zostają w swoich kolorach
@@ -106,12 +116,12 @@ const MAPA = (() => {
     return (t) => {
       g.clearRect(0, 0, W, H);
       if (ozdoby) {
-        const s = t % 48; if (s > 5 && s < 31) { const x = -10 + (s - 5) * 21, q = (a, b) => gl(Math.max(0, Math.min(1, (x - a) / (b - a)))); sanie(x, 40 - 28 * q(185, 250) + 14 * q(330, 420) + Math.sin(s * 0.7) * 2, t); }
+        const s = t % 48; if (s > 5 && s < 31) { const x = -10 + (s - 5) * 21, q = (a, b) => gl(Math.max(0, Math.min(1, (x - a) / (b - a)))); sanie(x, (W < 300 ? 12 : 40 - 28 * q(185, 250) + 14 * q(330, 420)) + Math.sin(s * 0.7) * 2, t); }
         if (gdzie.dym) for (let k = 0; k < 5; k++) { const a = (t * 0.35 + k / 5) % 1; g.globalAlpha = 0.5 * (1 - a); p(gdzie.dym[0] + Math.sin(a * 6 + k) * 2 + a * 5, gdzie.dym[1] - a * 20, 2 + (a > 0.5), 2, "#dfe4f5"); } g.globalAlpha = 1;
         if (gdzie.choinka) for (let k = 0; k < 11; k++) { const r = 3 + k * 1.75, sz = 1 + r / 3.6; if (Math.floor(t * 1.6 + k * 1.7) % 3) p(gdzie.choinka[0] + Math.sin(k * 2.4) * sz, gdzie.choinka[1] - 22 + r, 1, 1, ["#ff4d4d", "#ffd84d", "#5ad1ff", "#ff8ae2"][k % 4]); }
       }
       g.globalAlpha = 0.85; for (const f of pl) p((f.x + Math.sin(t * 0.7 + f.f) * 5 + t * 3) % W, (f.y + t * f.v) % H, f.d, f.d, "#f4f6fc"); g.globalAlpha = 1;
     };
   }
-  return { rysuj, ruch, W, H };
+  return { rysuj, ruch };
 })();
