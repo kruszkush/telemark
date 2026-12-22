@@ -1,6 +1,6 @@
 # Szczytowanie miesiąca (dawniej robocza nazwa „Walka o skocznie”): ustalenia z Mateuszem (rozmowa 22.12.2026)
 
-Druga gra obok Skoczni dnia, na miesiąc albo dłużej. Dziś w grze jej nie ma: jest tylko makieta `proto/walka-o-skocznie/index.html` (składa `zbuduj.py`, klika i robi zrzuty `sprawdz.mjs <folder>`). Mateusz ocenił pierwszą wersję 22.12 („cała reszta wygląda w porządku”), po piątej ocenie (23.12) powstała szósta wersja, która czeka na ocenę.
+Druga gra obok Skoczni dnia, na miesiąc albo dłużej. Dziś w grze jej nie ma: jest tylko makieta `proto/walka-o-skocznie/index.html` (składa `zbuduj.py`, klika i robi zrzuty `sprawdz.mjs <folder>`). Mateusz przyjął szóstą wersję makiety 23.12 („tak, przyjęta”). Makieta jest wzorem wyglądu dla prawdziwej gry.
 
 ## Przyjęte przez Mateusza
 - Mapa zimowych gór z 23 skoczniami, przy każdej awatar właściciela. Skocznię przejmuje ten, kto pobije wynik właściciela. Przejęcie działa od razu.
@@ -33,16 +33,17 @@ Druga gra obok Skoczni dnia, na miesiąc albo dłużej. Dziś w grze jej nie ma:
 - Karta i okno po skoku mają wygląd kart z gry: czarne tło, granatowy pasek z nazwą, wypukły żółty przycisk, własny nick na błękitno (23.12).
 - Telefon ma osobną, pionową mapę w trzech kolumnach, cała szerokość widoczna bez przesuwania w bok (23.12).
 
-## Moje propozycje, pokazane na makiecie, bez decyzji Mateusza
+## Moje propozycje, widoczne na makiecie i przyjęte razem z nią 23.12 (osobno o nich nie rozmawialiśmy)
 - Wynik właściciela słabnie co dzień (na makiecie 2 punkty), żeby nie zarabiał bez grania. Tak samo słabną wyniki wszystkich w tabeli skoczni, więc pierwsze miejsce ma zawsze właściciel.
 - Sezon to miesiąc kalendarzowy: potem pusta mapa i nowe wiatry; zwycięzca dostaje „szczyt miesiąca” (zielona góra) w historii i tabeli pucharów.
 - Każda skocznia daje tyle samo: 100 punktów na godzinę (setki, żeby licznik ruszał się na oczach).
 - Tabele tygodnia, miesiąca i roku przechodzą ze strony do gry (przełącznik Dziś, Tydzień, Miesiąc, Rok); na stronie jeden rząd z czterema liderami.
 - Nagroda tylko za miesiąc („szczyt miesiąca”), bez tygodniowej i rocznej; rok widać po liczbie szczytów w tabeli pucharów. Nagroda i liczba dni do końca stoją nad tabelą.
 - Strzałka przy tabeli pokazuje końcową tabelę poprzednich miesięcy.
-- Awatary na mapie jako pikselowe flagi wbite w zeskok i delikatniejsze kolory terenu (na makiecie do porównania z okrągłymi zdjęciami; Mateusz: „coś mi nie pasuje w tym, jak są skocznie i awatary, jakby to się gryzło”).
+- Awatary na mapie jako pikselowe flagi wbite w zeskok i delikatniejsze kolory terenu (domyślne na przyjętej makiecie; przełącznik na okrągłe zdjęcia był tylko do porównania).
 
 ## Do rozstrzygnięcia przed budową
 - Oglądanie skoków: przy stałym wietrze ▶ pokazuje rywalom gotowy przepis na skok.
+- Kopiowanie skoku: serwer sprawdza skok, odtwarzając ruchy gracza na podanym wietrze (`end` w `lotnik/serwer/telemark.js`). Gdy wiatr jest cały miesiąc ten sam, te same ruchy wysłane drugi raz dadzą ten sam wynik, więc stary albo cudzy zapis pobiłby osłabiony wynik właściciela. Trzeba to zablokować (sprawdzone w kodzie 23.12, nie próbowane na żywo).
 - O ile punktów dziennie wynik ma słabnąć (sprawdzić na prawdziwych skokach graczy).
 - Co widzi gość i jak zaloguje się ktoś, kto wchodzi prosto z mapy.
