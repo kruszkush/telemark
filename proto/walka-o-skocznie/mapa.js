@@ -4,7 +4,7 @@ const MAPA = (() => {
   const W = 464, H = 336, Y0 = 96, Y1 = 338;
   // u: lewo–prawo, v: głębokość (0 tył, 1 przód); mamucie wysoko w górach, małe w dolinie
   const POZ = {
-    "own-35": [0.535, 0.045], "own-34": [0.335, 0.13], "own-33": [0.74, 0.12], "own-32": [0.125, 0.2], "own-31": [0.915, 0.215],
+    "own-35": [0.535, 0.05], "own-34": [0.335, 0.13], "own-33": [0.74, 0.12], "own-32": [0.125, 0.2], "own-31": [0.915, 0.215],
     "own-30": [0.555, 0.255], "own-29": [0.245, 0.325], "own-28": [0.745, 0.33],
     "own-27": [0.07, 0.45], "own-26": [0.41, 0.42], "own-25": [0.9, 0.475], "own-24": [0.585, 0.485], "own-23": [0.245, 0.545],
     "own-22": [0.745, 0.6], "own-21": [0.425, 0.62], "own-20": [0.115, 0.675],
@@ -24,20 +24,20 @@ const MAPA = (() => {
   const gran = (x, y) => { let s = 0, a = 0.55, f = 1; for (let k = 0; k < 3; k++) { s += a * (1 - Math.abs(2 * szum(x * f + k * 17, y * f + k * 9) - 1)); a *= 0.5; f *= 2.05; } return s; };
   const garb = (u, c, w, h) => h * Math.max(0, 1 - Math.abs(u - c) / w) ** 1.25;
   function wys(u, v) {
-    const e = Math.max(0, 1 - v / 0.42), szczyty = garb(u, 0.535, 0.24, 62) + garb(u, 0.17, 0.2, 34) + garb(u, 0.86, 0.22, 40);
+    const e = Math.max(0, 1 - v / 0.42), szczyty = garb(u, 0.487, 0.235, 64) + garb(u, 0.17, 0.2, 34) + garb(u, 0.86, 0.22, 40);
     return e * e * (6 + szczyty) + gran(u * 4.4, v * 3.4) * (26 * (1 - v) + 8) + szum(u * 2.6 + 7, v * 9) * (4 + 15 * Math.min(1, v * 2.2)) - 20;
   }
   const ekrY = (u, v) => Y0 + v * (Y1 - Y0) - wys(u, v);
   const szer = (k) => Math.round(27 + k * 0.083);
 
   // Skocznia z prawdziwego zapisu gry (skocznie.json z src/hills): kształt, podpory, kolor ścian rozbiegu, band i belki.
-  function skocznia(put, x, y, w, G, noc) {
+  function skocznia(put, x, y, w, G, noc, ziemia) {
     const s = w / (G.koniec - G.x0), H0 = Math.round((G.najazd[0] - G.zeskok[40]) * s), x0 = Math.round(x - w / 2), y0 = y - H0, j = noc ? 0.92 : 1;
     const c = (q) => q.map((v) => v * j), lin = (t, a) => { const q = Math.max(0, Math.min(a.length - 1.001, t * (a.length - 1))), i = Math.floor(q); return a[i] + (a[i + 1] - a[i]) * (q - i); };
     const wiersz = (X) => y0 + Math.round((G.najazd[0] - (X <= G.prog ? lin((X - G.x0) / (G.prog - G.x0), G.najazd) : lin((X - G.prog) / (G.koniec - G.prog), G.zeskok))) * s);
     const prog = wiersz(G.prog - 0.1), snieg = noc ? [214, 222, 242] : [252, 252, 255], cien = noc ? [140, 152, 190] : [188, 192, 212], slup = noc ? [66, 70, 88] : [104, 104, 116], g = w > 40 ? 4 : 3;
     for (const [a, b] of G.podpory) for (let i = Math.round((a - G.x0) * s); i <= Math.max(Math.round((a - G.x0) * s) + 1, Math.round((b - G.x0) * s)); i++)
-      for (let q = wiersz(G.x0 + i / s) + 2; q <= prog + Math.round((y - prog) * 0.4); q++) put(x0 + i, q, i === Math.round((a - G.x0) * s) ? slup.map((v) => v * 1.35) : slup);
+      for (let q = wiersz(G.x0 + i / s) + 2; q <= Math.max(prog + Math.round((y - prog) * 0.4), ziemia(x0 + i)); q++) put(x0 + i, q, i === Math.round((a - G.x0) * s) ? slup.map((v) => v * 1.35) : slup);
     for (let i = 0; i <= w; i++) {
       const X = G.x0 + i / s, r = wiersz(X);
       if (X <= G.prog) { put(x0 + i, r - 2, c(G.sciana[2])); put(x0 + i, r - 1, c(G.sciana[1])); put(x0 + i, r, snieg); put(x0 + i, r + 1, c(G.sciana[2])); put(x0 + i, r + 2, c(G.sciana[1])); put(x0 + i, r + 3, c(G.sciana[0])); }
@@ -81,7 +81,7 @@ const MAPA = (() => {
       }
       akt = -1; // skocznie i drzewa zostają w swoich kolorach
       while (nr < rz.length && rz[nr].v <= v) { const o = rz[nr++], m = o.d || o.q || o.o, x = Math.round(m.u * W), y = Math.round(ekrY(m.u, m.v));
-        if (o.d) swierk(put, x, y, m.n, P); else if (o.o) { if (m.t === "balwan") obraz(put, x, y, BALWAN); else if (m.t === "chatka") { obraz(put, x, y, CHATKA); gdzie.dym = [x + 5, y - 14]; } else { swierk(put, x, y, 24, P); obraz(put, x, y - 23, CHOINKA); gdzie.choinka = [x, y]; } } else { const b = skocznia(put, x, y, szer(m.k), WYG[m.id], noc); poz[m.id] = { x: x / W * 100, gora: b.y0 / H * 100, dol: (y + 6) / H * 100, w: b.w / W * 100 }; } }
+        if (o.d) swierk(put, x, y, m.n, P); else if (o.o) { if (m.t === "balwan") obraz(put, x, y, BALWAN); else if (m.t === "chatka") { obraz(put, x, y, CHATKA); gdzie.dym = [x + 5, y - 14]; } else { swierk(put, x, y, 24, P); obraz(put, x, y - 23, CHOINKA); gdzie.choinka = [x, y]; } } else { const b = skocznia(put, x, y, szer(m.k), WYG[m.id], noc, (X) => { let q = H; for (let k = 0; k <= 20; k++) q = Math.min(q, ekrY(X / W, m.v * k / 20)); return Math.round(q) + 2; }); poz[m.id] = { x: x / W * 100, gora: b.y0 / H * 100, dol: (y + 6) / H * 100, w: b.w / W * 100 }; } }
     }
     g.putImageData(img, 0, 0);
     const wg = warstwa.getContext("2d");
@@ -106,7 +106,7 @@ const MAPA = (() => {
     return (t) => {
       g.clearRect(0, 0, W, H);
       if (ozdoby) {
-        const s = t % 48; if (s > 5 && s < 31) sanie(-10 + (s - 5) * 21, 40 + Math.sin(s * 0.7) * 2, t);
+        const s = t % 48; if (s > 5 && s < 31) { const x = -10 + (s - 5) * 21, q = (a, b) => gl(Math.max(0, Math.min(1, (x - a) / (b - a)))); sanie(x, 40 - 28 * q(150, 235) + 14 * q(330, 420) + Math.sin(s * 0.7) * 2, t); }
         if (gdzie.dym) for (let k = 0; k < 5; k++) { const a = (t * 0.35 + k / 5) % 1; g.globalAlpha = 0.5 * (1 - a); p(gdzie.dym[0] + Math.sin(a * 6 + k) * 2 + a * 5, gdzie.dym[1] - a * 20, 2 + (a > 0.5), 2, "#dfe4f5"); } g.globalAlpha = 1;
         if (gdzie.choinka) for (let k = 0; k < 11; k++) { const r = 3 + k * 1.75, sz = 1 + r / 3.6; if (Math.floor(t * 1.6 + k * 1.7) % 3) p(gdzie.choinka[0] + Math.sin(k * 2.4) * sz, gdzie.choinka[1] - 22 + r, 1, 1, ["#ff4d4d", "#ffd84d", "#5ad1ff", "#ff8ae2"][k % 4]); }
       }

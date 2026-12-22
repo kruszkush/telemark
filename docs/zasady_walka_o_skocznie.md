@@ -1,6 +1,6 @@
 # Walka o skocznie: ustalenia z Mateuszem (rozmowa 22.12.2026)
 
-Druga gra obok Skoczni dnia, na miesiąc albo dłużej. Dziś w grze jej nie ma: jest tylko makieta `proto/walka-o-skocznie/index.html` (składa `zbuduj.py`, klika i robi zrzuty `sprawdz.mjs <folder>`). Mateusz ocenił pierwszą wersję 22.12 („cała reszta wygląda w porządku”), poprawki z tej oceny są w drugiej wersji, która czeka na ocenę.
+Druga gra obok Skoczni dnia, na miesiąc albo dłużej. Dziś w grze jej nie ma: jest tylko makieta `proto/walka-o-skocznie/index.html` (składa `zbuduj.py`, klika i robi zrzuty `sprawdz.mjs <folder>`). Mateusz ocenił pierwszą wersję 22.12 („cała reszta wygląda w porządku”), po drugiej ocenie (22.12) powstała trzecia wersja, która czeka na ocenę.
 
 ## Przyjęte przez Mateusza
 - Mapa zimowych gór z 23 skoczniami, przy każdej awatar właściciela. Skocznię przejmuje ten, kto pobije wynik właściciela. Przejęcie działa od razu.
@@ -14,7 +14,7 @@ Druga gra obok Skoczni dnia, na miesiąc albo dłużej. Dziś w grze jej nie ma:
 - Punkty zależą od samej skoczni, nie od przewagi nad rywalem.
 - Wynik skoku to punkty za odległość i styl razem; okno po skoku pokazuje punkty, nie same metry.
 - Skocznie na mapie są podobne do swoich z gry (kształt, podpory i kolory z `src/hills`, wyciąga je `proto/walka-o-skocznie/skocznie.mjs`). Awatary duże.
-- Przy każdym graczu 30 małych kwadracików: ile skoków oddał dziś.
+- Przy każdym graczu 30 małych, równych kwadracików: ile skoków oddał dziś; co 10 kropka w pasującym kolorze.
 - Widać, że punkty rosną na żywo: w tabeli i na mapie. Na mapie ruch: śnieg i świąteczne ozdoby (bałwan, czapka Mikołaja).
 - Przy liderach Skoczni dnia wracają informacje z dawnego rankingu: miesiąc, który tydzień, narty do zdobycia, punkty na dzień.
 - Dół strony: tabela pucharów na całą szerokość pod mapą, pod nią historia mistrzów obok „Za co są puchary”.
@@ -24,7 +24,9 @@ Druga gra obok Skoczni dnia, na miesiąc albo dłużej. Dziś w grze jej nie ma:
 - Sezon to miesiąc kalendarzowy: potem pusta mapa i nowe wiatry; zwycięzca dostaje „szczyt miesiąca” (zielona góra) w historii i tabeli pucharów.
 - Każda skocznia daje tyle samo: 100 punktów na godzinę (setki, żeby licznik ruszał się na oczach).
 - Tabele tygodnia, miesiąca i roku przechodzą ze strony do gry (przełącznik Dziś, Tydzień, Miesiąc, Rok); na stronie jeden rząd z czterema liderami.
-- Pasek pod graczem i pierścień wokół awatara na mapie ładują się do następnego punktu, przy skoczni wyskakuje „+1”.
+- Ładowanie do następnego punktu na mapie: szeroki pierścień Mateusz odrzucił (za bardzo się narzuca). Na makiecie do wyboru: cienka obwódka awatara (moja propozycja), awatar wypełniający się od dołu, samo „+1”.
+- Nagroda tylko za miesiąc („szczyt miesiąca”), bez tygodniowej i rocznej; rok widać po liczbie szczytów w tabeli pucharów. Nagroda i liczba dni do końca stoją nad tabelą.
+- Strzałka przy tabeli pokazuje końcową tabelę poprzednich miesięcy.
 - Mapa nocna albo dzienna (na makiecie obie do wyboru).
 
 ## Do rozstrzygnięcia przed budową

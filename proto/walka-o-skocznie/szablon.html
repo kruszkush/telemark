@@ -46,9 +46,12 @@
 .tyt b{display:block;font-size:24px;line-height:1.15;color:#f5e050;font-weight:400}.tyt span{font-size:14px}
 .sk{position:absolute;border:0;background:none;border-radius:8px;padding:0;color:#fff;transition:opacity .2s;z-index:1}
 @property --p{syntax:"<percentage>";inherits:true;initial-value:0%}
-.sk .kol{position:absolute;left:74%;bottom:56%;width:54px;height:54px;margin-left:-27px;border-radius:50%;background:conic-gradient(var(--k) var(--p),color-mix(in srgb,var(--k) 35%,#05071c) 0);box-shadow:0 0 0 1.5px rgba(0,0,0,.6),0 3px 8px rgba(0,0,0,.5);animation:lad 36s linear infinite;animation-delay:var(--od);transition:transform .15s}
+.sk .kol{position:absolute;left:74%;bottom:56%;width:52px;height:52px;margin-left:-26px;border-radius:50%;background:var(--k);box-shadow:0 0 0 1.5px rgba(0,0,0,.6),0 3px 8px rgba(0,0,0,.5);transition:transform .15s}
 @keyframes lad{to{--p:100%}}
-.sk .kol .rav{position:absolute;inset:5px;width:44px;height:44px;margin:0;background-color:#e9e7e2;color:#333;font-size:18px}
+.sk .kol .rav{position:absolute;inset:3px;width:46px;height:46px;margin:0;background-color:#e9e7e2;color:#333;font-size:18px}
+/* ładowanie do następnego punktu: awatar wypełnia się od dołu albo cienka obwódka */
+.lad-aw .kol::after{content:"";position:absolute;inset:3px;border-radius:50%;background:linear-gradient(to top,transparent calc(var(--p) - 6%),rgba(8,10,32,.5) calc(var(--p) + 6%));animation:lad 36s steps(46) infinite;animation-delay:var(--od)}
+.lad-ob .kol{background:conic-gradient(var(--k) var(--p),color-mix(in srgb,var(--k) 30%,#05071c) 0);animation:lad 36s linear infinite;animation-delay:var(--od)}
 .sk .plus1{position:absolute;left:74%;bottom:calc(56% + 44px);margin-left:-13px;width:26px;text-align:center;font-size:17px;color:#ffe34d;text-shadow:0 0 3px #000,1px 2px 0 #000;opacity:0;animation:wzlot 36s linear infinite;animation-delay:var(--od);pointer-events:none}
 @keyframes wzlot{0%{opacity:0;transform:translateY(12px)}.6%{opacity:1}4%{opacity:1}6%,100%{opacity:0;transform:translateY(-26px)}}
 .sk .naz{z-index:2;position:absolute;left:50%;top:100%;margin-top:1px;transform:translateX(-50%);font-size:12.5px;font-weight:600;line-height:1.25;white-space:nowrap;padding:0 5px;border-radius:5px;background:rgba(8,10,30,.62)}
@@ -56,7 +59,7 @@
 .sk:hover .kol,.sk.wyb .kol{transform:scale(1.15)}.sk:hover,.sk.wyb{z-index:2}.sk:focus-visible{outline:2px solid #f5e050}
 .sk.moja .naz{background:#f5e050;color:#1b1840}
 .map.filtr .sk:not(.jego){opacity:.22}
-.sk.zmiana .kol{animation:zmiana 1.5s ease-out,lad 36s linear infinite}
+.sk.zmiana .kol{animation:zmiana 1.5s ease-out}
 @keyframes zmiana{0%{transform:scale(.2) rotate(-200deg);box-shadow:0 0 0 0 var(--k)}45%{transform:scale(1.9)}100%{transform:scale(1);box-shadow:0 0 0 60px transparent}}
 /* karta skoczni */
 .kar{position:absolute;z-index:5;width:264px;background:var(--card);color:var(--ink);border-radius:12px;padding:13px 14px 14px;box-shadow:0 10px 34px rgba(0,0,0,.5)}
@@ -73,10 +76,13 @@
 .obok{display:flex;flex-direction:column;gap:10px;min-width:0}.obok .card{margin:0}
 .tz{flex:1}.tz h2,.tw h2{font-size:15px;margin:0 0 4px}
 .tz ol{list-style:none;margin:0;padding:0}
-.tz li{position:relative;display:grid;grid-template-columns:16px 36px minmax(0,1fr) auto;align-items:center;gap:0 8px;padding:5px 8px 8px;margin:0 -8px;cursor:pointer;font-variant-numeric:tabular-nums;line-height:1.25}
+.tz li{position:relative;display:grid;grid-template-columns:16px 36px minmax(0,1fr) auto;align-items:center;gap:0 8px;padding:4px 8px 8px;margin:0 -8px;cursor:pointer;font-variant-numeric:tabular-nums;line-height:1.25}
 .tz li::before{content:"";position:absolute;left:8px;right:8px;bottom:0;height:3px;border-radius:2px;background:color-mix(in srgb,var(--k) 20%,var(--line))}
 .tz .pas3{position:absolute;left:8px;bottom:0;height:3px;border-radius:2px;background:var(--k);width:0}
-.dz30{grid-column:3/-1;display:flex;gap:1.6px;margin-top:3px}.dz30 i{flex:1;aspect-ratio:1;border:1px solid color-mix(in srgb,var(--mute) 65%,transparent);border-radius:1px}.dz30 i.z{background:var(--ink);border-color:var(--ink);opacity:.75}.dz30 i:nth-child(10n):not(:last-child){margin-right:4px}
+.dz30{grid-column:3/-1;display:block;position:relative;margin-top:4px}.dz30 i{position:absolute;top:0;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mute) 60%,transparent)}.dz30 i.z{background:color-mix(in srgb,var(--ink) 75%,transparent);box-shadow:none}.dz30 b{position:absolute;border-radius:50%;background:var(--gold)}
+.mies{display:flex;justify-content:space-between;align-items:center}.mies button{border:1px solid var(--line);background:none;color:var(--ink);border-radius:6px;width:26px;height:22px;padding:0;margin-left:4px;font-size:15px;line-height:1;cursor:pointer}.mies button:disabled{opacity:.3;cursor:default}
+.nagr{display:flex;align-items:center;gap:6px;margin:0 0 7px;font-size:12.5px;color:var(--mute)}.nagr .cup{font-size:20px;flex:none}.nagr b{color:var(--ink);font-weight:600}
+.tz #tzS li{padding-bottom:7px}.tz #tzS li::before{display:none}.hm.gl{padding:4px 0 2px;border:0;font-size:12px;color:var(--mute)}.hm.gl .ml b{font-weight:500}.hm.gl .ml i,.hm.gl .mg i,.hm.gl .chips i{font-style:normal}.hm.gl .ml i{width:132px;font-size:12px}
 .tz .pk span.hop{animation:hop .7s ease-out}@keyframes hop{0%{color:#2fae5f;transform:translateY(-3px)}}.tz .pk>span{display:inline-block}
 .czapka{position:absolute;width:29px;height:23px;left:29px;top:-7px;z-index:1;transform:rotate(-18deg);pointer-events:none}
 .tz li:hover,.tz li.wyb{background:color-mix(in srgb,var(--line) 45%,transparent)}
@@ -87,7 +93,7 @@
 @media (prefers-color-scheme:dark){.tz .pk small{color:#5fc983}}
 .tz li.plus{animation:pl 4s}.tz li.minus{animation:mi 4s}
 @keyframes pl{0%,50%{background:rgba(63,191,111,.28)}}@keyframes mi{0%,50%{background:rgba(229,72,77,.22)}}
-.tw h2{display:flex;justify-content:space-between}.tw h2 span{font-weight:500;font-size:13px;color:var(--mute)}.tw .dz30{gap:2.5px;margin:6px 0 0}
+.tw h2{display:flex;justify-content:space-between}.tw h2 span{font-weight:500;font-size:13px;color:var(--mute)}.tw .dz30{margin:7px 0 0}
 .tw p{margin:0;font-size:13px;color:var(--mute)}.tw p b{color:var(--ink)}
 .tw .uw{margin-top:8px;border:0;background:none;padding:0;border-radius:0;color:var(--acc);font-size:13px;text-align:left}
 .lista{display:none}
@@ -143,20 +149,20 @@ details.card summary{cursor:pointer;font-weight:700;font-size:15px}details .rec 
 @media (max-width:640px){
  .str{padding:14px 10px 24px}.sd .pas{flex-wrap:wrap;gap:8px;padding:14px}.sd .kiedy{margin:0}.sd .playbtn{width:100%;font-size:19px}
  .lid{grid-template-columns:1fr}.lid button{border-left:0}
- .lid button:nth-child(n+2){border-top:1px solid var(--line)}.rk3{grid-template-columns:minmax(0,1fr)}.hm .ml .chip,.hm .mg,.hm .mg .chip{width:auto}.hm .ml .e{width:auto}#cupTab td:nth-child(2){width:auto}
+ .lid button:nth-child(n+2){border-top:1px solid var(--line)}.rk3{grid-template-columns:minmax(0,1fr)}.hm .ml .chip,.hm .mg,.hm .mg .chip{width:auto}.hm .ml .e{width:auto}.hm.gl{display:none}#cupTab td:nth-child(2){width:auto}
  .tyt{position:static;padding:10px 14px}.tyt b{font-size:20px}.hm .mg{width:auto}.hm .mg:has(.e),.hm .mg:empty{display:none}.k3{grid-template-columns:1fr}.gs{padding:48px 12px 20px}.gs table{font-size:13px}.gs th,.gs td{padding:6px 3px}
  .kk{display:none}.zak{gap:0}.zak button{font-size:13px;padding:6px 8px}.wyn{padding:16px 12px}.wyn .tr{font-size:12px}.wyn .tr div{grid-template-columns:22px 26px minmax(0,1fr) 62px 62px}.wyn .pr button{font-size:14px}.wyn h5{font-size:22px}.lot .pd{font-size:14px}
 }
 </style></head><body>
 <!--NARTY-->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="szczyt" viewBox="0 0 64 64"><path d="M4 56 27 20l9 13 5-6 19 29z" fill="#2f9e6e"/><path d="m27 20 9 13-5 4-4-4-5 5-3-5z" fill="#eafff5"/><path d="M27 21V3" stroke="#1d5f43" stroke-width="3"/><path d="M28 3h17l-5 5.5 5 5.500H28z" fill="#f5c542"/></symbol></svg>
-<div class="pasekm"><span>MAKIETA, dane zmyślone</span><span>Mapa: <button data-tryb="noc" class="on">noc</button> <button data-tryb="dzien">dzień</button></span><button id="swieta" class="on">ozdoby świąteczne</button><button id="pokaz">Pokaż przejęcie skoczni</button></div>
+<div class="pasekm"><span>MAKIETA, dane zmyślone</span><span>Mapa: <button data-tryb="noc" class="on">noc</button> <button data-tryb="dzien">dzień</button></span><span>Ładowanie: <button data-lad="ob" class="on">cienka obwódka</button> <button data-lad="aw">w awatarze</button> <button data-lad="no">samo +1</button></span><button id="swieta" class="on">ozdoby świąteczne</button><button id="pokaz">Pokaż przejęcie skoczni</button></div>
 <div class="str">
 <header class="top"><h1>Telemark — d2jsp Polska</h1><p class="sub">Skoki narciarskie forum</p></header>
 <section class="sd"><div class="pas"><div><div class="t">Skocznie dnia</div><div class="hs">Wrzosowa<small>K70</small> · Lodowa<small>K100</small> · Smrekowa<small>K200</small></div></div><div class="kiedy">nowe skocznie za 5 h 12 min</div><button class="playbtn" id="zagraj">ZAGRAJ</button></div><div class="lid" id="lid"></div></section>
 <div class="zywo"><span class="l"><i></i>NA ŻYWO</span><div class="w" id="zywo"></div></div>
 <section class="gram"><div class="ram"><div class="tyt px"><b>Walka o skocznie</b><span>Luty · nowa mapa za 12 dni</span></div><div class="prz"><div class="map" id="map"><canvas id="c1"></canvas><canvas id="c2"></canvas><canvas id="c3"></canvas></div></div><div class="kar" id="kar" hidden></div></div>
-<div class="obok"><div class="card tz"><h2>Kto wygrywa w lutym</h2><ol id="tz"></ol></div><div class="card tw" id="tw"></div></div></section>
+<div class="obok"><div class="card tz"><h2 class="mies"><span id="tzT">Kto wygrywa w lutym</span><span><button id="mPop" aria-label="Poprzedni miesiąc" title="Poprzedni miesiąc">‹</button><button id="mNas" aria-label="Następny miesiąc" title="Następny miesiąc" disabled>›</button></span></h2><p class="nagr" id="nagr"></p><ol id="tz"></ol><ol id="tzS" hidden></ol></div><div class="card tw" id="tw"></div></div></section>
 <details class="card lista"><summary>Lista wszystkich skoczni</summary><ul id="lista"></ul></details>
 <div class="card" id="cupCard"><div class="head"><h2>Tabela pucharów</h2></div><table id="cupTab"></table></div>
 <div class="dol"><div class="card" id="histCard"><div class="head"><h2>Historia mistrzów</h2></div><div id="hist"></div></div><div class="card"><div class="head"><h2>Za co są puchary</h2></div><ul class="leg" id="leg"></ul></div></div>
