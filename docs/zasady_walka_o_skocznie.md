@@ -31,6 +31,7 @@ Druga gra obok Skoczni dnia, na miesiąc albo dłużej. Dziś w grze jej nie ma:
 - Pod paskiem na żywo ciekawostki o próbach (np. „Kupcia ma już 29 skoków na Orlej i dopiero 3. miejsce”).
 - Karta skoczni ma pod właścicielem listę kolejnych miejsc (2., 3., 4. i dalej) z odległością i punktami (23.12).
 - Karta i okno po skoku mają wygląd kart z gry: czarne tło, granatowy pasek z nazwą, wypukły żółty przycisk, własny nick na błękitno (23.12).
+- Wiatr w plecy ma mieć trochę mniej niż połowa skoczni, a losowanie nie może dać np. 80% skoczni w plecy (Mateusz 23.12: „skoki z wiatrem w plecy powinny być trochę mniejszością”). Dokładna liczba: propozycja w `docs/plan_szczytowanie.md`.
 - Telefon ma osobną, pionową mapę w trzech kolumnach, cała szerokość widoczna bez przesuwania w bok (23.12).
 
 ## Moje propozycje, widoczne na makiecie i przyjęte razem z nią 23.12 (osobno o nich nie rozmawialiśmy)
@@ -43,7 +44,4 @@ Druga gra obok Skoczni dnia, na miesiąc albo dłużej. Dziś w grze jej nie ma:
 - Awatary na mapie jako pikselowe flagi wbite w zeskok i delikatniejsze kolory terenu (domyślne na przyjętej makiecie; przełącznik na okrągłe zdjęcia był tylko do porównania).
 
 ## Do rozstrzygnięcia przed budową
-- Oglądanie skoków: przy stałym wietrze ▶ pokazuje rywalom gotowy przepis na skok.
-- Kopiowanie skoku: serwer sprawdza skok, odtwarzając ruchy gracza na podanym wietrze (`end` w `lotnik/serwer/telemark.js`). Gdy wiatr jest cały miesiąc ten sam, te same ruchy wysłane drugi raz dadzą ten sam wynik, więc stary albo cudzy zapis pobiłby osłabiony wynik właściciela. Trzeba to zablokować (sprawdzone w kodzie 23.12, nie próbowane na żywo).
-- O ile punktów dziennie wynik ma słabnąć (sprawdzić na prawdziwych skokach graczy).
-- Co widzi gość i jak zaloguje się ktoś, kto wchodzi prosto z mapy.
+Propozycje z powodami (kopiowanie, oglądanie, osłabianie, gość, północ, początek miesiąca, wiatr, awaria) są w `docs/plan_szczytowanie.md`, sekcja „Rozstrzygnięcia”. Do czasu „tak” Mateusza to propozycje, nie ustalenia (23.12).

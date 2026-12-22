@@ -2,6 +2,7 @@
 
 Wpisy przeniesione ze STAN.md 28.11.2026 (zapisy z datą, nie stan).
 
+- 23.12: plan prawdziwej gry „Szczytowanie miesiąca” napisany i po jednej rundzie dwóch krytyków (`docs/plan_szczytowanie.md`, `_pomiary.md`, `_krytyka.md`). Bez kodu gry, strony i serwera. Przy okazji: bezpiecznik kosztów ma na serwerze próg 0,50 funta, a `lotnik/docs/serwer.md` mówi o 1 funcie.
 - 23.12 (Mateusz: „tak, przyjęta”): makieta strony ze Szczytowaniem miesiąca przyjęta w szóstej wersji (44626d3). Ustalenia: `docs/zasady_walka_o_skocznie.md`.
 (przeniesione ze STAN 23.12, dawny „Następny krok”)
 > 22.12: druga gra „Szczytowanie miesiąca” (dawniej „Walka o skocznie”, mapa 23 skoczni do przejmowania): makieta strony `proto/walka-o-skocznie/index.html` czeka na ocenę Mateusza; ustalenia i otwarte pytania `docs/zasady_walka_o_skocznie.md`. W grze i na stronie nic jeszcze nie zmienione. Po przyjęciu makiety: plan (skill `plan-systemu`).
