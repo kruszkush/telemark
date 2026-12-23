@@ -97,4 +97,8 @@ W osobnym pliku: `docs/plan_szczytowanie_krytyka.md`.
 Nie dotyczy, bo Telemark nie ma umiejętności postaci.
 
 ## Rozliczenie
-(na koniec wykonania)
+(w trakcie; stan 23.12.2026)
+- Kroki 0–5 zrobione: lotnik `0ee2f5b`, telemark `f62a409`, serwer testowy wdrożony, wszystkie testy zielone. Reguła kopii na 3423 prawdziwych skokach 9 graczy (632 z telefonu), ok. 138 tys. par: 0 fałszywych alarmów, wszystkie dokładne kopie złapane.
+- Krok 6 zrobiony (`1254c6b`): okno po skoku działa myszą i palcem, zerwana sieć i zamknięte okno nie gubią skoku.
+- Kroki 7–9 zrobione razem (`15742f5`), na stronie testowej 24.2-test. Ponad plan A: podświetlanie skoczni z paska i z tabeli (było w B). Przed startem sezonu sekcja jest schowana, a nie zapowiadana.
+- Kroki 10–12 nie zaczęte.
