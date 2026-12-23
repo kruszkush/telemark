@@ -60,7 +60,7 @@
 .rec li.dz{background:var(--goldbg);margin:0 -8px;padding:3px 8px;border-radius:8px;border-bottom-color:transparent}
 .rec li.dz .hn{color:var(--gold);font-weight:700}
 .rpl{background:none;border:0;padding:0;color:var(--mute);font-size:10px;line-height:1;cursor:pointer;width:14px;text-align:right}
-.rpl:hover{color:var(--acc)}
+.rpl:hover{color:var(--acc)}.rpl:disabled{color:var(--line);cursor:default}
 /* --- telefon i wąskie okno: jedna kolumna; komputer powyżej 900 px bez zmian --- */
 @media (max-width:900px){
  aside{order:0} /* stara strona dawała prawą kolumnę na górę; tu rekordy idą pod historię */
@@ -91,18 +91,21 @@
  .rec li{grid-template-columns:98px minmax(0,1fr) auto 14px}
  .rec .by .rav{display:none} /* najwęższy telefon: nick w całości ważniejszy niż awatar */
 }
+/*SZCZYT_CSS*/
 </style>
 </head>
 <body>
 <!--PASEK_TESTOWY-->
 <!--NARTY_SVG-->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="szczyt-znak" viewBox="0 0 64 64"><path d="M4 56 27 20l9 13 5-6 19 29z" fill="#2f9e6e"/><path d="m27 20 9 13-5 4-4-4-5 5-3-5z" fill="#eafff5"/><path d="M27 21V3" stroke="#1d5f43" stroke-width="3"/><path d="M28 3h17l-5 5.500 5 5.500H28z" fill="#f5c542"/></symbol></svg>
 <div class="wrap">
 <header class="top">
 <h1>Telemark — d2jsp Polska <span class="ver">{{WERSJA}}</span></h1>
 <p class="sub">Skoki narciarskie forum · codziennie o północy 3 nowe skocznie, 10 skoków na każdej</p>
 </header>
-<main>
 <div id="cta"></div>
+<section id="szczyt" aria-label="Szczytowanie miesiąca" hidden></section>
+<main>
 <div id="telemark"></div>
 <div class="card" id="cupCard"><div class="head"><h2>Tabela pucharów</h2></div><table id="cupTab"></table></div>
 <div class="card side" id="histCard"><div class="head"><h2>Historia mistrzów</h2></div><div id="hist"><p class="note">Ładowanie…</p></div></div>
@@ -117,7 +120,13 @@
 var D = { avatars: AVATARS }; // awatary graczy (telemark/strona.js czyta D.avatars)
 </script>
 <script>
+/*MAPA_JS*/
+</script>
+<script>
 /*RYSUJ_JS*/
+</script>
+<script>
+/*SZCZYT_JS*/
 </script>
 <script src="telemark/strona.js?v={{TELEMARK}}"></script>
 </body>

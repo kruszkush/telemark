@@ -12,7 +12,7 @@ set -e
 TRYB="$1"
 case "$TRYB" in test|prod) ;; *) echo "użycie: sh scripts/d2jsp-publikuj.sh test|prod"; exit 1 ;; esac
 SRC="$(cd "$(dirname "$0")/.." && pwd)"
-LICZ="${LICZNIK:-/e/Vibe coding/d2jsp-licznik}"
+LICZ="${LICZNIK:-/e/Vibe coding/d2jsp-licznik}"; [ -d "$LICZ" ] || LICZ="$HOME/Vibe coding/d2jsp-licznik"
 NODE26="/e/Vibe coding/narzedzia/node26/node-v26.13.0-win-x64"
 if [ "$TRYB" = test ]; then DIR=docs/test; SUF=-test; URL=https://kruszkush.github.io/d2jsp-licznik/test/
 else DIR=docs; SUF=; URL=https://kruszkush.github.io/d2jsp-licznik/; fi

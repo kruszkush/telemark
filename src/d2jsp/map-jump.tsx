@@ -37,7 +37,7 @@ export function mapHillFromUrl(): HillChoice | null {
 }
 
 /** Woła funkcję, którą strona z mapą wystawia grze w oknie (d2jsp/strona.js); poza stroną nic nie robi. */
-function callPage(name: "tmZamknij" | "tmSzczytStan", ...args: unknown[]): void {
+function callPage(name: "tmZamknij" | "tmSzczytStan" | "tmSzczytBilet", ...args: unknown[]): void {
   try {
     const fn: unknown = Reflect.get(window.parent, name);
     if (typeof fn === "function") Reflect.apply(fn, undefined, args);
@@ -64,6 +64,7 @@ export function MapJump({ hill }: { hill: HillChoice }) {
   const start = useCallback(() => {
     void startMapJump(hill.id).then((r) => {
       if (r.ok) {
+        callPage("tmSzczytBilet", r.j.n);
         setPhase({ kind: "jump", ticket: r.j, key: ++keyRef.current });
       } else if (r.status === 401 || r.status === 403) {
         // Gość, konto bez weryfikacji albo brak hasła testerów: ekran wejścia powie, czego brakuje.

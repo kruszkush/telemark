@@ -1,6 +1,7 @@
 // Próba skoku z mapy „Szczytowanie miesiąca” (docs/plan_szczytowanie.md, krok 6): gra z dist-d2jsp w oknie strony
 // (d2jsp/strona.js) na localhost:8801, serwer lotnik-test, konto próbne z lotnik/out. Prawdziwe skoki myszą albo palcem.
-// Użycie: node scripts/szczyt-proba.mjs <folder zrzutów> mysz|palec|siec|gosc [skocznia]
+// Użycie: node scripts/szczyt-proba.mjs <folder zrzutów> mysz|palec|siec|gosc|strona|stronatel [skocznia]
+// strona, stronatel: cała droga przez prawdziwą stronę (scripts/d2jsp-strona.py zapisana w STRONA=plik.html), z przejęciem skoczni
 // Wcześniej: node node_modules/vite/bin/vite.js build -c vite.d2jsp.config.ts
 import { randomBytes } from "node:crypto";
 import { createServer } from "node:http";
@@ -14,20 +15,21 @@ const VC = join(homedir(), "Vibe coding");
 const ENV = readFileSync(join(VC, "lotnik-serwer.env"), "utf8");
 const HASLO = /TEST_HASLO=([^\s"\\]+)/.exec(ENV)?.[1] ?? "";
 const API = "https://us-east1-rich-chimera-344319.cloudfunctions.net/lotnik-test";
-const PALEC = TRYB === "palec";
+const PALEC = TRYB === "palec" || TRYB === "stronatel", MAPA = TRYB.startsWith("strona");
+const LAD = Number(process.env.LAD ?? 30); // ile metrów za progiem przygotować lądowanie
 mkdirSync(OUT, { recursive: true });
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".woff2": "font/woff2", ".png": "image/png" };
 // Najprostsza strona z oknem gry: strona.js nad pustą stroną, bez mapy.
 const HOST = '<!doctype html><meta name="viewport" content="width=device-width"><body style="background:#ddd"><div id="telemark"></div><script>var D={avatars:{}}</script><script src="telemark/strona.js"></script>';
 const server = createServer((req, res) => {
   const path = decodeURIComponent(new URL(req.url, "http://x").pathname);
-  if (path === "/") return res.writeHead(200, { "Content-Type": "text/html" }).end(HOST);
-  const file = path === "/telemark/strona.js" ? resolve("d2jsp/strona.js") : resolve("dist-d2jsp", path.replace(/^\/telemark\//, ""));
+  if (path === "/") return res.writeHead(200, { "Content-Type": "text/html" }).end(MAPA ? readFileSync(process.env.STRONA) : HOST);
+  const file = path === "/telemark/baner.png" ? resolve("d2jsp/strona-glowna/baner.png") : path === "/telemark/strona.js" ? resolve("d2jsp/strona.js") : resolve("dist-d2jsp", path.replace(/^\/telemark\//, ""));
   if (!existsSync(file)) return res.writeHead(404).end();
   res.writeHead(200, { "Content-Type": TYPES[extname(file)] ?? "application/octet-stream" }).end(readFileSync(file));
 });
 // Serwer testowy dopuszcza localhost:88xx; osobny port na tryb, żeby próby mogły iść naraz.
-const PORT = { mysz: 8811, palec: 8812, siec: 8813, gosc: 8814 }[TRYB];
+const PORT = { mysz: 8811, palec: 8812, siec: 8813, gosc: 8814, strona: 8815, stronatel: 8816 }[TRYB];
 await new Promise((ok) => server.listen(PORT, ok));
 
 const post = async (path, body) => {
@@ -51,7 +53,7 @@ const login = await post("/login", { nick, password });
 
 const browser = await chromium.launch({ executablePath: "/opt/brave.com/brave/brave", headless: true });
 const ctx = await browser.newContext(
-  PALEC ? { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : { viewport: { width: 1920, height: 1080 } },
+  PALEC ? { viewport: MAPA ? { width: 390, height: 844 } : { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : { viewport: { width: 1920, height: 1080 } },
 );
 await ctx.addInitScript(
   ([haslo, sesja]) => {
@@ -78,8 +80,23 @@ const shot = (n) => page.screenshot({ path: join(OUT, `${TRYB}-${n}.png`) });
 const cdp = await ctx.newCDPSession(page);
 await page.goto(`http://localhost:${PORT}/`);
 await page.waitForFunction(() => typeof window.tmSkacz === "function");
-const otworz = () => page.evaluate((h) => window.tmSkacz(h), HILL);
-await otworz();
+const flaga = () => page.getAttribute(`.sk[data-id="${HILL}"]`, "aria-label");
+const klikMapa = async () => {
+  const s = page.locator(`.sk[data-id="${HILL}"]`);
+  await s.scrollIntoViewIfNeeded();
+  if (PALEC) await s.tap(); else await s.click();
+  await page.waitForTimeout(900);
+  await page.screenshot({ path: join(OUT, `${TRYB}-karta.png`) });
+  const b = page.locator("[data-skacz]");
+  console.log("     przycisk karty:", await b.textContent());
+  if (PALEC) await b.tap(); else await b.click();
+};
+if (MAPA) {
+  await page.locator(`.sk[data-id="${HILL}"]`).waitFor({ timeout: 20000 });
+  await page.waitForTimeout(1500);
+  console.log("     przed:", await flaga());
+  await klikMapa();
+} else await page.evaluate((h) => window.tmSkacz(h), HILL);
 const gra = page.frameLocator(".tm-okno iframe");
 const frame = () => page.frames().find((f) => f.url().includes("mapa="));
 
@@ -106,7 +123,7 @@ async function skok({ przedLadowaniem } = {}) {
   await page.waitForTimeout(500);
   await shot("lot");
   await przedLadowaniem?.();
-  const k = await probe("edge", -30);
+  const k = await probe("edge", -LAD);
   await klik("right"); await probe("frame", k + 7).catch(() => 0); await klik("left");
   await gra.locator(".mw").waitFor({ timeout: 60000 });
   return zlapana;
@@ -157,6 +174,22 @@ if (TRYB === "gosc") {
   ok("otwarte Skocznie dnia: skok doszedł (" + r.status() + ")", r.status() === 200);
   await page.waitForTimeout(500);
   ok("kolejka pusta", (await kolejka()).length === 0);
+} else if (MAPA) {
+  await skok();
+  const w = await wynik();
+  await shot("okno");
+  console.log("     tytuł:", w);
+  ok("skocznia zdobyta", w === "Skocznia jest Twoja!" || w === "Wynik poprawiony!");
+  await nacisnij("Wróć na mapę");
+  await page.waitForFunction(() => document.querySelector(".tm-okno").hidden, null, { timeout: 5000 });
+  await page.waitForTimeout(700);
+  await shot("powrot");
+  console.log("     po:", await flaga());
+  ok("mapa pokazuje nowego właściciela", (await flaga()).includes(`ma ją ${nick}`));
+  const pkt = () => page.evaluate((n) => [...document.querySelectorAll("#szTz li")].find((l) => l.textContent.includes(n))?.querySelector(".pas3").style.width, nick);
+  const a = await pkt();
+  await page.waitForTimeout(1500);
+  ok("punkty rosną", (await pkt()) !== a);
 } else {
   const zlapana = await skok();
   if (!PALEC) ok("w locie myszka schowana", zlapana);
