@@ -8,7 +8,7 @@ import { AboutScreen } from "../ui/about-screen";
 import { useStoredSave } from "../ui/app";
 import { HowToScreen } from "../ui/how-to-jump";
 import { recordingSource, type ReplaySource } from "../ui/jump-replay";
-import { JumpScreen, type ContestJump } from "../ui/jump-screen";
+import type { ContestJump } from "../ui/jump-screen";
 import { SettingsScreen } from "../ui/settings-screen";
 import {
   login,
@@ -21,7 +21,6 @@ import {
   sendJump,
   session,
   startJump,
-  today,
   watchJump,
   type DayState,
   type Ticket,
@@ -33,6 +32,9 @@ import { ownHill, scoreDailyInputs } from "./jump-check";
 import { windCounts, type WindScore } from "./wind-points";
 import { jumperNick } from "./nick";
 import { D2_TEXT as T } from "../text/d2jsp-text";
+import { JumpFrame } from "./jump-frame";
+import { MapJump, mapHillFromUrl } from "./map-jump";
+import { useDay } from "./use-day";
 
 type Screen =
   | { kind: "day" }
@@ -61,26 +63,7 @@ interface PlayerView {
 type JumpLike = Extract<Screen, { kind: "jump" | "watch" }>;
 
 const GAME_VERSION = import.meta.env.GAME_VERSION;
-const NO_OP = () => undefined;
 type SetDay = (fn: (d: DayState | null) => DayState | null) => void;
-
-/** Stan dnia z serwera. */
-function useDay() {
-  const [day, setDay] = useState<DayState | null>(null);
-  const [loadError, setLoadError] = useState<string | null>(null);
-  const [needsTester, setNeedsTester] = useState(false);
-  const reload = useCallback(() => {
-    void today().then(async (first) => {
-      // Wylogowane urządzenie: serwer skasował sesję, drugi raz pyta już jako gość.
-      const r = first.j.relogin === true ? await today() : first;
-      setNeedsTester(r.j.haslo === true);
-      setLoadError(r.ok ? null : (r.j.error ?? T.offline));
-      if (r.ok) setDay(r.j);
-    });
-  }, []);
-  useEffect(reload, [reload]);
-  return { day, setDay, loadError, needsTester, reload };
-}
 
 /** Wyniki serwera dla skoków tej wizyty, jako wiadomości nad skoczniami, i stan dnia po każdym z nich. */
 function useSavedNotes(setDay: SetDay) {
@@ -230,27 +213,16 @@ function DailyJump({
     },
   };
   return (
-    <JumpScreen
+    <JumpFrame
       key={screen.key}
       hill={hill}
-      record={save.records[hill.id]}
-      recordSave="saved"
-      settings={save.settings}
+      save={save}
       onSettings={onSettings}
       onFinished={(result) => {
         if (screen.kind === "jump") update((prev) => withJump(prev, hill.id, result, new Date(), name));
       }}
-      hills={[]}
-      records={save.records}
-      onPickHill={NO_OP}
       onExit={back}
-      onOpenReplays={NO_OP}
       focusOnEntry={focusOnEntry}
-      diagnostics={false}
-      openingReplay={null}
-      onKeepJump={() => "notReady"}
-      recordGhost={null}
-      offline={null}
       contest={contest}
     />
   );
@@ -290,7 +262,13 @@ function useStartJump(
   return { starting, onJump, onTrial };
 }
 
+/** Gra w oknie strony: skok z mapy (?mapa=skocznia) albo Skocznie dnia. */
 export function D2jspApp() {
+  const [mapHill] = useState(mapHillFromUrl);
+  return mapHill ? <MapJump hill={mapHill} /> : <DailyApp />;
+}
+
+function DailyApp() {
   const [screen, setScreen] = useState<Screen>({ kind: "day" });
   const [navigated, setNavigated] = useState(false);
   const show = useCallback((next: Screen) => {

@@ -188,15 +188,58 @@ export async function logout(): Promise<void> {
 }
 
 export const today = () => post<DayState>("/tm/dzien", session() ? { token: session()?.token } : {});
+/** Wynik gracza na skoczni mapy: punkty po osłabieniu, metry, skoki dziś i w sezonie. */
+export interface MapRow {
+  uid: string | null;
+  nick: string;
+  p: number;
+  m: number | null;
+  d: number;
+  l: number;
+}
+/** Stan mapy „Szczytowania miesiąca” (lotnik/serwer/telemark-mapa.js: widok); gra bierze z niego tylko tabelę skoczni. */
+export interface MapState {
+  skocznie: { id: string; tab: MapRow[] }[];
+}
+export interface MapTicket {
+  bilet: string;
+  gid: string;
+  day: string;
+  hill: HillInfo;
+  /** Który to skok gracza dzisiaj i ile ich ma. */
+  n: number;
+  limit: number;
+  seed: number;
+  sim: string;
+}
+/** Skok z mapy przyjęty przez serwer. */
+export interface MapSaved {
+  gid: string;
+  m: number;
+  p: number;
+  fell: boolean;
+  wynik: "zdobyta" | "poprawiona" | "zaMalo" | "kopia" | "poKoncu";
+  hill: string;
+  limit: number;
+  dzis: number;
+  /** Wynik do pobicia w chwili lądowania (p0: przed osłabieniem); null, gdy skocznia była pusta. */
+  cel: { p: number; p0: number; m: number; nick: string; moj: boolean } | null;
+  stan: MapState;
+}
+export const startMapJump = (hill: string) => post<MapTicket>("/tm/mapa-start", { token: session()?.token, hill });
+
 export const startJump = (grupa: number) => post<Ticket>("/tm/start", { token: session()?.token, grupa });
 
 // --- kolejka wysłanych w chwili lądowania skoków ---
+const MAP_END = "/tm/mapa-end";
 interface Pending {
   bilet: string;
   inputs: string;
   wynik: { p: number; m: number };
   dev: string;
   until: number;
+  /** Trasa skoku z mapy; brak u skoku dnia. Bez niej skok z mapy dosłany ze Skoczni dnia trafiałby w złe miejsce. */
+  trasa?: typeof MAP_END;
 }
 type PendingAll = Record<string, Pending>;
 const pendingAll = (): PendingAll => {
@@ -217,39 +260,60 @@ const pendingSet = (gid: string, p: Pending | null): void => {
 
 /** Wyniki zapisane przez serwer w tej wizycie (gid → odpowiedź), i co ich słucha. */
 const saved = new Map<string, SavedJump | { error: string }>();
+const savedMap = new Map<string, MapSaved | { error: string }>();
+/** Skoki, których wysyłka się nie udała i czeka na ponowienie. */
+const waiting = new Set<string>();
 const listeners = new Set<() => void>();
 export const savedJump = (gid: string) => saved.get(gid);
+export const savedMapJump = (gid: string) => savedMap.get(gid);
+export const isWaiting = (gid: string) => waiting.has(gid);
 export function onSaved(fn: () => void): () => void {
   listeners.add(fn);
   return () => listeners.delete(fn);
 }
 
+function settle(gid: string, reply: { j: unknown } | { error: string }, map: boolean): void {
+  pendingSet(gid, null);
+  waiting.delete(gid);
+  // Odpowiedź serwera w kształcie trasy, na którą poszedł skok.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+  if (map) savedMap.set(gid, "error" in reply ? reply : (reply.j as MapSaved));
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+  else saved.set(gid, "error" in reply ? reply : (reply.j as SavedJump));
+  listeners.forEach((fn) => fn());
+}
+
 async function sendOne(gid: string, p: Pending, attempt = 0): Promise<void> {
-  const r = await post<SavedJump>("/tm/end", { bilet: p.bilet, inputs: p.inputs, wynik: p.wynik, dev: p.dev }, 15_000);
-  if (r.ok || (r.status >= 400 && r.status < 500 && r.status !== 403 && r.status !== 429)) {
-    pendingSet(gid, null);
-    saved.set(gid, r.ok ? r.j : { error: r.j.error ?? D2_TEXT.jumpRefused });
-    listeners.forEach((fn) => fn());
+  const map = p.trasa === MAP_END;
+  const body = { bilet: p.bilet, inputs: p.inputs, wynik: p.wynik, dev: p.dev };
+  const r = await post<unknown>(map ? MAP_END : "/tm/end", body, 15_000);
+  if (r.ok) {
+    settle(gid, { j: r.j }, map);
+    return;
+  }
+  if (r.status >= 400 && r.status < 500 && r.status !== 403 && r.status !== 429) {
+    settle(gid, { error: r.j.error ?? D2_TEXT.jumpRefused }, map);
     return;
   }
   if (Date.now() > p.until) {
-    pendingSet(gid, null);
-    saved.set(gid, { error: D2_TEXT.jumpLost });
-    listeners.forEach((fn) => fn());
+    settle(gid, { error: D2_TEXT.jumpLost }, map);
     return;
   }
+  waiting.add(gid);
+  listeners.forEach((fn) => fn());
   const waitS = [1, 2, 4, 8, 15][attempt] ?? 30;
   setTimeout(() => void sendOne(gid, p, attempt + 1), waitS * 1000);
 }
 
 /** Skok po lądowaniu: do kolejki i do serwera (ponawiane przy błędzie sieci, też po ponownym otwarciu gry). */
-export function sendJump(ticket: Ticket, inputs: string, wynik: { p: number; m: number }): void {
+export function sendJump(ticket: Ticket | MapTicket, inputs: string, wynik: { p: number; m: number }): void {
   const p: Pending = {
     bilet: ticket.bilet,
     inputs,
     wynik,
     dev: navigator.userAgent.slice(0, 200),
     until: Date.now() + PENDING_MS,
+    ...("grupa" in ticket ? {} : { trasa: MAP_END }),
   };
   pendingSet(ticket.gid, p);
   void sendOne(ticket.gid, p);

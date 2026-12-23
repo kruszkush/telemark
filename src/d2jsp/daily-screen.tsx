@@ -141,7 +141,7 @@ function LoginForm({ onLogin, onRegister, onRedeem }: Pick<Props, "onLogin" | "o
   );
 }
 
-function TesterPassword({ onSaved }: { onSaved: () => void }) {
+export function TesterPassword({ onSaved }: { onSaved: () => void }) {
   const [value, setValue] = useState("");
   return (
     <form
@@ -247,7 +247,7 @@ function DayFooter({ day, children }: { day: NonNullable<Props["day"]>; children
  * Konto pod tabelą: gość bez konta loguje się albo zakłada konto, niezweryfikowane konto weryfikuje się tu (nie w
  * Lotniku), a po weryfikacji raz widać potwierdzenie.
  */
-function AccountPart({
+export function AccountPart({
   day,
   account,
   onLogin,
