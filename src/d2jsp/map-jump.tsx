@@ -164,7 +164,7 @@ function Jump({
   const [game, setGame] = useState<GameScore | null>(null);
   const [over, setOver] = useState(false);
   const [landed, setLanded] = useState(false);
-  const leave = useLeaveQuestion(ticket !== null && !landed && !over);
+  const leave = useLeaveQuestion(!landed && !over);
   const [, redraw] = useReducer((n: number) => n + 1, 0);
   const gid = ticket?.gid ?? null;
   useEffect(
@@ -222,7 +222,7 @@ function Jump({
         focusOnEntry={focusOnEntry}
         contest={contest}
       />
-      {leave.asking && ticket && <LeaveQuestion n={ticket.n} limit={ticket.limit} onStay={leave.stay} />}
+      {leave.asking && <LeaveQuestion count={ticket} onStay={leave.stay} />}
       {over && (
         <AfterJump
           ticket={ticket}

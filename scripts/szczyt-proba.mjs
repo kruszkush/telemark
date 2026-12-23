@@ -21,7 +21,7 @@ const LAD = Number(process.env.LAD ?? 30); // ile metrów za progiem przygotowa�
 mkdirSync(OUT, { recursive: true });
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".woff2": "font/woff2", ".png": "image/png" };
 // Najprostsza strona z oknem gry: strona.js nad pustą stroną, bez mapy.
-const HOST = '<!doctype html><meta name="viewport" content="width=device-width"><body style="background:#ddd"><div id="telemark"></div><script>var D={avatars:{}}</script><script src="telemark/strona.js"></script>';
+const HOST = '<!doctype html><meta name="viewport" content="width=device-width"><body style="background:#ddd"><div id="telemark"></div><script>var D={avatars:{}}</script><script src="telemark/strona.js?v=proba"></script>';
 const server = createServer((req, res) => {
   const path = decodeURIComponent(new URL(req.url, "http://x").pathname);
   if (path === "/") return res.writeHead(200, { "Content-Type": "text/html" }).end(MAPA ? readFileSync(process.env.STRONA) : HOST);
@@ -146,6 +146,10 @@ if (TRYB === "gosc") {
   await page.waitForTimeout(1500);
   await shot("wejscie");
   await gra.getByRole("button", { name: "Skacz na próbę" }).click();
+  await gra.locator("canvas").waitFor(); await page.waitForTimeout(800);
+  await page.click(".tm-x"); await gra.getByRole("alertdialog").waitFor({ timeout: 3000 }); await shot("pytanie");
+  ok("gość: X w trakcie próby pyta", (await gra.getByRole("alertdialog").innerText()).toLowerCase().includes("na próbę"));
+  await nacisnij("Skacz dalej"); await page.waitForTimeout(300);
   await skok();
   await shot("okno");
   ok("gość: okno próby", (await gra.locator(".mw h2").textContent()).includes("na próbę"));
@@ -184,6 +188,7 @@ if (TRYB === "gosc") {
   await X(); await pytanie.waitFor({ timeout: 3000 }); await shot("belka");
   console.log("     pytanie:", (await pytanie.innerText()).replace(/\s+/g, " "));
   ok("belka: X pyta, okno zostaje", await okno());
+  ok("adres gry ma wersję strony", frame().url().includes("v=proba"));
   await X(); await page.waitForTimeout(200); ok("belka: drugi X nie zamyka", (await okno()) && (await pytanie.count()) === 1);
   await nacisnij("Skacz dalej"); await pytanie.waitFor({ state: "detached", timeout: 3000 });
   await X(); await pytanie.waitFor({ timeout: 3000 }); await page.keyboard.press("Escape");

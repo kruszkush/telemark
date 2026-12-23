@@ -4,7 +4,7 @@ Wydzielone 16.12.2026 z `docs/zasady_d2jsp.md` (reszta ustaleń Telemarka na d2j
 
 ### Zmiany 23.12.2026 (nowsze niż reszta pliku)
 - Strona zawsze ciemna, niezależnie od ustawień przeglądarki, na testowej i oficjalnej (Mateusz).
-- „X” okna w trakcie skoku, który się liczy (od wyjścia na belkę do lądowania, w obu grach), wstrzymuje skok i pyta „Na pewno wyjść?”; poza skokiem zamyka od razu (Mateusz: żeby przez przypadek nie dało się wyłączyć).
+- „X” okna w trakcie skoku (od wyjścia na belkę do lądowania, w obu grach, też na próbę), wstrzymuje skok i pyta „Na pewno wyjść?”; poza skokiem zamyka od razu (Mateusz: żeby przez przypadek nie dało się wyłączyć).
 - Układ według przyjętej makiety `proto/walka-o-skocznie/` (`docs/zasady_walka_o_skocznie.md`). Zastępuje punkty niżej o dwóch kolumnach, dużym banerze, kartach mistrzów, wyścigach i legendzie: pełne tabele tygodnia, miesiąca i roku są w grze, na stronie zostaje po jednym liderze.
 
 ### Strona Telemarka bez licznika postów (Mateusz 16.12.2026, makieta `proto/strona-telemark/`, wersja 5)

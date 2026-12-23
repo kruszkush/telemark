@@ -6,8 +6,8 @@ import { callPage } from "./page";
 const ASK = "tmCzyWyjsc";
 
 /**
- * Pytanie, czy na pewno wyjść, gdy gracz naciśnie „X” okna w trakcie skoku, który się liczy (Mateusz 23.12): wyjście
- * go zużywa. `active` tylko od biletu do lądowania; poza tym „X” zamyka okno od razu.
+ * Pytanie, czy na pewno wyjść, gdy gracz naciśnie „X” okna w trakcie skoku (Mateusz 23.12), też na próbę. `active`
+ * od wyjścia na belkę do lądowania; poza tym „X” zamyka okno od razu.
  */
 export function useLeaveQuestion(active: boolean) {
   const [asked, setAsked] = useState(false);
@@ -25,8 +25,11 @@ export function useLeaveQuestion(active: boolean) {
   return { asking: active && asked, stay: () => setAsked(false) };
 }
 
-/** Okienko pytania nad wstrzymanym skokiem; Esc i zaznaczony przycisk to bezpieczna odpowiedź: skacz dalej. */
-export function LeaveQuestion({ n, limit, onStay }: { n: number; limit: number; onStay: () => void }) {
+/**
+ * Okienko pytania nad wstrzymanym skokiem (`count`: który to skok z ilu, null przy skoku na próbę); Esc i zaznaczony
+ * przycisk to bezpieczna odpowiedź: skacz dalej.
+ */
+export function LeaveQuestion({ count, onStay }: { count: { n: number; limit: number } | null; onStay: () => void }) {
   const stayRef = useRef<HTMLButtonElement>(null);
   useEffect(() => stayRef.current?.focus(), []);
   // Klawisze nie idą do gry pod oknem, jak w oknie po skoku (map-after.tsx).
@@ -43,7 +46,7 @@ export function LeaveQuestion({ n, limit, onStay }: { n: number; limit: number; 
       <div className="mw" role="alertdialog" aria-modal="true" aria-labelledby="lq-t" aria-describedby="lq-o">
         <h2 id="lq-t">{T.leaveTitle}</h2>
         <div className="mw-body mw-ask" id="lq-o">
-          <p>{T.leaveText(n, limit)}</p>
+          <p>{count ? T.leaveText(count.n, count.limit) : T.leaveTrial}</p>
         </div>
         <div className="mw-act">
           <button type="button" className="gl" ref={stayRef} onClick={onStay}>
@@ -51,7 +54,7 @@ export function LeaveQuestion({ n, limit, onStay }: { n: number; limit: number; 
           </button>
           <button type="button" onClick={() => callPage("tmZamknij")}>
             {T.leaveGo}
-            <small>{T.leaveGoSmall}</small>
+            {count && <small>{T.leaveGoSmall}</small>}
           </button>
         </div>
       </div>

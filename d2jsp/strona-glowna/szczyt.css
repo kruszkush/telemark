@@ -104,6 +104,7 @@
 #szczyt .dz30 b{position:absolute;border-radius:50%;background:var(--gold)}
 #szczyt .nagr{display:flex;align-items:center;gap:6px;margin:0 0 7px;font-size:12.5px;color:var(--mute)}
 #szczyt .nagr .cup{font-size:20px;flex:none}
+#szczyt .od12{margin:0 0 9px;padding:7px 10px;border:1px solid var(--goldline);border-radius:8px;background:var(--goldbg);font-size:13px;line-height:1.4}#szczyt .od12 b{color:var(--gold2)}
 #szczyt .nagr b{color:var(--ink);font-weight:600}
 #szczyt .tz .pk span.hop{animation:sz-hop .7s ease-out}
 @keyframes sz-hop{0%{color:#2fae5f;transform:translateY(-3px)}}

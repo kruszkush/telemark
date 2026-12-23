@@ -15,15 +15,17 @@ const N = ["Unknown-X", "sasax", "osk4rr", "hef", "Kupcia", "Grzegorz_Braun", "K
 const HILLS = JSON.parse(/const HILLS = (\[.*?\]);/s.exec(readFileSync(HTML, "utf8"))[1]);
 const kto = (i) => ({ uid: uid[N[i]] ?? "u" + i, nick: N[i] });
 const teraz = Date.now() / 1000;
-function stan({ pusty = false, przed = false, nr = 40 } = {}) {
+// Ile sekund do 12:00 dnia próby (po południu: 3 godziny, żeby zrzut był taki sam).
+const doPoludnia = Date.parse(T.day + "T12:00:00+01:00") / 1000 - teraz, POLUDNIE = doPoludnia > 60 ? doPoludnia : 10800;
+function stan({ pusty = false, przed = 0, nr = 40 } = {}) {
   const skocznie = HILLS.map((h, i) => {
     const w = pusty || i % 9 === 4 ? null : (i * 5) % 8, b = (h.k < 100 ? 121 : h.k < 145 ? 138 : 202) + ((i * 13) % 9) * 0.7, dni = (i * 7) % 4, s = h.k > 150 ? 4 : 2;
     const tab = w === null ? [] : [w, (w + 1) % 8, (w + 3) % 8, (w + 4) % 8, (w + 6) % 8].slice(0, 2 + (i % 4)).map((q, r) => ({ ...kto(q), p: Math.round((b - dni * s - r * 2.7) * 10) / 10, m: h.k + 6 - r * 1.5, d: r % 3, l: 2 + r * 3 }));
     return { id: h.id, wiatr: (i % 3 ? -1 : 1) * (1 + ((i * 11) % 23) / 10), tab, wl: w === null ? null : { ...kto(w), p: tab[0].p, p0: Math.round(b * 10) / 10, m: h.k + 6, od: teraz - 3600 * (2 + i * 3), zar: 100 * (2 + i * 3) + i * 0.13 } };
   });
-  const gracze = pusty ? [] : N.map((n, i) => ({ ...kto(i), kolor: i, pkt: 9000 - i * 777.3, ile: skocznie.filter((h) => h.wl?.nick === n).length, dzis: [24, 30, 17, 11, 7, 0, 20, 3][i] }));
+  const gracze = pusty ? [] : N.map((n, i) => ({ ...kto(i), kolor: i, pkt: przed ? 0 : 9000 - i * 777.3, ile: skocznie.filter((h) => h.wl?.nick === n).length, dzis: [24, 30, 17, 11, 7, 0, 20, 3][i] }));
   const zywo = pusty ? [] : [[1, 3, "own-23", 12], [0, 2, "own-31", 34], [4, null, "own-15", 71], [2, 1, "own-26", 1500], [6, 4, "own-17", 3000]].map(([a, b, hill, m], i) => ({ nr: nr - i, hill, t: teraz - m * 60, kto: N[a], komu: b === null ? null : N[b] }));
-  return { start: true, key: "m2027-01", wersja: 0, nr, czas: teraz, day: "2026-12-23", sezon: { od: teraz - 1e5, do: Date.parse("2027-02-01T00:00:00+01:00") / 1000, zarabiaOd: przed ? teraz + 7200 : teraz - 1e5, naGodzine: 100, limit: 30, proba: false }, skocznie, gracze, zywo, zamkniety: false, poprzedni: "m2026-12" };
+  return { start: true, key: "m2027-01", wersja: 0, nr, czas: teraz, day: "2026-12-23", sezon: { od: teraz - 1e5, do: Date.parse("2027-02-01T00:00:00+01:00") / 1000, zarabiaOd: przed ? teraz + przed : teraz - 1e5, naGodzine: 100, limit: 30, proba: false }, skocznie, gracze, zywo, zamkniety: false, poprzedni: "m2026-12" };
 }
 // Zamknięty miesiąc: inni właściciele, skoki z numerami, bez skoków dzisiaj.
 function stary() {
@@ -80,13 +82,23 @@ await Promise.all([
     await p.click("#szczyt .nast [data-gid]"); await p.waitForTimeout(300); ok(await p.$('iframe[src*="ogladaj=2612"]'), "▶ nie otwiera skoku");
     await p.evaluate(() => document.querySelectorAll(".tm-okno").forEach((x) => x.remove()));
   }),
+  run("przed", { viewport: { width: 1920, height: 1080 } }, async (p, z) => {
+    const ok = (w, co) => { if (!w) { zle++; console.log("przed 12:00:", co); } };
+    ok(await p.isVisible("#szOd"), "brak informacji o godzinie"); ok(!(await p.$("#szczyt .plus1")), "+1 przed 12:00");
+    await z("strona"); await p.click('.sk[data-id="own-23"]'); await p.waitForTimeout(300); await z("karta"); await p.keyboard.press("Escape");
+    await p.evaluate((j) => window.tmSzczytStan(j), { ...stan({ przed: 3, nr: 41 }), czas: teraz }); ok(await p.isVisible("#szOd"), "informacja zniknęła za wcześnie");
+    await p.waitForTimeout(5500);
+    ok(!(await p.isVisible("#szOd")), "informacja została po godzinie"); ok(await p.$("#szczyt .plus1"), "mapa nie zaczęła liczyć");
+    ok((await p.textContent("#szZas")).includes("na godzinę temu"), "zdanie pod mapą dalej mówi o godzinie");
+  }, stan({ przed: POLUDNIE })),
+  run("przedtel", TEL, async (p, z) => { await (await p.$("#szOd")).scrollIntoViewIfNeeded(); await z("strona"); }, stan({ przed: POLUDNIE })),
   run("powrot", { viewport: { width: 1920, height: 1080 } }, async (p) => {
     await p.click("#szPop"); await p.waitForTimeout(400); await p.click("#szNas"); await p.waitForTimeout(400);
     if ((await p.textContent("#szTyt")) !== "Kto wygrywa") { zle++; console.log("nie wraca do trwającego miesiąca"); }
     await p.click('#lid [data-tab="w"]'); await p.waitForTimeout(300);
     if (!(await p.$('iframe[src*="tab=w"]'))) { zle++; console.log("lider nie otwiera tabeli tygodnia"); }
   }),
-  run("pusty", { viewport: { width: 1920, height: 1080 } }, async (p, z) => { await z("gosc"); }, stan({ pusty: true, przed: true }), false),
+  run("pusty", { viewport: { width: 1920, height: 1080 } }, async (p, z) => { await z("gosc"); }, stan({ pusty: true, przed: POLUDNIE }), false),
   run("bezmapy", { viewport: { width: 1920, height: 1080 } }, async (p, z) => { await z("strona"); if (await p.isVisible("#szczyt")) { zle++; console.log("sekcja widoczna bez mapy"); } }, { start: false }),
   run("tel", TEL, async (p, z) => { await z("calosc", { fullPage: true }); await p.tap("#szczyt .lista summary"); await p.waitForTimeout(200); await (await p.$("#szczyt .lista")).scrollIntoViewIfNeeded(); await z("lista"); await p.tap('.sk[data-id="own-21"]'); await p.waitForTimeout(900); await z("karta"); }),
 ]);

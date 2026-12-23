@@ -130,6 +130,7 @@ export const D2_TEXT = {
   leaveTitle: "Na pewno wyjść?",
   leaveText: (n: number, limit: number) =>
     `Skok ${n} z ${limit} jeszcze trwa. Jeśli teraz wyjdziesz, przepadnie bez wyniku i nie da się go powtórzyć.`,
+  leaveTrial: "Skok na próbę jeszcze trwa. Jeśli teraz wyjdziesz, przerwiesz go.",
   leaveStay: "Skacz dalej",
   leaveGo: "Wyjdź",
   leaveGoSmall: "skok przepadnie",

@@ -188,7 +188,7 @@ function DailyJump({
   // Punkty za wiatr: tym samym kodem co serwer, z dnia biletu (skok na próbę: dzisiejszy dzień).
   const [wind, setWind] = useState<WindScore | null>(null);
   const [landed, setLanded] = useState(false);
-  const leave = useLeaveQuestion(ticket !== null && !landed);
+  const leave = useLeaveQuestion(screen.kind === "jump" && !landed);
   const contest: ContestJump = {
     hudName: screen.kind === "watch" ? jumperNick(screen.nick) : name,
     outfit: save.settings.outfit,
@@ -235,7 +235,7 @@ function DailyJump({
         focusOnEntry={focusOnEntry}
         contest={contest}
       />
-      {leave.asking && ticket && <LeaveQuestion n={ticket.n} limit={limit} onStay={leave.stay} />}
+      {leave.asking && <LeaveQuestion count={ticket && { n: ticket.n, limit }} onStay={leave.stay} />}
     </>
   );
 }
