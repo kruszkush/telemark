@@ -107,4 +107,4 @@ Nie dotyczy, bo Telemark nie ma umiejętności postaci.
 - Ban w trakcie sezonu: do polecenia `przelicz` skocznia zbanowanego stoi jako „konto zablokowane”.
 - Po 1.02.2027 nie cofać strony do wersji sprzed `92795f3`: stara nie zna klucza `s2027-01` i zgubi historię z rekordami.
 - Próby prawdziwych skoków 23.12 po całości: mysz, palec, gość, zerwana sieć, strona na komputerze i telefonie przeszły.
-- Kroki 11–12 czekają na wklejenie serwera przez Mateusza.
+- Krok 11 zrobiony 23.12: serwer `a2933e2`, strona 16.3 (telemark `43b5964`), próba Mateusza (3 skoki) bez błędu, sezon `m2027-01` ruszył o 2:02, punkty od 12:00. Krok 12: mapa na żywo sprawdzona, pierwsze skoki graczy jeszcze nie.

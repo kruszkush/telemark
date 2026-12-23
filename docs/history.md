@@ -3,6 +3,7 @@
 Wpisy przeniesione ze STAN.md 28.11.2026 (zapisy z datą, nie stan).
 
 - 23.12 (Mateusz): „X” w trakcie skoku najpierw pyta, w obu grach. W 24.5-test u Mateusza nie pytał: przeglądarka trzymała starą grę do 10 minut po wrzutce, a skok na próbę nie był objęty; oba poprawione w 24.6-test. Punkty mapy od 12:00 w dniu startu, z informacją na stronie.
+- 23.12 o 2:02: Szczytowanie miesiąca ruszyło na prawdziwej stronie (16.3), pierwszy miesiąc trwa do 31.01.2027.
 - 23.12: Szczytowanie miesiąca, wydania A, B i C gotowe i na stronie testowej (24.4-test). Mateusz: wszystko tego samego dnia, strona zawsze ciemna.
 - 23.12 (Mateusz: „chcę mieć to od dzisiaj”): start Szczytowania miesiąca przesunięty z 1 stycznia na dziś, pierwszy sezon do 31.01.2027, bany wspólne ze Skoczniami dnia, wiatr w plecy na 6–9 skoczniach zamiast zawsze 8.
 - 23.12: plan prawdziwej gry „Szczytowanie miesiąca” napisany i po jednej rundzie dwóch krytyków (`docs/plan_szczytowanie.md`, `_pomiary.md`, `_krytyka.md`). Bez kodu gry, strony i serwera. Przy okazji: bezpiecznik kosztów ma na serwerze próg 0,50 funta, a `lotnik/docs/serwer.md` mówi o 1 funcie.
