@@ -169,7 +169,7 @@ if (TRYB === "gosc") {
   ok("zamknięte okno: skok czeka z trasą mapy", k.length === 1 && k[0].trasa === "/tm/mapa-end");
   await ctx.unroute(end);
   const odp = page.waitForResponse((r) => r.url().endsWith("/tm/mapa-end"), { timeout: 40000 });
-  await page.click(".tm-play", { force: true }).catch(() => page.evaluate(() => document.querySelector(".tm-play").click()));
+  await page.click(".tm-play", { force: true }).catch(() => page.evaluate(() => window.tmGraj()));
   const r = await odp;
   ok("otwarte Skocznie dnia: skok doszedł (" + r.status() + ")", r.status() === 200);
   await page.waitForTimeout(500);

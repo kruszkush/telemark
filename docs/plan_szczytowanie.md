@@ -103,6 +103,8 @@ Nie dotyczy, bo Telemark nie ma umiejętności postaci.
 - Kroki 7–9 zrobione razem (`15742f5`), na stronie testowej 24.2-test. Ponad plan A: podświetlanie skoczni z paska i z tabeli (było w B). Przed startem sezonu sekcja jest schowana, a nie zapowiadana.
 - Wydania B i C zrobione tego samego dnia (lotnik `e64835f`, telemark `92795f3` i `099bbf5`), na stronie testowej 24.4-test. Szczyt przyznaje się sam 15 minut po końcu miesiąca, raz.
 - Inaczej niż makieta: przy poprzednim miesiącu także mapa i karty pokazują jego koniec, z ▶ przy skokach; dni w grze „2/5”, bo „z” wygląda w czcionce gry jak 2; nick w tabeli gry otwiera skoki gracza; strona zawsze ciemna (Mateusz).
-- Wypadło ze strony razem z kartami mistrzów: podium poprzedniego tygodnia, miesiąca i roku. Zwycięzcy są w Historii mistrzów.
+- Wypadło ze strony razem z kartami mistrzów: podium poprzedniego tygodnia, miesiąca i roku, ▶ „najlepszy skok” i zapowiedź płonących nart w legendzie. Zwycięzcy są w Historii mistrzów.
 - Ban w trakcie sezonu: do polecenia `przelicz` skocznia zbanowanego stoi jako „konto zablokowane”.
+- Po 1.02.2027 nie cofać strony do wersji sprzed `92795f3`: stara nie zna klucza `s2027-01` i zgubi historię z rekordami.
+- Próby prawdziwych skoków 23.12 po całości: mysz, palec, gość, zerwana sieć, strona na komputerze i telefonie przeszły.
 - Kroki 11–12 czekają na wklejenie serwera przez Mateusza.
