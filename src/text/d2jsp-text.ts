@@ -127,6 +127,12 @@ export const D2_TEXT = {
   about: "O grze i autorze",
   exit: "Wróć do skoczni dnia (ten skok przepada)",
   exitTrial: "Wróć do skoczni dnia",
+  leaveTitle: "Na pewno wyjść?",
+  leaveText: (n: number, limit: number) =>
+    `Skok ${n} z ${limit} jeszcze trwa. Jeśli teraz wyjdziesz, przepadnie bez wyniku i nie da się go powtórzyć.`,
+  leaveStay: "Skacz dalej",
+  leaveGo: "Wyjdź",
+  leaveGoSmall: "skok przepadnie",
   sending: "Wysyłanie skoku do serwera…",
   saved: (m: number, p: number, place: number, of: number, group: string) =>
     `Zapisany skok: ${meters(m)} m, ${pts(p)} pkt. Dzisiaj na skoczni (${group.toLowerCase()}): miejsce ${place} z ${of}.`,

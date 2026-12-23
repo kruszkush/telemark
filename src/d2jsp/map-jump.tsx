@@ -26,7 +26,9 @@ import { dayOf } from "./daily";
 import { ownHill, scoreDailyInputs } from "./jump-check";
 import { JumpFrame } from "./jump-frame";
 import { AfterJump, type GameScore } from "./map-after";
+import { LeaveQuestion, useLeaveQuestion } from "./leave-question";
 import { jumperNick } from "./nick";
+import { callPage } from "./page";
 import { useDay } from "./use-day";
 import { windCounts, type WindScore } from "./wind-points";
 
@@ -36,15 +38,6 @@ export function mapHillFromUrl(): HillChoice | null {
   return id === null ? null : (ownHill(id) ?? null);
 }
 
-/** Woła funkcję, którą strona z mapą wystawia grze w oknie (d2jsp/strona.js); poza stroną nic nie robi. */
-function callPage(name: "tmZamknij" | "tmSzczytStan" | "tmSzczytBilet", ...args: unknown[]): void {
-  try {
-    const fn: unknown = Reflect.get(window.parent, name);
-    if (typeof fn === "function") Reflect.apply(fn, undefined, args);
-  } catch {
-    // Gra otwarta poza stroną licznika: nie ma komu powiedzieć.
-  }
-}
 const backToMap = () => callPage("tmZamknij");
 
 type Phase =
@@ -170,6 +163,8 @@ function Jump({
   const [wind, setWind] = useState<WindScore | null>(null);
   const [game, setGame] = useState<GameScore | null>(null);
   const [over, setOver] = useState(false);
+  const [landed, setLanded] = useState(false);
+  const leave = useLeaveQuestion(ticket !== null && !landed && !over);
   const [, redraw] = useReducer((n: number) => n + 1, 0);
   const gid = ticket?.gid ?? null;
   useEffect(
@@ -198,6 +193,7 @@ function Jump({
     holder: name,
     exit: { label: ticket ? M.exit : M.back, go: backToMap },
     waitOnGate: true,
+    hold: leave.asking,
     ...(ticket ? { seed: ticket.seed } : {}),
     onTouchdown: (jump, inputs) => {
       const L = jump.state.logic;
@@ -205,6 +201,7 @@ function Jump({
       const scored = windCounts(day) ? scoreDailyInputs(hill, ticket ? ticket.seed : jump.seed, inputs, day) : null;
       setWind(scored);
       const p = scored ? scored.pointsWithWind : L.points;
+      setLanded(true);
       setGame({ p: Math.max(0, p), m: L.distanceHalfM, fell: L.fallType !== 0 });
       if (ticket) sendJump(ticket, encodeInputs(inputs), { p, m: L.distanceM });
     },
@@ -225,6 +222,7 @@ function Jump({
         focusOnEntry={focusOnEntry}
         contest={contest}
       />
+      {leave.asking && ticket && <LeaveQuestion n={ticket.n} limit={ticket.limit} onStay={leave.stay} />}
       {over && (
         <AfterJump
           ticket={ticket}

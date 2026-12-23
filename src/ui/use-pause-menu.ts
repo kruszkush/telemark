@@ -8,9 +8,10 @@ const PANEL_OPENER_ATTRIBUTE = "data-opens-panel";
 
 /**
  * The menu of the jump screen. In phone landscape its buttons sit behind a pause button; the jump stops while
- * they are open, and the focus goes into them and back to the pause button after.
+ * they are open, and the focus goes into them and back to the pause button after. `hold` stops the jump without the
+ * menu (a question over the picture).
  */
-export function usePauseMenu() {
+export function usePauseMenu(hold: boolean) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [panel, setPanel] = useState<MenuPanel>("menu");
   /** For the jump loop, which outlives a render. */
@@ -35,7 +36,9 @@ export function usePauseMenu() {
     (opener ?? resumeButtonRef.current)?.focus();
   }, [panel]);
   useEffect(() => {
-    pausedRef.current = menuOpen;
+    pausedRef.current = menuOpen || hold;
+  }, [menuOpen, hold]);
+  useEffect(() => {
     // The controls cover everything else, so the focus goes into them and returns to the pause button after.
     if (menuOpen) resumeButtonRef.current?.focus();
     else if (menuWasOpenRef.current) pauseButtonRef.current?.focus();

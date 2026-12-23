@@ -1,6 +1,7 @@
 // Próba skoku z mapy „Szczytowanie miesiąca” (docs/plan_szczytowanie.md, krok 6): gra z dist-d2jsp w oknie strony
 // (d2jsp/strona.js) na localhost:8801, serwer lotnik-test, konto próbne z lotnik/out. Prawdziwe skoki myszą albo palcem.
-// Użycie: node scripts/szczyt-proba.mjs <folder zrzutów> mysz|palec|siec|gosc|strona|stronatel [skocznia]
+// Użycie: node scripts/szczyt-proba.mjs <folder zrzutów> mysz|palec|siec|gosc|strona|stronatel|wyjscie|wyjscietel [skocznia]
+// wyjscie, wyjscietel: „X” w trakcie skoku pyta, po skoku zamyka od razu; też w Skoczniach dnia
 // strona, stronatel: cała droga przez prawdziwą stronę (scripts/d2jsp-strona.py zapisana w STRONA=plik.html), z przejęciem skoczni
 // Wcześniej: node node_modules/vite/bin/vite.js build -c vite.d2jsp.config.ts
 import { randomBytes } from "node:crypto";
@@ -15,7 +16,7 @@ const VC = join(homedir(), "Vibe coding");
 const ENV = readFileSync(join(VC, "lotnik-serwer.env"), "utf8");
 const HASLO = /TEST_HASLO=([^\s"\\]+)/.exec(ENV)?.[1] ?? "";
 const API = "https://us-east1-rich-chimera-344319.cloudfunctions.net/lotnik-test";
-const PALEC = TRYB === "palec" || TRYB === "stronatel", MAPA = TRYB.startsWith("strona");
+const PALEC = TRYB === "palec" || TRYB === "stronatel" || TRYB === "wyjscietel", MAPA = TRYB.startsWith("strona");
 const LAD = Number(process.env.LAD ?? 30); // ile metrów za progiem przygotować lądowanie
 mkdirSync(OUT, { recursive: true });
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".woff2": "font/woff2", ".png": "image/png" };
@@ -29,7 +30,7 @@ const server = createServer((req, res) => {
   res.writeHead(200, { "Content-Type": TYPES[extname(file)] ?? "application/octet-stream" }).end(readFileSync(file));
 });
 // Serwer testowy dopuszcza localhost:88xx; osobny port na tryb, żeby próby mogły iść naraz.
-const PORT = { mysz: 8811, palec: 8812, siec: 8813, gosc: 8814, strona: 8815, stronatel: 8816 }[TRYB];
+const PORT = { mysz: 8811, palec: 8812, siec: 8813, gosc: 8814, strona: 8815, stronatel: 8816, wyjscie: 8817, wyjscietel: 8818 }[TRYB];
 await new Promise((ok) => server.listen(PORT, ok));
 
 const post = async (path, body) => {
@@ -174,6 +175,42 @@ if (TRYB === "gosc") {
   ok("otwarte Skocznie dnia: skok doszedł (" + r.status() + ")", r.status() === 200);
   await page.waitForTimeout(500);
   ok("kolejka pusta", (await kolejka()).length === 0);
+} else if (TRYB.startsWith("wyjscie")) {
+  const X = async () => { const b = page.locator(".tm-x"); if (PALEC) await b.tap(); else await b.click(); };
+  const pytanie = gra.getByRole("alertdialog"), okno = () => page.evaluate(() => !document.querySelector(".tm-okno").hidden);
+  const klatka = () => frame().evaluate(() => window.telemarkJumpProbe?.frame);
+  const stoi = async () => { const a = await klatka(); await page.waitForTimeout(600); return a === (await klatka()); };
+  await gra.locator("canvas").waitFor(); await page.waitForTimeout(800);
+  await X(); await pytanie.waitFor({ timeout: 3000 }); await shot("belka");
+  console.log("     pytanie:", (await pytanie.innerText()).replace(/\s+/g, " "));
+  ok("belka: X pyta, okno zostaje", await okno());
+  await X(); await page.waitForTimeout(200); ok("belka: drugi X nie zamyka", (await okno()) && (await pytanie.count()) === 1);
+  await nacisnij("Skacz dalej"); await pytanie.waitFor({ state: "detached", timeout: 3000 });
+  await X(); await pytanie.waitFor({ timeout: 3000 }); await page.keyboard.press("Escape");
+  await pytanie.waitFor({ state: "detached", timeout: 3000 });
+  ok("belka: Esc zostaje w skoku, bez menu", (await okno()) && !(await gra.locator(".game.menu-open").count()));
+  // Palcem „X” da się trafić także w locie: skok ma stać pod pytaniem i lecieć dalej po odpowiedzi.
+  await skok({ przedLadowaniem: PALEC ? async () => {
+    await X(); await pytanie.waitFor({ timeout: 3000 }); await shot("lot-pytanie");
+    ok("lot: skok stoi pod pytaniem", await stoi());
+    await gra.getByRole("button", { name: "Skacz dalej" }).tap(); await page.waitForTimeout(150);
+    ok("lot: po odpowiedzi leci dalej", !(await stoi()));
+  } : undefined });
+  console.log("     tytuł:", await wynik());
+  await X(); await page.waitForTimeout(300); ok("po skoku: X zamyka bez pytania", !(await okno()));
+  await page.evaluate((h) => window.tmSkacz(h), HILL); await gra.locator("canvas").waitFor(); await page.waitForTimeout(800);
+  await X(); await pytanie.waitFor({ timeout: 3000 }); await nacisnij("Wyjdź"); await page.waitForTimeout(300);
+  ok("Wyjdź: okno zamknięte", !(await okno()));
+  // Skocznie dnia: ten sam „X”.
+  await page.evaluate(() => window.tmGraj()); const skacz = gra.locator(".d2-hill.d2-next button").first();
+  await skacz.waitFor({ timeout: 15000 }); await page.waitForTimeout(500);
+  await X(); await page.waitForTimeout(300); ok("ekran dnia: X zamyka bez pytania", !(await okno()));
+  await page.evaluate(() => window.tmGraj()); await skacz.waitFor({ timeout: 15000 }); await skacz.click();
+  await gra.locator("canvas").waitFor(); await page.waitForTimeout(800);
+  await X(); await pytanie.waitFor({ timeout: 3000 }); await shot("dzien");
+  console.log("     pytanie:", (await pytanie.innerText()).replace(/\s+/g, " "));
+  await nacisnij("Skacz dalej"); await page.waitForTimeout(300); ok("skocznie dnia: zostaje w skoku", await okno());
+  await X(); await nacisnij("Wyjdź"); await page.waitForTimeout(300); ok("skocznie dnia: Wyjdź zamyka", !(await okno()));
 } else if (MAPA) {
   await skok();
   const w = await wynik();

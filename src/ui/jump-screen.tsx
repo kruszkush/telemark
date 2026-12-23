@@ -91,6 +91,8 @@ export interface ContestJump {
   waitOnGate?: boolean;
   /** A plain way out in place of the question about the competition (a daily jump has nothing to keep). */
   exit?: { label: string; go: () => void };
+  /** The jump stands still under a question of the d2jsp page (leave-question.tsx). */
+  hold?: boolean;
 }
 
 /** The competition's way on, which acts once however many presses or keys ask for it. */
@@ -353,7 +355,7 @@ export function JumpScreen(props: Props) {
   const touch = useMediaQuery(TOUCH_QUERY);
   const steering = useSteering(touch, settings, onSettings);
   const { controls, tiltOn } = steering;
-  const { pausedRef, panelHeadingRef, pauseButtonRef, resumeButtonRef, ...menu } = usePauseMenu();
+  const { pausedRef, panelHeadingRef, pauseButtonRef, resumeButtonRef, ...menu } = usePauseMenu(props.contest?.hold === true);
   const soundRef = useSoundEngine(settings.sound);
   const look = useVisitScenery(settings.scenery, settings.weather);
   const ghost = props.recordGhost;

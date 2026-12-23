@@ -33,6 +33,7 @@ import { windCounts, type WindScore } from "./wind-points";
 import { jumperNick } from "./nick";
 import { D2_TEXT as T } from "../text/d2jsp-text";
 import { JumpFrame } from "./jump-frame";
+import { LeaveQuestion, useLeaveQuestion } from "./leave-question";
 import { MapJump, mapHillFromUrl } from "./map-jump";
 import { useDay } from "./use-day";
 import { tabFromUrl } from "./week-table";
@@ -162,6 +163,8 @@ interface JumpProps {
   onSettings: (change: Partial<Settings>) => void;
   back: () => void;
   focusOnEntry: boolean;
+  /** Ile skoków na skocznię dnia. */
+  limit: number;
   /** Skok dnia wylądował: wysłany, czekamy na wynik serwera. */
   onSent: (gid: string, p: number, grupa: number) => void;
   onTrialResult: (m: number, p: number) => void;
@@ -175,6 +178,7 @@ function DailyJump({
   onSettings,
   back,
   focusOnEntry,
+  limit,
   onSent,
   onTrialResult,
 }: JumpProps) {
@@ -183,6 +187,8 @@ function DailyJump({
   const name = nick ?? UI_TEXT.hud.playerName;
   // Punkty za wiatr: tym samym kodem co serwer, z dnia biletu (skok na próbę: dzisiejszy dzień).
   const [wind, setWind] = useState<WindScore | null>(null);
+  const [landed, setLanded] = useState(false);
+  const leave = useLeaveQuestion(ticket !== null && !landed);
   const contest: ContestJump = {
     hudName: screen.kind === "watch" ? jumperNick(screen.nick) : name,
     outfit: save.settings.outfit,
@@ -200,12 +206,14 @@ function DailyJump({
     exit: { label: ticket ? T.exit : screen.kind === "watch" && screen.from ? T.backToPlayer : T.exitTrial, go: back },
     // Mateusz 14.11: na belce wiatr stoi i można czekać bez końca, bez dyskwalifikacji (też w skoku na próbę).
     waitOnGate: true,
+    hold: leave.asking,
     ...(ticket ? { seed: ticket.seed } : {}),
     onTouchdown: (jump, inputs) => {
       const L = jump.state.logic;
       const day = ticket ? ticket.day : dayOf(Date.now());
       const scored = windCounts(day) ? scoreDailyInputs(hill, ticket ? ticket.seed : jump.seed, inputs, day) : null;
       setWind(scored);
+      setLanded(true);
       const p = scored ? scored.pointsWithWind : L.points;
       if (ticket) {
         onSent(ticket.gid, p, ticket.grupa);
@@ -214,18 +222,21 @@ function DailyJump({
     },
   };
   return (
-    <JumpFrame
-      key={screen.key}
-      hill={hill}
-      save={save}
-      onSettings={onSettings}
-      onFinished={(result) => {
-        if (screen.kind === "jump") update((prev) => withJump(prev, hill.id, result, new Date(), name));
-      }}
-      onExit={back}
-      focusOnEntry={focusOnEntry}
-      contest={contest}
-    />
+    <>
+      <JumpFrame
+        key={screen.key}
+        hill={hill}
+        save={save}
+        onSettings={onSettings}
+        onFinished={(result) => {
+          if (screen.kind === "jump") update((prev) => withJump(prev, hill.id, result, new Date(), name));
+        }}
+        onExit={back}
+        focusOnEntry={focusOnEntry}
+        contest={contest}
+      />
+      {leave.asking && ticket && <LeaveQuestion n={ticket.n} limit={limit} onStay={leave.stay} />}
+    </>
   );
 }
 
@@ -319,6 +330,7 @@ function DailyApp() {
         onSettings={onSettings}
         back={from ? () => show(from) : back}
         focusOnEntry={navigated}
+        limit={d?.limit ?? 10}
         onSent={expect}
         onTrialResult={(m, p) =>
           // Gość skacze na próbę na skoczniach dnia, zalogowany bez zapisu tylko na treningu.
