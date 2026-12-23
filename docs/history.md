@@ -2,6 +2,7 @@
 
 Wpisy przeniesione ze STAN.md 28.11.2026 (zapisy z datą, nie stan).
 
+- 23.12: Szczytowanie miesiąca, wydania A, B i C gotowe i na stronie testowej (24.4-test). Mateusz: wszystko tego samego dnia, strona zawsze ciemna.
 - 23.12 (Mateusz: „chcę mieć to od dzisiaj”): start Szczytowania miesiąca przesunięty z 1 stycznia na dziś, pierwszy sezon do 31.01.2027, bany wspólne ze Skoczniami dnia, wiatr w plecy na 6–9 skoczniach zamiast zawsze 8.
 - 23.12: plan prawdziwej gry „Szczytowanie miesiąca” napisany i po jednej rundzie dwóch krytyków (`docs/plan_szczytowanie.md`, `_pomiary.md`, `_krytyka.md`). Bez kodu gry, strony i serwera. Przy okazji: bezpiecznik kosztów ma na serwerze próg 0,50 funta, a `lotnik/docs/serwer.md` mówi o 1 funcie.
 - 23.12 (Mateusz: „tak, przyjęta”): makieta strony ze Szczytowaniem miesiąca przyjęta w szóstej wersji (44626d3). Ustalenia: `docs/zasady_walka_o_skocznie.md`.

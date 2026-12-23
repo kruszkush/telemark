@@ -5,7 +5,7 @@ Ustalenia (nie planuję ich od nowa): `docs/zasady_walka_o_skocznie.md`. Wzór w
 ## Termin
 - **Start dzisiaj, 23.12.2026**, od razu gdy gra jest gotowa (Mateusz 23.12: „chcę mieć to od dzisiaj”; zastąpione: start 1 stycznia). Pierwszy sezon to jeden okres od chwili startu do końca 31 stycznia 2027. Od 1 lutego sezon to zwykły miesiąc.
 - Dziś powstaje **wydanie A**: pełna uczciwa gra (mapa, skoki, przejęcia, punkty, tabela na żywo, telefon). Około 4–5 godzin mojej pracy; każda runda poprawek po ocenie Mateusza 20–40 minut.
-- Nie zdąży dziś cała strona z makiety. **Wydanie B** (reszta układu) w następnych dniach, 1–2 godziny. **Wydanie C** (koniec sezonu, nagroda) przed 31 stycznia, 1–1,5 godziny.
+- (zastąpione 23.12: Mateusz „Wszystko jest dzisiaj robione”, wydania A, B i C powstają tego samego dnia, start sezonu po całości) Nie zdąży dziś cała strona z makiety. **Wydanie B** (reszta układu) w następnych dniach, 1–2 godziny. **Wydanie C** (koniec sezonu, nagroda) przed 31 stycznia, 1–1,5 godziny.
 - Kolejność dziś: strona testowa, ocena Mateusza, prawdziwy serwer (wkleja Mateusz), próba na nim, jedno polecenie startu. Nie rusza, dopóki próba (krok 11) nie przejdzie bez błędu; wtedy start przesuwa się o tyle, ile trwa poprawka, a koniec sezonu zostaje.
 - Gdy zabraknie czasu, do B przechodzą kolejno: pasek „Na żywo”, „Twoje skoki dziś”, skok gościa z mapy.
 - Nie wiem: ile rund poprawek będzie po ocenie i jak zachowa się okno po skoku na prawdziwym telefonie.
@@ -53,7 +53,7 @@ Mateusz zobaczył je 23.12 i kazał budować od razu. Wprost wypowiedział się 
 - Punkty gracza = sekundy posiadania / 36, liczone przy odczycie, ucięte na końcu miesiąca.
 - Przejęcie to jedna transakcja: stary i nowy właściciel, wyrok o kopii i zapis „koniec” razem; czas przejęcia z serwera, nie wcześniejszy niż poprzednie. Powtórzona wysyłka pomija własny numer skoku.
 - Wiatr: ziarno z sekretu, nazwy serwera (test albo prawdziwy), miesiąca, skoczni i numeru próby; pierwsza próba z przydzielonym kierunkiem. Przeglądarka dostaje prędkość i kierunek, ziarno dopiero z biletem.
-- Szczyty (wydanie C) w osobnym zbiorze i osobnym polu odpowiedzi, bo dzisiejsza strona przewraca się na nieznanym pucharze.
+- Szczyty (wydanie C): klucz `s2027-01` w tym samym zbiorze pucharów i w `slawa`; nowa strona zna ten klucz, a wchodzi przed pierwszym szczytem (zastąpione 23.12: osobny zbiór i pole).
 
 ## Świeżość i koszt
 Jeden wspólny odczyt dla wszystkich: serwer trzyma w pamięci stan miesiąca 30 s, a dane graczy 2 minuty; świeżo czyta tylko przy starcie i końcu skoku. `/tm/mapa-end` oddaje nowy stan od razu, a strona odrzuca stan ze starszym numerem zmiany, więc po zdobyciu nie wraca stara flaga. Własny wynik i liczbę skoków strona trzyma z odpowiedzi po skoku, dopóki serwer nie poda co najmniej tylu skoków. Strona pyta co 60 s i tylko przy widocznej karcie; punkty między pytaniami liczy sama. Najgorszy przypadek ok. 0,28 funta miesięcznie, niezależnie od liczby otwartych stron. Bezpiecznik wyłącza cały projekt (obie gry i konta) przy 0,50 funta, dlatego zużycie sprawdzam 24 i 27 grudnia oraz 2 stycznia.
@@ -101,4 +101,8 @@ Nie dotyczy, bo Telemark nie ma umiejętności postaci.
 - Kroki 0–5 zrobione: lotnik `0ee2f5b`, telemark `f62a409`, serwer testowy wdrożony, wszystkie testy zielone. Reguła kopii na 3423 prawdziwych skokach 9 graczy (632 z telefonu), ok. 138 tys. par: 0 fałszywych alarmów, wszystkie dokładne kopie złapane.
 - Krok 6 zrobiony (`1254c6b`): okno po skoku działa myszą i palcem, zerwana sieć i zamknięte okno nie gubią skoku.
 - Kroki 7–9 zrobione razem (`15742f5`), na stronie testowej 24.2-test. Ponad plan A: podświetlanie skoczni z paska i z tabeli (było w B). Przed startem sezonu sekcja jest schowana, a nie zapowiadana.
-- Kroki 10–12 nie zaczęte.
+- Wydania B i C zrobione tego samego dnia (lotnik `e64835f`, telemark `92795f3` i `099bbf5`), na stronie testowej 24.4-test. Szczyt przyznaje się sam 15 minut po końcu miesiąca, raz.
+- Inaczej niż makieta: przy poprzednim miesiącu także mapa i karty pokazują jego koniec, z ▶ przy skokach; dni w grze „2/5”, bo „z” wygląda w czcionce gry jak 2; nick w tabeli gry otwiera skoki gracza; strona zawsze ciemna (Mateusz).
+- Wypadło ze strony razem z kartami mistrzów: podium poprzedniego tygodnia, miesiąca i roku. Zwycięzcy są w Historii mistrzów.
+- Ban w trakcie sezonu: do polecenia `przelicz` skocznia zbanowanego stoi jako „konto zablokowane”.
+- Kroki 11–12 czekają na wklejenie serwera przez Mateusza.

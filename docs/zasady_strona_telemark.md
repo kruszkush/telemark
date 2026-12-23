@@ -2,6 +2,10 @@
 
 Wydzielone 16.12.2026 z `docs/zasady_d2jsp.md` (reszta ustaleń Telemarka na d2jsp tam). Wykonanie: `docs/plan_strona_telemark.md`.
 
+### Zmiany 23.12.2026 (nowsze niż reszta pliku)
+- Strona zawsze ciemna, niezależnie od ustawień przeglądarki, na testowej i oficjalnej (Mateusz).
+- Układ według przyjętej makiety `proto/walka-o-skocznie/` (`docs/zasady_walka_o_skocznie.md`). Zastępuje punkty niżej o dwóch kolumnach, dużym banerze, kartach mistrzów, wyścigach i legendzie: pełne tabele tygodnia, miesiąca i roku są w grze, na stronie zostaje po jednym liderze.
+
 ### Strona Telemarka bez licznika postów (Mateusz 16.12.2026, makieta `proto/strona-telemark/`, wersja 5)
 - Licznik postów wyłączony: znika wszystko o postach (kafelki postów, wybór dat, ranking postów, prawa kolumna z pucharami i wyścigami postów, historia i galeria postów, legenda pucharów za posty). Konta weryfikuje Mateusz ręcznie (kod z forum już nikt nie czyta); awatary nowych graczy wstawiam z linku od Mateusza.
 - Układ starej strony zostaje (Mateusz: „tamta forma była ładna i przejrzysta”): główna kolumna i prawa kolumna 320 px, te same karty, kolory i czcionki. Nie wymyślać nowych form; nowe są tylko treści.
