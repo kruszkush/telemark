@@ -116,10 +116,7 @@
 #szczyt .tz .n{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #szczyt .tz small{display:block;color:var(--mute);font-size:12px;font-weight:400}
 #szczyt .tz .pk{text-align:right;font-weight:700;font-size:14.5px}
-#szczyt .tz .pk small{color:#2c8a4b}
-@media (prefers-color-scheme:dark){
- #szczyt .tz .pk small{color:#5fc983}
-}
+#szczyt .tz .pk small{color:#5fc983}
 #szczyt .tz li.plus{animation:sz-pl 4s}
 #szczyt .tz li.minus{animation:sz-mi 4s}
 @keyframes sz-pl{0%,50%{background:rgba(63,191,111,.28)}}

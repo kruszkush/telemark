@@ -49,6 +49,8 @@ async function run(n, vp, kroki, dane = stan(), sesja = true) {
   await p.goto("http://localhost:8820/");
   await p.waitForTimeout(1800);
   await kroki(p, (x, o) => p.screenshot({ path: join(OUT, `${n}-${x}.png`), ...o }));
+  const tlo = await p.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  if (tlo !== "rgb(20, 20, 19)") { zle++; console.log(n, "strona nie jest ciemna:", tlo); } // przeglądarka próby zgłasza jasny motyw
   const s = await p.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
   if (s[0] > s[1]) { zle++; console.log(n, "strona szersza niż ekran", s.join(" > ")); }
   await c.close();
@@ -84,7 +86,6 @@ await Promise.all([
     await p.click('#lid [data-tab="w"]'); await p.waitForTimeout(300);
     if (!(await p.$('iframe[src*="tab=w"]'))) { zle++; console.log("lider nie otwiera tabeli tygodnia"); }
   }),
-  run("ciemny", { viewport: { width: 1920, height: 1080 }, colorScheme: "dark" }, async (p, z) => { await z("strona"); }),
   run("pusty", { viewport: { width: 1920, height: 1080 } }, async (p, z) => { await z("gosc"); }, stan({ pusty: true, przed: true }), false),
   run("bezmapy", { viewport: { width: 1920, height: 1080 } }, async (p, z) => { await z("strona"); if (await p.isVisible("#szczyt")) { zle++; console.log("sekcja widoczna bez mapy"); } }, { start: false }),
   run("tel", TEL, async (p, z) => { await z("calosc", { fullPage: true }); await p.tap("#szczyt .lista summary"); await p.waitForTimeout(200); await (await p.$("#szczyt .lista")).scrollIntoViewIfNeeded(); await z("lista"); await p.tap('.sk[data-id="own-21"]'); await p.waitForTimeout(900); await z("karta"); }),
