@@ -17,6 +17,17 @@ function weekName(key: string, months: readonly string[]): string {
   return `${months[thu.getUTCMonth()] ?? ""} · tydzień ${Math.round((mon - first) / (7 * DAY)) + 1}`;
 }
 
+const MONTHS = ["Styczeń", "Luty", "Marzec", "Kwiecień", "Maj", "Czerwiec", "Lipiec", "Sierpień", "Wrzesień", "Październik", "Listopad", "Grudzień"];
+const MONTHS_OF = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"];
+const DAYS = ["niedziela", "poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota"];
+/** Nazwa okresu z klucza: „Rok 2026”, „Grudzień 2026”, „Grudzień · tydzień 4”. */
+const periodName = (key: string): string =>
+  key.startsWith("y")
+    ? `Rok ${key.slice(1)}`
+    : key.startsWith("m")
+      ? `${MONTHS[Number(key.slice(6, 8)) - 1] ?? ""} ${key.slice(1, 5)}`
+      : weekName(key, MONTHS);
+
 export const D2_TEXT = {
   title: "Skocznie dnia",
   // Opis zasad w trzech częściach: środkowa (co się liczy) na czerwono (Mateusz 15.11, .d2-key).
@@ -85,7 +96,6 @@ export const D2_TEXT = {
   // Ekran dnia wg makiety proto/uklad-dnia (Mateusz 14.11): nazwa gry z datą, karty skoczni z rekordami.
   gameTitle: "Telemark",
   dateLine: (day: string) => {
-    const DAYS = ["niedziela", "poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota"];
     const [y, m, d] = day.split("-").map(Number);
     const dow = new Date(Date.UTC(y ?? 2026, (m ?? 1) - 1, d ?? 1)).getUTCDay();
     return `${DAYS[dow] ?? ""} ${d ?? ""}.${String(m ?? "").padStart(2, "0")}`;
@@ -128,26 +138,29 @@ export const D2_TEXT = {
   training: "Skacz na treningu",
   trainingShort: "Skacz",
   trainingResult: (m: number, p: number) => `Skok treningowy: ${meters(m)} m, ${pts(p)} pkt (bez zapisu).`,
-  tableCaption: (k: "w" | "m", key: string) => {
-    const w = /^w(\d{4})-(\d{2})$/.exec(key);
-    if (k === "w") return w ? `Tydzień ${Number(w[2])}.` : "Tydzień";
-    const MONTHS = [
-      "Styczeń",
-      "Luty",
-      "Marzec",
-      "Kwiecień",
-      "Maj",
-      "Czerwiec",
-      "Lipiec",
-      "Sierpień",
-      "Wrzesień",
-      "Październik",
-      "Listopad",
-      "Grudzień",
-    ];
-    const m = /^m(\d{4})-(\d{2})$/.exec(key);
-    return (m ? MONTHS[Number(m[2]) - 1] : undefined) ?? "Miesiąc";
+  /** Zakładki tabel i opis okresu nad tabelą (makieta proto/walka-o-skocznie: „Dziś”, „Tydzień”, „Miesiąc”, „Rok”). */
+  tabs: { d: "Dziś", w: "Tydzień", m: "Miesiąc", y: "Rok" },
+  periodName,
+  periodPrize: {
+    w: "Do zdobycia złote narty tygodnia",
+    m: "Do zdobycia fioletowe narty miesiąca",
+    y: "Do zdobycia niebieskie narty roku",
   },
+  /** Ile się liczy i ile zostało (sekundy do końca okresu). */
+  periodRule: (days: number, left: number) => {
+    const d = Math.floor(left / 86400),
+      h = Math.max(1, Math.floor(left / 3600));
+    return `Liczy się ${days} najlepszych dni · koniec za ${d === 0 ? `${h} h` : d === 1 ? "1 dzień" : `${d} dni`}`;
+  },
+  dayName: (day: string) => `${DAYS[new Date(`${day}T12:00:00Z`).getUTCDay()] ?? ""} ${Number(day.slice(8, 10))} ${MONTHS_OF[Number(day.slice(5, 7)) - 1] ?? ""}`,
+  todayRule: "Liczą się dwa najlepsze skoki z każdej skoczni · koniec o północy",
+  tablePerDay: "Na dzień",
+  tableJumpsToday: "Skoki dziś",
+  tablePlayer: (nick: string) => `Skoki gracza ${nick}`,
+  daysOf: (n: number, all: number) => `${n}/${all}`, // „z” w czcionce gry wygląda jak 2
+  whole: (p: number) => p.toLocaleString("pl-PL", { useGrouping: "always" }),
+  big: (p: number) =>
+    p.toLocaleString("pl-PL", { minimumFractionDigits: 1, maximumFractionDigits: 1, useGrouping: "always" }),
   tablePlace: "#",
   tablePlaceLong: "Miejsce",
   tableName: "Gracz",
@@ -156,7 +169,6 @@ export const D2_TEXT = {
   noJumps: "–",
   dayDone: "Wszystkie skoki na dziś wykorzystane. Nowe skocznie jutro.",
   tablesLabel: "Tabele",
-  tabToday: "Dzisiaj",
   tableDays: "Dni",
   tableJumps: "Skoki",
   tableDay: "Dzień",
@@ -174,13 +186,7 @@ export const D2_TEXT = {
   playerLoading: "Wczytywanie skoków…",
   playerError: "Nie udało się wczytać skoków gracza.",
   playerPeriod: (key: string, sum: number, n: number) => {
-    const MONTHS = ["Styczeń", "Luty", "Marzec", "Kwiecień", "Maj", "Czerwiec", "Lipiec", "Sierpień", "Wrzesień", "Październik", "Listopad", "Grudzień"];
-    const name = key.startsWith("y")
-      ? `Rok ${key.slice(1)}`
-      : key.startsWith("m")
-        ? `${MONTHS[Number(key.slice(6, 8)) - 1] ?? ""} ${key.slice(1, 5)}`
-        : weekName(key, MONTHS);
-    return `${name}: ${pts(sum)} pkt (liczy się ${n} najlepszych dni).`;
+    return `${periodName(key)}: ${pts(sum)} pkt (liczy się ${n} najlepszych dni).`;
   },
   playerDays: "Dni",
   playerNoDays: "W tym okresie bez skoków.",

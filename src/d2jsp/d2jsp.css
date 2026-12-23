@@ -531,6 +531,53 @@
 .d2-tab:focus-visible {
   outline: 2px solid var(--accent);
 }
+/* Opis okresu nad tabelą i nicki do kliknięcia (Mateusz 23.12, makieta proto/walka-o-skocznie: .okr). */
+:root {
+  --gold: #e6b93a;
+  --gold2: #ffe38a;
+}
+.d2-okr {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 4px auto 8px;
+  font-size: clamp(11px, 2.6vw, 14px);
+  line-height: 1.45;
+  color: var(--muted);
+}
+.d2-okr svg {
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+.d2-okr span > * {
+  display: block;
+}
+.d2-okr b {
+  font-weight: inherit;
+  font-size: 1.2em;
+  color: var(--tone-white);
+}
+.d2-nick {
+  all: unset;
+  cursor: pointer;
+}
+.d2-nick:hover {
+  text-decoration: underline;
+}
+.d2-nick:focus-visible {
+  outline: 2px solid var(--accent);
+}
+@media (max-width: 480px) {
+  .d2-table td.contest-total,
+  .d2-table th.contest-total {
+    padding-left: 10px;
+  }
+}
+.d2-topavg {
+  color: #7fe0a0;
+}
 /* Na wąskim ekranie bez kolumn skoczni: zostaje gracz, skoki i wynik dnia. */
 @media (max-width: 560px) {
   .d2-table .d2-hcol {

@@ -35,6 +35,7 @@ import { D2_TEXT as T } from "../text/d2jsp-text";
 import { JumpFrame } from "./jump-frame";
 import { MapJump, mapHillFromUrl } from "./map-jump";
 import { useDay } from "./use-day";
+import { tabFromUrl } from "./week-table";
 
 type Screen =
   | { kind: "day" }
@@ -271,6 +272,7 @@ export function D2jspApp() {
 function DailyApp() {
   const [screen, setScreen] = useState<Screen>({ kind: "day" });
   const [navigated, setNavigated] = useState(false);
+  const [tab, setTab] = useState(tabFromUrl);
   const show = useCallback((next: Screen) => {
     setNavigated(true);
     setScreen(next);
@@ -364,6 +366,9 @@ function DailyApp() {
       onJump={start.onJump}
       onTrial={start.onTrial}
       onOpen={(kind) => show({ kind })}
+      tab={tab}
+      onTab={setTab}
+      onPlayer={(uid, okres, dd) => show({ kind: "player", uid, okres, day: dd })}
       focusOnEntry={navigated}
     />
   );

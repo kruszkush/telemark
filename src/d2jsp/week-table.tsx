@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { D2_TEXT as T } from "../text/d2jsp-text";
-import type { TablePeriod, Tables, TodayRow } from "./api";
+import type { TablePeriod, TableRow, Tables, TodayRow } from "./api";
 
 /**
  * Awatary z forum, które trzyma strona licznika (d2jsp/strona.js wystawia `tmAvatars` na oknie strony); gra poza
@@ -86,13 +86,23 @@ function ScrollBox({
   );
 }
 
-function Name({ row }: { row: Who }) {
+type OnPlayer = (uid: string, okres: string, day: string | null) => void;
+
+/** Nick w tabeli; klik otwiera „Skoki gracza” (wcześniej wyścigi na stronie). */
+function Name({ row, onOpen }: { row: Who; onOpen: ((uid: string) => void) | null }) {
+  const { uid } = row;
   return (
     <th scope="row" className="contest-name">
       {/* Awatar w nazwie, jak flaga w tabelach zawodów autora (.contest-who .flag-icon). */}
       <span className="contest-who">
         <Avatar row={row} />
-        {row.nick}
+        {uid === null || onOpen === null ? (
+          row.nick
+        ) : (
+          <button type="button" className="d2-nick" title={T.tablePlayer(row.nick)} onClick={() => onOpen(uid)}>
+            {row.nick}
+          </button>
+        )}
       </span>
     </th>
   );
@@ -107,20 +117,41 @@ function PlaceHead() {
   );
 }
 
-function Week({ period, me }: { period: TablePeriod; me: string | null }) {
+/** Tydzień, miesiąc albo rok: liczone dni, średnia na dzień (najlepsza na zielono), dzisiejsze skoki i suma. */
+function Period({
+  period,
+  me,
+  today,
+  jumps,
+  onPlayer,
+}: {
+  period: TablePeriod;
+  me: string | null;
+  today: readonly TodayRow[];
+  jumps: number;
+  onPlayer: OnPlayer;
+}) {
   const { shown, mine } = allAndMe(period.rows, me);
+  // Suma to najlepsze `dni` dni, więc średnia tylko z dni, które się liczą.
+  const perDay = (r: TableRow) => Math.round(r.suma / Math.max(1, Math.min(r.dni, period.dni)));
+  const best = Math.max(1, ...period.rows.map(perDay));
+  const todayOf = new Map(today.map((r) => [r.nick, r.skoki]));
   return (
-    <ScrollBox mineKey={`w${mine?.place ?? ""}`} guest={me === null}>
+    <ScrollBox mineKey={`${period.k}${mine?.place ?? ""}`} guest={me === null}>
       <table className="contest-table d2-table">
-        <caption className="sr-only">
-          {T.tableCaption(period.k, period.key)}
-        </caption>
+        <caption className="sr-only">{T.periodName(period.key)}</caption>
         <thead>
           <tr>
             <PlaceHead />
             <th scope="col">{T.tableName}</th>
             <th scope="col" className="contest-total">
               {T.tableDays}
+            </th>
+            <th scope="col" className="contest-total">
+              {T.tablePerDay}
+            </th>
+            <th scope="col" className="contest-total d2-hcol">
+              {T.tableJumpsToday}
             </th>
             <th scope="col" className="contest-total">
               {T.tablePoints}
@@ -130,20 +161,17 @@ function Week({ period, me }: { period: TablePeriod; me: string | null }) {
         <tbody>
           {shown.length === 0 && (
             <tr className="contest-row">
-              <td colSpan={4}>{T.tableEmpty}</td>
+              <td colSpan={6}>{T.tableEmpty}</td>
             </tr>
           )}
           {shown.map((r) => (
-            <tr
-              key={r.nick}
-              className={
-                r === mine ? "contest-row contest-player" : "contest-row"
-              }
-            >
+            <tr key={r.nick} className={r === mine ? "contest-row contest-player" : "contest-row"}>
               <td className="contest-place">{`${r.place}.`}</td>
-              <Name row={r} />
-              <td className="contest-total">{r.dni}</td>
-              <td className="contest-total">{T.points(r.suma)}</td>
+              <Name row={r} onOpen={(uid) => onPlayer(uid, period.key, null)} />
+              <td className="contest-total">{T.daysOf(r.dni, period.dni)}</td>
+              <td className={perDay(r) === best ? "contest-total d2-topavg" : "contest-total"}>{T.whole(perDay(r))}</td>
+              <td className="contest-total d2-hcol">{T.jumpsOf(todayOf.get(r.nick) ?? 0, jumps)}</td>
+              <td className="contest-total">{T.big(r.suma)}</td>
             </tr>
           ))}
         </tbody>
@@ -157,16 +185,18 @@ function Today({
   rows,
   me,
   jumps,
+  onOpen,
 }: {
   rows: readonly TodayRow[];
   me: string | null;
   jumps: number;
+  onOpen: ((uid: string) => void) | null;
 }) {
   const { shown, mine } = allAndMe(rows, me);
   return (
     <ScrollBox mineKey={`d${mine?.place ?? ""}`} guest={me === null}>
       <table className="contest-table d2-table">
-        <caption className="sr-only">{T.tabToday}</caption>
+        <caption className="sr-only">{T.tabs.d}</caption>
         <thead>
           <tr>
             <PlaceHead />
@@ -198,7 +228,7 @@ function Today({
               }
             >
               <td className="contest-place">{`${r.place}.`}</td>
-              <Name row={r} />
+              <Name row={r} onOpen={onOpen} />
               {T.groups.map((g, i) => (
                 <td key={g} className="contest-total d2-hcol">
                   {(r.uzyte?.[i] ?? 1) === 0
@@ -216,49 +246,78 @@ function Today({
   );
 }
 
+export type Tab = "d" | "w" | "m" | "y";
+const TABS: readonly Tab[] = ["d", "w", "m", "y"];
+/** Zakładka z adresu (?tab=w): klik w lidera na stronie. */
+export function tabFromUrl(): Tab {
+  const t = new URLSearchParams(location.search).get("tab");
+  return TABS.find((x) => x === t) ?? "d";
+}
+const SKI = { w: "nartyW", m: "nartyM", y: "nartyY" } as const;
+
+/** Nad tabelą: nazwa okresu, narty do zdobycia, co się liczy i kiedy koniec (makieta proto/walka-o-skocznie). */
+function About({ period, day }: { period: TablePeriod | null; day: string }) {
+  if (period === null) {
+    return (
+      <div className="d2-okr">
+        <span>
+          <b>{T.dayName(day)}</b>
+          {T.todayRule}
+        </span>
+      </div>
+    );
+  }
+  return (
+    <div className="d2-okr">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <use href={`#${SKI[period.k]}`} />
+      </svg>
+      <span>
+        <b>{T.periodName(period.key)}</b>
+        <span>{T.periodPrize[period.k]}</span>
+        <span>{T.periodRule(period.dni, period.koniecTs - Date.now() / 1000)}</span>
+      </span>
+    </div>
+  );
+}
+
 /**
- * Mała tabela na górze ekranu dnia, w stylu tabel zawodów autora (contest-table): domyślnie „Dzisiaj”, przełącznik
- * na bieżący tydzień; miesiąc i poprzednie okresy są na stronie. Dane pobiera ekran dnia (daily-screen.tsx), wspólnie
- * z rekordami kart skoczni.
+ * Tabele na górze ekranu dnia, w stylu tabel zawodów autora (contest-table): Dziś, Tydzień, Miesiąc, Rok (Mateusz
+ * 23.12: przeszły ze strony do gry). Dane pobiera ekran dnia (daily-screen.tsx), wspólnie z rekordami kart skoczni.
  */
 export function WeekTable({
   data,
   me,
   jumps,
+  tab,
+  onTab,
+  onPlayer,
 }: {
   data: Tables | null;
   me: string | null;
   jumps: number;
+  tab: Tab;
+  onTab: (tab: Tab) => void;
+  onPlayer: OnPlayer;
 }) {
-  const [tab, setTab] = useState<"d" | "w">("d");
   if (data === null) return null;
-  const week = data.okresy.find((p: TablePeriod) => p.k === "w");
+  const today = data.dzis ?? [];
+  const period = data.okresy.find((p) => p.k === tab) ?? null;
+  const week = data.okresy.find((p) => p.k === "w");
   return (
     <section className="d2-tables" aria-label={T.tablesLabel}>
       <div className="d2-tabs">
-        <button
-          type="button"
-          className="d2-tab"
-          aria-pressed={tab === "d"}
-          onClick={() => setTab("d")}
-        >
-          {T.tabToday}
-        </button>
-        {week && (
-          <button
-            type="button"
-            className="d2-tab"
-            aria-pressed={tab === "w"}
-            onClick={() => setTab("w")}
-          >
-            {T.tableCaption(week.k, week.key)}
+        {TABS.map((t) => (
+          <button key={t} type="button" className="d2-tab" aria-pressed={tab === t} onClick={() => onTab(t)}>
+            {T.tabs[t]}
           </button>
-        )}
+        ))}
       </div>
-      {tab === "d" || !week ? (
-        <Today rows={data.dzis ?? []} me={me} jumps={jumps} />
+      <About period={period} day={data.day} />
+      {period ? (
+        <Period period={period} me={me} today={today} jumps={jumps} onPlayer={onPlayer} />
       ) : (
-        <Week period={week} me={me} />
+        <Today rows={today} me={me} jumps={jumps} onOpen={week ? (uid) => onPlayer(uid, week.key, data.day) : null} />
       )}
     </section>
   );

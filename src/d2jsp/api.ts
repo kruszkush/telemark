@@ -332,8 +332,11 @@ export interface TableRow {
   place: number;
 }
 export interface TablePeriod {
-  k: "w" | "m";
+  k: "w" | "m" | "y";
   key: string;
+  /** Ile najlepszych dni się liczy i kiedy okres się kończy (sekundy). */
+  dni: number;
+  koniecTs: number;
   rows: TableRow[];
 }
 /** Wiersz tabeli „Dzisiaj”: punkty z każdej skoczni (2 najlepsze skoki), liczba skoków, wynik dnia. */

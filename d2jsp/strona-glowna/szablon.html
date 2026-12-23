@@ -8,22 +8,13 @@
 /*STARY_CSS*/
 /* --- Strona Telemarka (16.12.2026, makieta proto/strona-telemark wersja 5; ustalenia docs/zasady_strona_telemark.md) --- */
 .wrap,.legend{max-width:1320px}
-@media (min-width:901px){.wrap{grid-template-columns:minmax(0,1fr) 340px}} /* prawa kolumna +20 px na ▶ przy rekordach */
-/* tytuł nad obiema kolumnami: rekordy zaczynają się równo z banerem, przy przewijaniu jadą ze stroną (Mateusz 16.12) */
-.wrap>.top{grid-column:1/-1}.wrap>.top .sub{margin-bottom:0} /* odstęp do baneru daje odstęp kolumn (20 px) */
+.wrap{display:block;padding:20px 16px 24px}
+.wrap>.top{margin-bottom:14px}.wrap>.top .sub{margin:0}
 /* tabela pucharów: tabela dawnego rankingu postów */
 #cupCard td.n{font-weight:600}
 #cupTab .pos{width:22px;height:22px;font-size:12px} /* miejsca 1–3 w kółkach jak w wyścigach */
 #cupTab tr.lead td{background:linear-gradient(90deg,var(--goldbg),transparent 70%)}
 .shelf{display:flex;flex-wrap:wrap;gap:1px 2px;align-items:center}.shelf .cup{font-size:17px}
-/* baner „Skocznie dnia”; mały przycisk karty Telemarka jest przy nim zbędny */
-#telemark .tm-head{display:none!important}
-.cta1{position:relative;border-radius:16px;overflow:hidden;margin-bottom:16px;min-height:190px;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:24px 28px;
- background:linear-gradient(90deg,rgba(10,12,40,.92) 0%,rgba(10,12,40,.7) 45%,rgba(10,12,40,.15) 100%),url(telemark/baner.png) right center/cover;color:#fff;box-shadow:0 8px 24px rgba(20,20,60,.25)}
-.cta1 .t{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#f5e050;font-weight:700}
-.cta1 .hs{font-size:22px;font-weight:700;margin:4px 0 2px;min-height:1.2em}.cta1 .hs small{font-size:14px;opacity:.7;font-weight:500;margin-left:3px}
-.cta1 .hs .h1n{white-space:nowrap}
-.cta1 .s{font-size:13.5px;opacity:.8}
 .playbtn{font-size:22px;font-weight:800;letter-spacing:.06em;padding:16px 40px;border-radius:12px;border:0;background:#f5e050;color:#1b1840;box-shadow:0 4px 0 #b59f1c,0 10px 24px rgba(0,0,0,.35);cursor:pointer;white-space:nowrap}
 .playbtn:hover{filter:brightness(1.06)}.playbtn:active{transform:translateY(2px);box-shadow:0 2px 0 #b59f1c}
 .playbtn small{display:block;font-size:11.5px;font-weight:600;letter-spacing:0;opacity:.75;margin-top:2px}
@@ -69,10 +60,6 @@
  .wrap{padding:14px 10px 32px;gap:0}
  h1{font-size:21px}.sub,.wrap>.top .sub{font-size:13.5px;margin-bottom:12px}
  .card{padding:12px}
- .cta1{flex-direction:column;align-items:stretch;gap:16px;padding:18px 16px 16px;min-height:0;border-radius:14px;
-  background:linear-gradient(180deg,rgba(10,12,40,.9) 0%,rgba(10,12,40,.72) 55%,rgba(10,12,40,.45) 100%),url(telemark/baner.png) 70% center/cover}
- .cta1 .hs{font-size:19px;line-height:1.3;margin:6px 0 4px}.cta1 .hs small{font-size:12.5px}
- .cta1 .s{font-size:13px}.cta1 .left{white-space:nowrap}
  .playbtn{width:100%;padding:13px 16px;font-size:21px}
  #cupTab th,#cupTab td{padding-left:4px;padding-right:4px}
  #cupTab th:nth-child(4),#cupTab td:nth-child(4){display:none} /* „Razem” widać po liczbie nart */
@@ -91,6 +78,7 @@
  .rec li{grid-template-columns:98px minmax(0,1fr) auto 14px}
  .rec .by .rav{display:none} /* najwęższy telefon: nick w całości ważniejszy niż awatar */
 }
+/*UKLAD_CSS*/
 /*SZCZYT_CSS*/
 </style>
 </head>
@@ -101,20 +89,15 @@
 <div class="wrap">
 <header class="top">
 <h1>Telemark — d2jsp Polska <span class="ver">{{WERSJA}}</span></h1>
-<p class="sub">Skoki narciarskie forum · codziennie o północy 3 nowe skocznie, 10 skoków na każdej</p>
+<p class="sub">Skoki narciarskie forum</p>
 </header>
-<div id="cta"></div>
+<section id="cta" class="sd" aria-label="Skocznie dnia"></section>
 <section id="szczyt" aria-label="Szczytowanie miesiąca" hidden></section>
-<main>
-<div id="telemark"></div>
 <div class="card" id="cupCard"><div class="head"><h2>Tabela pucharów</h2></div><table id="cupTab"></table></div>
-<div class="card side" id="histCard"><div class="head"><h2>Historia mistrzów</h2></div><div id="hist"><p class="note">Ładowanie…</p></div></div>
-</main>
-<aside class="side">
-  <div class="card"><h3>Rekordy skoczni</h3><div id="rec"></div></div>
-</aside>
+<div class="dol"><div class="card" id="histCard"><div class="head"><h2>Historia mistrzów</h2></div><div id="hist"><p class="note">Ładowanie…</p></div></div>
+<div class="card"><div class="head"><h2>Za co są puchary</h2></div><ul class="leg" id="leg"></ul></div></div>
+<details class="card side"><summary>Rekordy skoczni <small>najdłuższe skoki z obu gier</small></summary><div id="rec" class="rk3"></div></details>
 </div>
-<div id="legendSlot"></div>
 <script>
 /*DANE*/
 var D = { avatars: AVATARS }; // awatary graczy (telemark/strona.js czyta D.avatars)

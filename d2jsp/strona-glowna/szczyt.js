@@ -1,6 +1,7 @@
 // „Szczytowanie miesiąca” na stronie Telemarka: mapa 23 skoczni, karta skoczni, tabela na żywo, pasek „Na żywo”.
 // Wygląd: przyjęta makieta proto/walka-o-skocznie (makieta.js); plan docs/plan_szczytowanie.md. Teren rysuje mapa.js.
 // Dane: /tm/mapa serwera (lotnik/serwer/telemark-mapa.js) co 60 s i nowy stan od gry po każdym skoku (tmSzczytStan).
+// Strzałka przy tabeli pokazuje zamknięty miesiąc: jego mapę, tabelę i skoki do obejrzenia (/tm/mapa z kluczem miesiąca).
 // Skok otwiera telemark/strona.js (tmSkacz); po zamknięciu okna gry woła tmPoGrze. HILLS, WYG i D.avatars wpisuje skrypt strony.
 (function () {
   const PROD = location.hostname === "kruszkush.github.io" && !location.pathname.includes("/test/");
@@ -12,6 +13,8 @@
   const KOLORY = ["#e5484d", "#4a90ff", "#f5b52e", "#3fbf6f", "#ff8a3d", "#ff6fb5", "#a970ff", "#35c4d4", "#c3d94e", "#b5651d", "#7fa8d9", "#d62fd0",
     "#1f9e8f", "#ffd9a0", "#6b5bd6", "#9be8b0", "#b03060", "#ffe34d", "#5c8a2e", "#c9a6ff", "#ff9d8a", "#2f6fb0", "#a89060", "#f4f4f4"];
   const BIERNIK = { Zajęcza: "Zajęczą", Polana: "Polanę", Wrzosowa: "Wrzosową", Mroźna: "Mroźną", Słoneczna: "Słoneczną", Ćwiczebna: "Ćwiczebną", Wieczorna: "Wieczorną", Lodowa: "Lodową", Halna: "Halną", Sokola: "Sokolą", Orla: "Orlą", Jodłowa: "Jodłową", Turnia: "Turnię", Kozica: "Kozicę", Smrekowa: "Smrekową", Lawina: "Lawinę", Wichura: "Wichurę", Olbrzym: "Olbrzyma" };
+  const NA = { Zajęcza: "Zajęczej", Polana: "Polanie", Wrzosowa: "Wrzosowej", Mroźna: "Mroźnej", Słoneczna: "Słonecznej", Ćwiczebna: "Ćwiczebnej", Wieczorna: "Wieczornej", Lodowa: "Lodowej", Halna: "Halnej", Sokola: "Sokolej", Orla: "Orlej", Jodłowa: "Jodłowej", Grań: "Grani", Turnia: "Turni", Kozica: "Kozicy", Przełęcz: "Przełęczy", Smrekowa: "Smrekowej", Szczyt: "Szczycie", Lawina: "Lawinie", Wichura: "Wichurze", Lodowiec: "Lodowcu", Grzmot: "Grzmocie", Olbrzym: "Olbrzymie" };
+  const MIES = ["Styczeń", "Luty", "Marzec", "Kwiecień", "Maj", "Czerwiec", "Lipiec", "Sierpień", "Wrzesień", "Październik", "Listopad", "Grudzień"];
   const MIES_D = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"];
   const bier = (h) => BIERNIK[h.name] || h.name;
   const p1 = (x) => x.toFixed(1).replace(".", ","), cal = (x) => Math.floor(x).toLocaleString("pl-PL", { useGrouping: "always" });
@@ -21,17 +24,20 @@
   const ja = () => { const s = sesja(); return (s && s.konto && s.konto.uid) || null; };
   const graOtwarta = () => document.body.classList.contains("tm-on");
 
-  SEKCJA.innerHTML = `<div class="zyb"><div class="zywo"><span class="l"><i></i>NA ŻYWO</span><div class="w" id="szZywo"></div></div></div>
+  SEKCJA.innerHTML = `<div class="zyb"><div class="zywo"><span class="l"><i></i>NA ŻYWO</span><div class="w" id="szZywo"></div></div><div class="cie" id="szCieR" hidden><span class="l">CIEKAWOSTKI</span><div id="szCie"></div></div></div>
 <div class="gram"><div class="ram"><div class="tyt px"><b>Szczytowanie miesiąca</b><span id="szKoniec"></span></div>
 <div class="map flagi lad-ob" id="szMap"><canvas id="szC1"></canvas><canvas id="szC2"></canvas><canvas id="szC3"></canvas><div class="snop" id="szSnop" hidden></div></div>
 <div class="kar" id="szKar" hidden></div></div>
-<div class="obok"><div class="obwn"><div class="card tz"><h2>Kto wygrywa</h2><p class="nagr" id="szNagr"></p><ol id="szTz"></ol></div><div class="card tw" id="szTw"></div></div></div></div>
+<div class="obok"><div class="obwn"><div class="card tz"><h2 class="mies"><span id="szTyt">Kto wygrywa</span><span id="szMies" hidden><button type="button" id="szPop" aria-label="Poprzedni miesiąc" title="Poprzedni miesiąc">‹</button><button type="button" id="szNas" aria-label="Następny miesiąc" title="Następny miesiąc">›</button></span></h2><p class="nagr" id="szNagr"></p><ol id="szTz"></ol></div><div class="card tw" id="szTw"></div></div></div></div>
+<details class="card lista"><summary>Lista wszystkich skoczni</summary><ul id="szLista"></ul></details>
 <ul class="zas" id="szZas"></ul>`;
   const $ = (i) => document.getElementById(i);
 
   const S = HILLS.slice().sort((a, b) => a.k - b.k).map((h) => ({ ...h, wiatr: 0, pod: true, tab: [], wl: null }));
   const sk = (id) => S.find((h) => h.id === id);
-  let ST = null, odebrano = 0; // ostatni przyjęty stan i kiedy przyszedł (zegar strony)
+  let ST = null, odebrano = 0; // stan, który widać na mapie, i kiedy przyszedł (zegar strony)
+  let AKT = null; // { j, t }: ostatni stan trwającego miesiąca; przy oglądaniu poprzedniego ST to stary miesiąc
+  const przeszly = () => !!ST && !!AKT && ST !== AKT.j;
   let M = null, ruch = null, wyb = null, swoje = null, zmienione = new Map();
 
   // --- czas i punkty: serwer daje wynik na chwilę `czas`, dalej liczy strona ---
@@ -42,7 +48,7 @@
   const pktG = (g) => g.pkt + g.ile * naSek() * uplyw(), zarS = (h) => h.wl.zar + naSek() * uplyw();
   const gracz = (uid) => ST.gracze.find((g) => g.uid === uid);
   const kol = (uid) => KOLORY[(gracz(uid) || {}).kolor % KOLORY.length] || "#8a90b4";
-  const dzis = () => { const g = ja() && gracz(ja()); return g ? g.dzis : 0; };
+  const dzis = () => { const g = ja() && AKT && AKT.j.gracze.find((x) => x.uid === ja()); return g ? g.dzis : 0; };
   const slabsza = (w) => Math.round((w.p0 - w.p) * 10) / 10;
 
   // --- awatary ---
@@ -77,7 +83,7 @@
       b.style.cssText = `left:${p.x - p.w / 2}%;top:${p.gora}%;width:${p.w}%;height:${p.dol - p.gora}%;--fy:${((p.stok - p.gora) / (p.dol - p.gora)) * 100}%`;
       $("szMap").append(b); znak(h);
     }
-    if (ST) koloryMapy();
+    if (ST) { koloryMapy(); $("szMap").classList.toggle("lad-ob", !ST.zamkniety); }
   }
   function znak(h) {
     const b = guzik(h.id), w = h.wl;
@@ -87,7 +93,7 @@
     if (!w) { b.innerHTML = naz; return; }
     // obwódka awatara dopełnia się, gdy skocznia zarabia kolejny punkt (co 36 s); zaczyna od prawdziwego miejsca
     b.style.setProperty("--k", kol(w.uid)); b.style.setProperty("--od", `-${((zarS(h) % 1) / naSek()).toFixed(1)}s`);
-    b.innerHTML = `<span class="flaga"><span class="kol"><canvas class="pix"></canvas></span></span>${teraz() >= ST.sezon.zarabiaOd ? '<span class="plus1 px">+1</span>' : ""}${naz}`;
+    b.innerHTML = `<span class="flaga"><span class="kol"><canvas class="pix"></canvas></span></span>${!ST.zamkniety && teraz() >= ST.sezon.zarabiaOd ? '<span class="plus1 px">+1</span>' : ""}${naz}`;
     pikseluj(b.querySelector(".pix"), w);
   }
   // wskazana skocznia: reszta mapy ciemnieje, flaga pulsuje
@@ -131,16 +137,18 @@
     if (w) k.style.setProperty("--k", kol(w.uid));
     const reszta = h.tab.filter((t) => !w || t.uid !== w.uid);
     k.innerHTML = `<button type="button" class="x" aria-label="Zamknij">✕</button><div class="gk"><h3 class="px">${h.name} <small>K${h.k}</small></h3><div class="wia" title="Wiatr ${h.pod ? "pod narty" : "w plecy"}, przez cały sezon taki sam"><canvas id="szRek"></canvas><span><b><span class="px">${p1(h.wiatr)}</span> m/s</b>${h.pod ? "pod narty" : "w plecy"}</span></div></div>
-    ${w ? `<div class="wl"><canvas class="pix2"></canvas><span><b>${E(w.nick)}</b>${odKiedy(w.od)}<br><span id="szZar">${cal(zarS(h))}</span> pkt zarobku</span></div>
+    ${w ? `<div class="wl"><canvas class="pix2"></canvas><span><b>${E(w.nick)}</b>${ST.zamkniety ? "na koniec miesiąca" : odKiedy(w.od)}<br><span id="szZar">${cal(zarS(h))}</span> pkt zarobku</span></div>
     <div class="li2"><div><i>Odległość</i><b><span class="px">${p1(w.m)}</span> m</b></div><div><i>Punkty ${stary(w)}</i><b><span class="px">${p1(w.p)}</span> pkt</b></div></div>`
       : `<div class="wl"><span class="pix2 nicz"></span><span><b>Niczyja</b>${reszta.length ? "nikt jej jeszcze nie zdobył" : "nikt tu jeszcze nie skakał"}</span></div>`}
-    <ol class="nast" aria-label="Kolejne miejsca na tej skoczni">${reszta.map((t, q) => `<li class="${me && t.uid === me ? "ja" : ""}"><span>${q + (w ? 2 : 1)}.</span>${av(t)}<b>${E(t.nick)}</b><span class="n">${t.m == null ? "–" : p1(t.m) + " m"}</span><span class="n">${t.m == null ? "–" : p1(t.p) + " pkt"}</span></li>`).join("")}</ol>
-    ${n < L ? `<button type="button" class="playbtn px" data-skacz="${h.id}">${w && me && w.uid === me ? "Popraw" : "Skacz"}${me ? `<small>skok ${n + 1} z ${L}</small>` : ""}</button>` : `<button type="button" class="playbtn px" disabled>Wróć jutro<small>${L} z ${L} skoków</small></button>`}`;
+    <ol class="nast${ST.zamkniety ? " og" : ""}" aria-label="Kolejne miejsca na tej skoczni">${reszta.map((t, q) => `<li class="${me && t.uid === me ? "ja" : ""}"><span>${q + (w ? 2 : 1)}.</span>${av(t)}<b>${E(t.nick)}</b><span class="n">${t.m == null ? "–" : p1(t.m) + " m"}</span><span class="n">${t.m == null ? "–" : p1(t.p) + " pkt"}</span>${ST.zamkniety ? (t.gid ? `<button type="button" class="ogl" data-gid="${E(t.gid)}" aria-label="Obejrzyj skok ${E(t.nick)}" title="Obejrzyj skok">▶</button>` : "<span></span>") : ""}</li>`).join("")}</ol>
+    ${ST.zamkniety ? (w && w.gid ? `<button type="button" class="playbtn px" data-gid="${E(w.gid)}">Obejrzyj skok</button>` : "") : n < L ? `<button type="button" class="playbtn px" data-skacz="${h.id}">${w && me && w.uid === me ? "Popraw" : "Skacz"}${me ? `<small>skok ${n + 1} z ${L}</small>` : ""}</button>` : `<button type="button" class="playbtn px" disabled>Wróć jutro<small>${L} z ${L} skoków</small></button>`}`;
     if (w) pikseluj(k.querySelector(".pix2"), w);
     k.querySelector(".nast").scrollTop = przew; rekaw($("szRek"), h, performance.now() / 1000);
   }
   $("szKar").addEventListener("click", (e) => {
     if (e.target.closest(".x")) return zamknijKarte();
+    const o = e.target.closest("[data-gid]");
+    if (o) { zamknijKarte(); return window.tmOgladaj(o.dataset.gid); }
     const s = e.target.closest("[data-skacz]");
     if (s) { zamknijKarte(); window.tmSkacz(s.dataset.skacz); }
   });
@@ -160,10 +168,12 @@
   function tabela(zm = {}) {
     const me = ja(), L = kolej(), ol = $("szTz"), przew = ol.scrollTop, szer = ol.clientWidth - (innerWidth > 900 ? 16 : 0) - 68;
     kolejnosc = L.map((g) => g.uid).join();
-    ol.innerHTML = L.map((g, i) => `<li data-u="${E(g.uid)}" style="--k:${kol(g.uid)}" class="${g.uid === me ? "ja" : ""} ${zm[g.uid] > 0 ? "plus" : zm[g.uid] < 0 ? "minus" : ""}"><span class="m">${i + 1}</span>${av(g)}${i ? "" : CZAPKA}<span class="n">${E(g.nick)}<small>${odmiana(g.ile, "skocznia", "skocznie", "skoczni")}</small></span><span class="pk"><span>${cal(pktG(g))}</span><small>+${g.ile * ST.sezon.naGodzine} na godz.</small></span>${kwad(g.dzis, szer)}<i class="pas3"></i></li>`).join("") || '<li style="display:block;cursor:default" class="pusto">Jeszcze nikt nie skakał.</li>';
+    ol.classList.toggle("kon", !!ST.zamkniety);
+    const m = `${MIES_D[+ST.key.slice(6, 8) - 1]}`;
+    ol.innerHTML = ST.zamkniety ? L.map((g, i) => `<li data-u="${E(g.uid)}" style="--k:${kol(g.uid)}" class="${g.uid === me ? "ja" : ""}"><span class="m">${i + 1}</span>${av(g)}<span class="n">${E(g.nick)}<small>${i ? `${cal(pktG(L[0]) - pktG(g))} straty` : g.pkt > 0 ? `zdobywa szczyt ${m}` : ""}</small></span><span class="pk"><span>${cal(pktG(g))}</span></span></li>`).join("") : L.map((g, i) => `<li data-u="${E(g.uid)}" style="--k:${kol(g.uid)}" class="${g.uid === me ? "ja" : ""} ${zm[g.uid] > 0 ? "plus" : zm[g.uid] < 0 ? "minus" : ""}"><span class="m">${i + 1}</span>${av(g)}${i ? "" : CZAPKA}<span class="n">${E(g.nick)}<small>${odmiana(g.ile, "skocznia", "skocznie", "skoczni")}</small></span><span class="pk"><span>${cal(pktG(g))}</span><small>+${g.ile * ST.sezon.naGodzine} na godz.</small></span>${kwad(g.dzis, szer)}<i class="pas3"></i></li>`).join("") || '<li style="display:block;cursor:default" class="pusto">Jeszcze nikt nie skakał.</li>';
     ol.scrollTop = przew;
     const L30 = ST.sezon.limit, n = dzis(), tw = $("szTw");
-    const sl = S.filter((h) => h.wl && me && h.wl.uid === me && slabsza(h.wl) > 0).sort((a, b) => slabsza(b.wl) - slabsza(a.wl))[0];
+    const sl = !przeszly() && S.filter((h) => h.wl && me && h.wl.uid === me && slabsza(h.wl) > 0).sort((a, b) => slabsza(b.wl) - slabsza(a.wl))[0];
     tw.innerHTML = sesja()
       ? `<h2>Twoje skoki dziś <span>zostało ${Math.max(0, L30 - n)} z ${L30}</span></h2>${kwad(n, tw.clientWidth - 28)}${sl ? `<button type="button" class="uw" data-id="${sl.id}">${bier(sl)} zabierze Ci skok za ponad ${p1(sl.wl.p)}&nbsp;pkt</button>` : ""}`
       : `<h2>Twoje skoki dziś</h2><p>Kliknij skocznię na mapie i skacz. Do zdobywania potrzebne jest konto.</p>`;
@@ -178,15 +188,53 @@
   function kiedy(t) { const [d, g] = waw(t), dz = waw(teraz())[0]; return (d === dz ? "" : d === waw(teraz() - 86400)[0] ? "wczoraj " : `${+d.slice(8)}.${d.slice(5, 7)} `) + g.replace(/^0/, ""); }
   let ostatniNr = 0;
   function pasek() {
-    const Z = ST.zywo.slice().sort((a, b) => b.nr - a.nr).slice(0, 12), nowy = ostatniNr && Z[0] && Z[0].nr > ostatniNr;
+    const Z = AKT.j.zywo.slice().sort((a, b) => b.nr - a.nr).slice(0, 12), nowy = ostatniNr && Z[0] && Z[0].nr > ostatniNr;
     ostatniNr = Z[0] ? Z[0].nr : 0;
     $("szZywo").innerHTML = Z.map((z, i) => `<button type="button" data-id="${E(z.hill)}" class="${nowy && !i ? "nowy" : ""}"><small>${kiedy(z.t)}</small><b>${E(z.kto)}</b> ${z.komu ? "zabiera" : "zajmuje"} <b>${bier(sk(z.hill))}</b>${z.komu ? ` graczowi ${E(z.komu)}` : ""}</button>`).join("") || '<p class="pusto">Wszystkie skocznie są jeszcze niczyje.</p>';
   }
-  $("szZywo").addEventListener("mouseover", (e) => { const b = e.target.closest("button"); if (b && !wyb) wskaz(b.dataset.id); });
-  $("szZywo").addEventListener("mouseleave", () => { if (!wyb) wskaz(null); });
-  $("szZywo").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) karta(b.dataset.id); });
+  // Pasek, ciekawostki i lista mówią o trwającym miesiącu: klik wraca do niego ze starej mapy.
+  for (const el of [$("szZywo"), $("szCie")]) {
+    el.addEventListener("mouseover", (e) => { const b = e.target.closest("button"); if (b && !wyb && !przeszly()) wskaz(b.dataset.id); });
+    el.addEventListener("mouseleave", () => { if (!wyb) wskaz(null); });
+  }
+  for (const el of [$("szZywo"), $("szCie"), $("szLista")]) el.addEventListener("click", (e) => { const b = e.target.closest("[data-id]"); if (b) { terazMies(); karta(b.dataset.id); } });
+
+  // --- ciekawostki o próbach, liczone z tabel skoczni; jedna naraz ---
+  const skokow = (n) => odmiana(n, "skok", "skoki", "skoków");
+  let FK = [], fk = 0;
+  function fakty() {
+    if (przeszly()) return;
+    const w = S.flatMap((h) => h.tab.map((t, q) => ({ h, ...t, q: h.wl ? q : q + 1, br: h.wl ? h.wl.p - t.p : 0 })));
+    const gorsze = w.filter((x) => x.q && x.h.wl), up = gorsze.filter((x) => x.l >= 5).sort((a, b) => b.l - a.l);
+    const bl = gorsze.filter((x) => x.m != null && x.p > 0 && x.br > 0 && x.br <= 10).sort((a, b) => a.br - b.br)[0];
+    const naj = S.filter((h) => h.wl && h.wl.uid && teraz() - h.wl.od >= 86400).sort((a, b) => a.wl.od - b.wl.od)[0], dni = naj && Math.floor((teraz() - naj.wl.od) / 86400);
+    const ile = S.map((h) => [h, h.tab.reduce((s, t) => s + t.d, 0)]).sort((a, b) => b[1] - a[1])[0], raz = w.find((x) => !x.q && x.h.wl && x.l <= 3 && x.h.tab.length > 1);
+    const prob = (x, dop) => [x.h, `<b>${E(x.nick)}</b> ma ${dop}${skokow(x.l)} na ${NA[x.h.name]} i ${dop ? "dopiero " : ""}${x.q + 1}. miejsce`];
+    FK = [up[0] && prob(up[0], "już "), bl && [bl.h, `<b>${E(bl.nick)}</b> traci na ${NA[bl.h.name]} tylko ${p1(bl.br)} pkt do pierwszego miejsca`],
+      naj && [naj, `<b>${E(naj.wl.nick)}</b> ma ${bier(naj)} od ${dni} ${dni === 1 ? "dnia" : "dni"} i nikt nie daje rady`],
+      ile[1] >= 3 && [ile[0], `Najwięcej skoków dziś jest na ${NA[ile[0].name]}: ${ile[1]}`], up[1] && prob(up[1], ""),
+      raz && [raz.h, `<b>${E(raz.nick)}</b> ma ${bier(raz.h)} po zaledwie ${raz.l === 1 ? "jednym skoku" : raz.l + " skokach"}`]].filter(Boolean);
+    $("szCieR").hidden = !FK.length;
+    fakt();
+  }
+  function fakt() { if (!FK.length) return; const [h, t] = FK[fk % FK.length]; $("szCie").innerHTML = `<button type="button" data-id="${h.id}">${t}</button>`; }
+  setInterval(() => { if (FK.length > 1 && !document.hidden && !graOtwarta() && !$("szCie").matches(":hover")) { fk++; fakt(); } }, 7000);
+
+  // lista skoczni na telefonie, od największej
+  function lista() {
+    if (przeszly()) return;
+    $("szLista").innerHTML = S.slice().reverse().map((h) => `<li><span>${h.name}<small>K${h.k}</small></span><span class="kto">${h.wl ? av(h.wl) + E(h.wl.nick) : "niczyja"}</span><span>${h.wl ? p1(h.wl.p) : "–"}</span><button type="button" data-id="${h.id}">Skacz</button></li>`).join("");
+  }
 
   function napisy() {
+    const st = ST.zamkniety, mi = +ST.key.slice(6, 8) - 1, L = st ? kolej() : [];
+    $("szTyt").textContent = st ? `${MIES[mi]}, koniec` : "Kto wygrywa";
+    $("szMies").hidden = !przeszly() && !ST.poprzedni; $("szPop").disabled = !ST.poprzedni; $("szNas").disabled = !przeszly();
+    if (st) {
+      $("szKoniec").textContent = `${MIES[mi]}, koniec`;
+      $("szNagr").innerHTML = `<svg class="cup"><use href="#szczyt-znak"/></svg><span>Szczyt ${MIES_D[mi]}: <b>${L[0] && L[0].pkt > 0 ? E(L[0].nick) : "nikt"}</b></span>`;
+      return;
+    }
     const z = ST.sezon, d = waw(z.do - 1)[0], koniec = `${+d.slice(8)} ${MIES_D[+d.slice(5, 7) - 1]}`, szczyt = `szczyt ${MIES_D[+d.slice(5, 7) - 1]}`;
     const zost = z.do - teraz(), dni = Math.floor(zost / 86400), godz = Math.max(0, Math.floor(zost / 3600));
     $("szKoniec").textContent = z.proba ? "Miesiąc próbny, widzisz go tylko Ty" : dni >= 1 ? `Koniec za ${dni} ${dni === 1 ? "dzień" : "dni"}` : `Koniec za ${godz} h`;
@@ -223,22 +271,49 @@
   }
   function przyjmij(j, poSkoku) {
     if (!j || !j.start) return;
-    if (ST && ST.key === j.key && (j.wersja < ST.wersja || (j.wersja === ST.wersja && j.nr < ST.nr))) return; // starszy od tego, co już widać
+    const A = AKT && AKT.j, sez = (k) => /^m/.test(k);
+    if (A && A.key === j.key && (j.wersja < A.wersja || (j.wersja === A.wersja && j.nr < A.nr))) return; // starszy od tego, co już widać
+    if (A && sez(A.key) && sez(j.key) && j.key < A.key) return; // skok dosłany po końcu miesiąca: nowy miesiąc zostaje
     if (poSkoku) zapamietajSwoje(j); else dolozSwoje(j);
-    const pierwszy = !ST;
-    ST = j; odebrano = performance.now();
+    const stary = przeszly(), nowy = !A || A.key !== j.key;
+    AKT = { j, t: performance.now() };
+    SEKCJA.hidden = false;
+    try { localStorage.setItem("szczyt.byl", "1"); } catch (e) {}
+    if (stary) { if (!graOtwarta()) pasek(); return; }
+    wczytaj(AKT, nowy);
+    if (!graOtwarta()) rysuj();
+  }
+  // Stan na mapę i do tabeli; `nowy`: inny miesiąc niż widoczny, więc zmiany właścicieli nie błyskają.
+  function wczytaj({ j, t }, nowy) {
+    ST = j; odebrano = t;
+    if (nowy) zmienione.clear();
     for (const x of j.skocznie) {
       const h = sk(x.id); if (!h) continue;
       const byl = h.wl && h.wl.uid, jest = x.wl && x.wl.uid;
-      if (!pierwszy && byl !== jest && !zmienione.has(h.id)) zmienione.set(h.id, byl);
+      if (!nowy && byl !== jest && !zmienione.has(h.id)) zmienione.set(h.id, byl);
       Object.assign(h, { wiatr: Math.abs(x.wiatr), pod: x.wiatr < 0, tab: x.tab, wl: x.wl });
     }
-    SEKCJA.hidden = false;
-    try { localStorage.setItem("szczyt.byl", "1"); } catch (e) {}
-    if (!graOtwarta()) rysuj();
   }
+  // --- poprzednie miesiące ---
+  const STARE = new Map();
+  let prosba = 0;
+  function terazMies() { prosba++; if (przeszly()) { zamknijKarte(); wczytaj(AKT, true); rysuj(); } }
+  async function miesiac(key) {
+    if (!AKT || key === AKT.j.key) return terazMies();
+    const moja = ++prosba;
+    if (!STARE.has(key)) { try { STARE.set(key, { j: await pytaj({ key }), t: performance.now() }); } catch (e) { return; } }
+    const s = STARE.get(key);
+    if (!s.j.start) { STARE.delete(key); return; }
+    if (moja !== prosba || !AKT) return;
+    zamknijKarte(); wczytaj(s, true); rysuj();
+  }
+  const nastepny = (k) => { const d = new Date(Date.UTC(+k.slice(1, 5), +k.slice(6, 8), 1)); return "m" + d.toISOString().slice(0, 7); };
+  $("szPop").addEventListener("click", () => miesiac(ST.poprzedni));
+  $("szNas").addEventListener("click", () => miesiac(nastepny(ST.key)));
+
   function rysuj() {
     if (!ST) return;
+    if (M) $("szMap").classList.toggle("lad-ob", !ST.zamkniety);
     if (!M) mapa(); else { S.forEach(znak); koloryMapy(); if (wyb) { wskaz(wyb); trescKarty(); } }
     const zm = {};
     for (const [id, byl] of zmienione) { // przejęte skocznie błyskają, gracze w tabeli na zielono i czerwono
@@ -249,7 +324,14 @@
       if (byl && !(zm[byl] > 0)) zm[byl] = -1;
     }
     zmienione.clear();
-    napisy(); tabela(zm); pasek();
+    napisy(); tabela(zm); pasek(); fakty(); lista();
+  }
+  async function pytaj(body) {
+    const headers = { "Content-Type": "application/json" };
+    if (!PROD && zapis("lotnik.haslo")) headers["X-Lotnik-Haslo"] = zapis("lotnik.haslo");
+    const r = await fetch(API + "/tm/mapa", { method: "POST", headers, body: JSON.stringify(body) });
+    if (!r.ok) throw Object.assign(new Error(), { status: r.status });
+    return r.json();
   }
   let timer = 0, ostatnio = 0;
   async function pobierz() {
@@ -257,11 +339,8 @@
     timer = setTimeout(pobierz, ODSWIEZ_MS);
     if (document.hidden || graOtwarta()) return;
     ostatnio = Date.now();
-    const headers = { "Content-Type": "application/json" };
-    if (!PROD && zapis("lotnik.haslo")) headers["X-Lotnik-Haslo"] = zapis("lotnik.haslo");
-    const pytaj = async (body) => { const r = await fetch(API + "/tm/mapa", { method: "POST", headers, body: JSON.stringify(body) }); if (!r.ok) throw Object.assign(new Error(), { status: r.status }); return r.json(); };
     try {
-      const s = sesja(), proba = ST && ST.sezon.proba;
+      const s = sesja(), proba = AKT && AKT.j.sezon.proba;
       // Token idzie tylko przed startem sezonu: miesiąc próbny widzi jedynie swoje konto.
       let j = await pytaj(proba && s ? { token: s.token } : {});
       if (!j.start && s && !proba) j = await pytaj({ token: s.token });
@@ -271,11 +350,11 @@
       // brak sieci: zostaje ostatni widok, punkty liczą się dalej
     }
   }
-  function schowaj() { SEKCJA.hidden = true; ST = null; zamknijKarte(); try { localStorage.removeItem("szczyt.byl"); } catch (e) {} }
+  function schowaj() { SEKCJA.hidden = true; ST = AKT = null; zamknijKarte(); try { localStorage.removeItem("szczyt.byl"); } catch (e) {} }
   window.tmSzczytStan = (j) => przyjmij(j, true);
   // Wyjście na belkę zużywa skok od razu, także gdy gracz zamknie okno przed końcem.
   window.tmSzczytBilet = (n) => {
-    const me = ja(), g = me && ST && gracz(me);
+    const me = ja(), g = me && AKT && AKT.j.gracze.find((x) => x.uid === me);
     if (g) { g.dzis = Math.max(g.dzis, n); if (swoje) swoje.dzis = Math.max(swoje.dzis, n); }
   };
   window.tmPoGrze = () => { rysuj(); if (Date.now() - ostatnio > 10000 || !ST) pobierz(); };
@@ -283,7 +362,7 @@
 
   // --- zegar: rosnące punkty, śnieg, chorągiewka ---
   setInterval(() => {
-    if (!ST || document.hidden || graOtwarta()) return;
+    if (!ST || ST.zamkniety || document.hidden || graOtwarta()) return;
     if (wyb && $("szZar")) $("szZar").textContent = cal(zarS(sk(wyb)));
     if (kolej().map((g) => g.uid).join() !== kolejnosc) tabela();
     $("szTz").querySelectorAll("li[data-u]").forEach((l) => {

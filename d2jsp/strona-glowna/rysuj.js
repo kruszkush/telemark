@@ -1,5 +1,6 @@
-// Strona Telemarka (16.12.2026): baner „Skocznie dnia”, tabela pucharów, historia mistrzów, rekordy 23 skoczni, legenda.
-// Wygląd: makieta proto/strona-telemark (wersja 5), ustalenia docs/zasady_strona_telemark.md.
+// Strona Telemarka: wąski baner „Skocznie dnia” z czterema liderami, tabela pucharów, historia mistrzów obok „Za co są
+// puchary”, rekordy 23 skoczni (rozwijane). Wygląd: przyjęta makieta proto/walka-o-skocznie, ustalenia
+// docs/zasady_walka_o_skocznie.md i docs/zasady_strona_telemark.md. Mapę rysuje szczyt.js.
 // Dane: odczyt /tm/tabele, który robi telemark/strona.js i oddaje tu przez window.tmStrona(j) po każdym odświeżeniu.
 // HILLS (23 skocznie z kodu gry) i AVATARS wpisuje skrypt publikacji (scripts/d2jsp-strona.py).
 (function () {
@@ -15,7 +16,7 @@
   const dayWords = (day) => `${+day.slice(8, 10)} ${MIES_D[+day.slice(5, 7) - 1]}`;
   const dm2 = (day) => `${+day.slice(8, 10)}.${day.slice(5, 7)}`;
   const mm1 = (m) => (+m).toFixed(1).replace(".", ","); // zawsze jedno miejsce po przecinku: „53,0” (Mateusz 16.12)
-  const ski = (t) => `<svg class="cup"><use href="#${{ w: "nartyW", m: "nartyM", y: "nartyY" }[t]}"/></svg>`;
+  const ski = (t) => `<svg class="cup"><use href="#${{ w: "nartyW", m: "nartyM", y: "nartyY", s: "szczyt-znak" }[t]}"/></svg>`;
   const avatars = () => (typeof D !== "undefined" && D && D.avatars) || {};
   const av = (p) => {
     const url = p.uid ? avatars()[p.uid] : "";
@@ -33,11 +34,10 @@
     return `${Math.floor(s / 60)} h ${s % 60} min`;
   }
 
-  // --- baner: od razu, bez danych; nazwy skoczni dochodzą z odczytem ---
-  $("cta").innerHTML = `<div class="cta1"><div><div class="t">Skocznie dnia</div><div class="hs"></div>` +
-    `<div class="s">10 skoków na każdej skoczni · nowe skocznie za <span class="left">${left()}</span></div></div>` +
-    `<button type="button" class="playbtn">ZAGRAJ<small>skacz w przeglądarce</small></button></div>`;
-  $("cta").querySelector(".playbtn").addEventListener("click", () => { const b = document.querySelector(".tm-play"); if (b) b.click(); });
+  // --- baner: od razu, bez danych; nazwy skoczni i liderzy dochodzą z odczytem ---
+  $("cta").innerHTML = `<div class="pas"><div><div class="t">Skocznie dnia</div><div class="hs"></div></div>` +
+    `<div class="kiedy">nowe skocznie za <span class="left">${left()}</span></div><button type="button" class="playbtn">ZAGRAJ</button></div><div class="lid" id="lid"></div>`;
+  $("cta").querySelector(".playbtn").addEventListener("click", () => window.tmGraj && window.tmGraj());
   setInterval(() => document.querySelectorAll("#cta .left").forEach((x) => (x.textContent = left())), 30000);
   const hillOf = (id) => HILLS.find((h) => h.id === id);
   function drawCta(T) {
@@ -48,19 +48,42 @@
     if (hills.length) $("cta").querySelector(".hs").innerHTML = hills.map((h) => `<span class="h1n">${E(h.name)}<small>K${h.k}</small></span>`).join("&nbsp;· ");
   }
 
-  // --- tabela pucharów: rok, miesiąc, tydzień; narty obok siebie ---
+  // --- czterej liderzy: dziś, tydzień, miesiąc, rok; klik otwiera pełną tabelę w grze ---
+  const DNI_T = ["Niedziela", "Poniedziałek", "Wtorek", "Środa", "Czwartek", "Piątek", "Sobota"];
+  const NARTY = { w: "złote narty tygodnia", m: "fioletowe narty miesiąca", y: "niebieskie narty roku" };
+  const pp = (x) => x.toLocaleString("pl-PL", { minimumFractionDigits: 1, maximumFractionDigits: 1, useGrouping: "always" });
+  function weekName(key) { // „Grudzień · tydzień 4”: miesiąc czwartku, tydzień 1 = ten z 1. dniem miesiąca
+    const mon = isoMonday(key), thu = plus(mon, 3);
+    return `${MIES[+thu.slice(5, 7) - 1]} · tydzień ${Math.round((Date.parse(mon) - Date.parse(mondayOf(thu.slice(0, 8) + "01"))) / (7 * 864e5)) + 1}`;
+  }
+  function drawLid(T) {
+    const kon = (ts) => { const s = ts - Date.now() / 1000, d = Math.floor(s / 86400); return `koniec za ${d < 1 ? Math.max(1, Math.floor(s / 3600)) + " h" : d === 1 ? "1 dzień" : d + " dni"}`; };
+    const okr = (k) => (T.okresy || []).find((o) => o.k === k);
+    const box = (k, nazwa, koniec, r, pkt, opis) => `<button type="button" data-tab="${k}" title="${NARTY[k] ? `Do zdobycia: ${NARTY[k]}. ` : ""}Otwórz pełną tabelę w grze">${NARTY[k] ? `<span class="ik">${ski(k)}</span>` : ""}` +
+      `<span class="sr"><span class="g1l"><strong>${nazwa}</strong><span>${koniec}</span></span><span class="g2l">${r ? `${av(r)}<b>${E(r.nick)}</b><span class="p">${pp(pkt)}</span>` : '<span class="p0">jeszcze nikt nie skakał</span>'}</span><span class="g3l">${opis}</span></span></button>`;
+    const d = T.day || "", dz = (T.dzis || [])[0];
+    $("lid").innerHTML = box("d", `${DNI_T[dow(d) % 7]} ${dayWords(d)}`, "koniec o północy", dz, dz && dz.wynik, "2 najlepsze skoki z każdej skoczni") +
+      ["w", "m", "y"].map((k) => { const o = okr(k); if (!o) return ""; const r = o.rows[0], n = r ? Math.max(1, Math.min(r.dni, o.dni)) : 0;
+        return box(k, k === "w" ? weekName(o.key) : k === "m" ? mname(o.key) : `Rok ${o.key.slice(1)}`, kon(o.koniecTs), r, r && r.suma,
+          `${o.dni} najlepszych dni${r ? ` · ${Math.round(r.suma / n).toLocaleString("pl-PL", { useGrouping: "always" })} na dzień` : ""}`); }).join("");
+  }
+  $("lid").addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (b && window.tmTabela) window.tmTabela(b.dataset.tab); });
+  // Brak odczytu: napis zostaje tylko, gdy nie ma jeszcze żadnych liderów.
+  window.tmBrak = (msg) => { if (!$("lid").querySelector("button")) $("lid").innerHTML = `<p class="note">${E(msg)}</p>`; };
+
+  // --- tabela pucharów: rok, miesiąc, szczyt miesiąca, tydzień; obok siebie ---
   function drawCups(titles) {
     const by = new Map();
-    for (const t of titles) (by.get(t.p.uid) || by.set(t.p.uid, { p: t.p, y: 0, m: 0, w: 0 }).get(t.p.uid))[t.key[0]]++;
-    const list = [...by.values()].sort((a, b) => b.y - a.y || b.m - a.m || b.w - a.w || a.p.nick.localeCompare(b.p.nick));
+    for (const t of titles) (by.get(t.p.uid) || by.set(t.p.uid, { p: t.p, y: 0, m: 0, s: 0, w: 0 }).get(t.p.uid))[t.key[0]]++;
+    const list = [...by.values()].sort((a, b) => b.y - a.y || b.m - a.m || b.s - a.s || b.w - a.w || a.p.nick.localeCompare(b.p.nick));
     let place = 0, prev = "";
-    const pl = (e, i) => { const sig = `${e.y}/${e.m}/${e.w}`; if (sig !== prev) place = i + 1; prev = sig; return place; };
+    const pl = (e, i) => { const sig = `${e.y}/${e.m}/${e.s}/${e.w}`; if (sig !== prev) place = i + 1; prev = sig; return place; };
     const rep = (t, v) => Array.from({ length: v }, () => ski(t)).join("");
     $("cupTab").innerHTML = !list.length ? '<tbody><tr><td class="note">Jeszcze nikt nie zdobył pucharu.</td></tr></tbody>' :
       `<thead><tr><th>#</th><th>Użytkownik</th><th>Puchary</th><th class="n">Razem</th></tr></thead><tbody>` +
       list.map((e, i) => { const n = pl(e, i);
         return `<tr class="${n === 1 ? "lead" : ""}"><td>${n <= 3 ? `<span class="pos p${n}">${n}</span>` : n}</td><td style="white-space:nowrap">${who(e.p)}</td>` +
-          `<td><div class="shelf">${rep("y", e.y)}${rep("m", e.m)}${rep("w", e.w)}</div></td><td class="n">${e.y + e.m + e.w}</td></tr>`; }).join("") + "</tbody>";
+          `<td><div class="shelf">${rep("y", e.y)}${rep("m", e.m)}${rep("s", e.s)}${rep("w", e.w)}</div></td><td class="n">${e.y + e.m + e.s + e.w}</td></tr>`; }).join("") + "</tbody>";
   }
 
   // --- historia: przyznane puchary (zamknięte okresy). Trwający miesiąc ma swój wiersz z zakończonymi tygodniami i kreską
@@ -69,8 +92,8 @@
     const months = new Map();
     for (const t of titles) {
       if (t.key[0] === "y") continue;
-      const mk = t.key[0] === "m" ? t.key : weekMonth(t.key);
-      const e = months.get(mk) || months.set(mk, { m: [], w: [] }).get(mk);
+      const mk = t.key[0] === "m" ? t.key : t.key[0] === "s" ? "m" + t.key.slice(1) : weekMonth(t.key);
+      const e = months.get(mk) || months.set(mk, { m: [], s: [], w: [] }).get(mk);
       e[t.key[0]].push(t);
     }
     const keys = [...months.keys()].sort().reverse();
@@ -79,10 +102,11 @@
     const chip = (t) => { const mon = isoMonday(t.key);
       return `<span class="chip" title="${E(`tydzień ${dm2(mon)}–${dm2(plus(mon, 6))}: ${t.p.nick}`)}">${ski("w")}${av(t.p)}<span class="n">${E(t.p.nick)}</span></span>`; };
     const mchip = (t) => `<span class="chip chm">${ski("m")}${av(t.p)}<span class="n">${E(t.p.nick)}</span></span>`;
+    const gchip = (t) => `<span class="chip chg" title="szczyt miesiąca: ${E(t.p.nick)}">${ski("s")}${av(t.p)}<span class="n">${E(t.p.nick)}</span></span>`;
     const h = keys.map((mk) => { const e = months.get(mk);
       return `<div class="hm"><span class="ml"><b>${mname(mk)}</b>${e.m.length ? e.m.map(mchip).join("") : '<span class="e">–</span>'}</span>` +
-        `<span class="chips">${e.w.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0)).map(chip).join("")}</span></div>`; }).join("");
-    $("hist").innerHTML = yrs + (keys.length ? h : '<p class="note">Jeszcze nikt nie zdobył pucharu.</p>');
+        `<span class="mg">${e.s.length ? e.s.map(gchip).join("") : '<span class="e">–</span>'}</span><span class="chips">${e.w.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0)).map(chip).join("")}</span></div>`; }).join("");
+    $("hist").innerHTML = yrs + (keys.length ? '<div class="hm gl"><span class="ml"><b></b><i>miesiąc</i></span><span class="mg"><i>szczyt miesiąca</i></span><span class="chips"><i>tygodnie</i></span></div>' + h : '<p class="note">Jeszcze nikt nie zdobył pucharu.</p>');
   }
 
   // --- rekordy 23 skoczni: najdłuższy ustany skok ze wszystkich dni; ▶ ogląda go w grze ---
@@ -92,14 +116,14 @@
     const rec = new Map(list.filter(Boolean).map((r) => [r.hill, r]));
     const today = new Set((R.dzisSkocznie || (R.skocznia || []).filter(Boolean).map((r) => r.hill)));
     $("rec").innerHTML = [["mała", "Małe"], ["średnia", "Średnie"], ["mamucia", "Mamucie"]].map(([g, name]) =>
-      `<p class="gh">${name}</p><ul class="rec">` + HILLS.filter((h) => h.g === g).map((h) => {
+      `<div><p class="gh">${name}</p><ul class="rec">` + HILLS.filter((h) => h.g === g).map((h) => {
         const r = rec.get(h.id), dz = today.has(h.id) ? ' class="dz"' : "";
         if (!r) return `<li${dz}><span class="hn">${E(h.name)}<small>K${h.k}</small></span><span class="by"></span><span class="mm none">–</span><span></span></li>`;
         return `<li${dz} title="${E(`${h.name} K${h.k}: ${mm1(r.m)} m, ${r.nick}, ${dayWords(r.day)}`)}">` +
           `<span class="hn">${E(h.name)}<small>K${h.k}</small></span><span class="by">${who(r)}</span><span class="mm">${mm1(r.m)} m</span>` +
           (r.gid && r.odblok && r.odblok > (T.day || "") ? `<button type="button" class="rpl" disabled title="Skok ze Szczytowania miesiąca, można go obejrzeć od ${dayWords(r.odblok)}" aria-label="Skok można obejrzeć od ${dayWords(r.odblok)}">▶</button>` :
             r.gid ? `<button type="button" class="rpl" data-gid="${E(r.gid)}" title="Obejrzyj skok: ${E(r.nick)}, ${mm1(r.m)} m" aria-label="Obejrzyj rekordowy skok">▶</button>` : "<span></span>") + "</li>";
-      }).join("") + "</ul>").join("");
+      }).join("") + "</ul></div>").join("");
   }
   // ▶ rekordu: ten sam podgląd co ▶ w wyścigach (telemark/strona.js otwiera grę z ?ogladaj=gid)
   $("rec").addEventListener("click", (e) => {
@@ -107,19 +131,17 @@
     if (b && typeof window.tmOgladaj === "function") window.tmOgladaj(b.dataset.gid);
   });
 
-  // --- legenda ---
-  const fire = (cls, sym, a, b, c) => `<svg class="cup fire ${cls}" viewBox="0 -14 64 78"><g class="fl"><path d="M32 -12c5 8 13 12 13 23a13 13 0 0 1-26 0c0-7 4-10 5-16 2 5 4 6 5 8 1-5 1-9 3-15z" fill="${a}"/><path d="M32 0c3 5 8 8 8 14a8 8 0 0 1-16 0c0-4 2-7 4-10 1 2 2 3 3 4z" fill="${b}"/><path d="M32 8c2 3 4 4 4 7a4 4 0 0 1-8 0c0-2 1-4 2-5z" fill="${c}"/></g><use href="#${sym}"/></svg>`;
-  $("legendSlot").outerHTML = `<footer class="legend"><h2>Legenda</h2><div class="lg">
-    <div><span class="ic">${ski("y")}</span><p><b>Narty roku</b><span>najwięcej punktów z 200 najlepszych dni roku</span></p></div>
-    <div><span class="ic">${fire("fm", "nartyM", "#7b3fd1", "#b98cff", "#f0e2ff")}</span><p><b>Narty miesiąca</b><span>najwięcej punktów z 20 najlepszych dni miesiąca</span></p></div>
-    <div><span class="ic">${fire("fw", "nartyW", "#c9961a", "#f3c93a", "#fff3b8")}</span><p><b>Płonące złote narty</b><span>każdy tytuł mistrza miesiąca przekształca jedne złote narty w płonące</span></p></div>
-    <div><span class="ic">${ski("w")}</span><p><b>Narty tygodnia</b><span>najwięcej punktów z 5 najlepszych dni tygodnia (poniedziałek–niedziela)</span></p></div></div></footer>`;
+  // --- za co są puchary ---
+  $("leg").innerHTML = [["y", "Narty roku", "najwięcej punktów w roku, Skocznie dnia"], ["m", "Narty miesiąca", "najwięcej punktów w miesiącu, Skocznie dnia"],
+    ["w", "Narty tygodnia", "najwięcej punktów w tygodniu, Skocznie dnia"], ["s", "Szczyt miesiąca", "najwięcej punktów w miesiącu, Szczytowanie miesiąca"]]
+    .map(([t, b, o]) => `<li>${ski(t)}<span><b>${b}</b><br>${o}</span></li>`).join("");
 
   // --- wejście: telemark/strona.js po każdym odczycie ---
   window.tmStrona = function (T) {
     const titles = [];
     for (const s of T.slawa || []) for (const k of s.puchary) titles.push({ key: k, p: { nick: s.nick, uid: s.uid } });
     drawCta(T);
+    drawLid(T);
     drawCups(titles);
     drawHist(titles);
     drawRec(T);

@@ -213,7 +213,8 @@ function Jump({
     <>
       <JumpFrame
         hill={hill}
-        save={save}
+        // Pod oknem po skoku klawisze gry nie działają, więc jej podpowiedzi („kliknij: jeszcze raz”) znikają.
+        save={over ? withSettings(save, { hillHints: false }) : save}
         onSettings={(change) => update((prev) => withSettings(prev, change))}
         onFinished={(result) => {
           update((prev) => withJump(prev, hill.id, result, new Date(), name));

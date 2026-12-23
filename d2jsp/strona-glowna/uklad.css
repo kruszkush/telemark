@@ -1,0 +1,39 @@
+/* Układ strony z przyjętej makiety proto/walka-o-skocznie/szablon.html: baner z liderami, puchary, historia, rekordy. */
+.sd{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--card);margin-bottom:14px}
+.sd .pas{display:flex;align-items:center;gap:22px;padding:13px 18px;color:#fff;background:linear-gradient(90deg,rgba(10,12,40,.95) 0%,rgba(10,12,40,.8) 50%,rgba(10,12,40,.3) 100%),url(telemark/baner.png) right 40%/cover}
+.sd .t{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#f5e050;font-weight:700}
+.sd .hs{font-size:18px;font-weight:700;line-height:1.3;min-height:1.3em}.sd .hs small{font-size:12px;opacity:.7;font-weight:500;margin-left:3px}.sd .h1n{white-space:nowrap}
+.sd .kiedy{font-size:13px;opacity:.85;margin-left:auto}
+.sd .playbtn{font-size:17px;padding:10px 28px;border-radius:10px;box-shadow:0 3px 0 #b59f1c}
+.lid{display:grid;grid-template-columns:repeat(4,1fr);min-height:83px}
+.lid .note{grid-column:1/-1;margin:0;padding:14px 18px;font-size:13px}
+.lid button{border:0;border-radius:0;background:none;display:flex;align-items:center;gap:8px;padding:8px 14px;text-align:left;min-width:0;border-left:1px solid var(--line)}
+.lid button:first-child{border-left:0}.lid button:hover{background:color-mix(in srgb,var(--line) 45%,transparent)}
+.lid .ik{flex:none;width:34px}.lid .ik .cup{font-size:34px}.lid .sr{min-width:0;flex:1;line-height:1.35}
+.lid .g1l{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mute);white-space:nowrap}.lid .g1l strong{color:var(--ink);font-weight:700;overflow:hidden;text-overflow:ellipsis}
+.lid .g2l{display:flex;align-items:center;gap:6px;margin:3px 0;min-height:24px}.lid .g3l{display:block;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lid .rav{width:24px;height:24px;margin:0;flex:none}
+.lid b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lid .p{margin-left:auto;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}.lid .p0{font-size:13px;color:var(--mute)}
+/* dół strony */
+.dol{display:grid;grid-template-columns:minmax(0,1fr) 262px;gap:16px;align-items:stretch;margin-bottom:16px}.dol .card{margin:0}.dol h2{font-size:15px}
+.chip.chg{background:rgba(47,158,110,.12);border-color:rgba(47,158,110,.5);font-weight:600}
+.hm{gap:7px}.hm:last-child{border:0}.hm .ml{width:auto;gap:7px;font-size:13.5px}.hm .ml b{width:98px}.hm .ml .chip,.hm .ml .e{width:132px;flex:none;max-width:none}
+.hm .chip,.hy .chip{font-size:12px!important;padding:3px 7px 3px 4px;gap:2px}.hm .chip .cup,.hy .chip .cup{font-size:16px}.hm .chips{gap:4px}
+.hm .mg{width:132px;flex:none;display:flex;overflow:hidden}.hm .mg .chip{width:132px}.hm .e{color:var(--mute);padding-left:8px}
+.hy{padding:6px 0;background:none;border-radius:0;margin-bottom:0}.hy b{width:98px;font-size:13.5px}
+.hm.gl{padding:4px 0 2px;border:0;font-size:12px;color:var(--mute)}.hm.gl i{font-style:normal}.hm.gl .ml i{width:132px;font-size:12px}
+.hm .mg .rav,.hm .chip .rav,#cupTab .rav{box-shadow:0 0 0 1px var(--line)}
+#cupTab th:first-child,#cupTab td:first-child{width:44px}#cupTab td:nth-child(2){width:230px}#cupTab tr.lead td{background:var(--goldbg)}#cupTab .shelf .cup{font-size:22px}
+.leg{margin:0;padding:0;list-style:none}.leg li{display:grid;grid-template-columns:26px 1fr;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:13.5px;color:var(--mute)}
+.leg li:last-child{border:0}.leg b{color:var(--ink)}.leg .cup{font-size:20px}
+details.card summary{cursor:pointer;font-weight:700;font-size:15px}.side summary small{font-weight:400;font-size:12.5px;color:var(--mute);margin-left:6px}
+.rk3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px;margin-top:6px}.rk3 .rec li{grid-template-columns:120px minmax(0,1fr) auto 14px}
+@media (max-width:900px){.dol{grid-template-columns:minmax(0,1fr)}.lid{grid-template-columns:1fr 1fr}.lid button:nth-child(3){border-left:0}.lid button:nth-child(n+3){border-top:1px solid var(--line)}}
+@media (max-width:640px){
+ .wrap{padding:14px 10px 24px}
+ .sd .pas{flex-wrap:wrap;gap:8px;padding:14px}.sd .kiedy{margin:0}.sd .playbtn{width:100%;font-size:19px}
+ .lid{grid-template-columns:1fr}.lid button{border-left:0}.lid button:nth-child(n+2){border-top:1px solid var(--line)}
+ .rk3{grid-template-columns:minmax(0,1fr)}
+ .hm .ml .chip,.hm .mg,.hm .mg .chip,.hm .ml .e{width:auto}.hm.gl{display:none}#cupTab td:nth-child(2){width:auto}
+ .hm .mg:has(.e),.hm .mg:empty{display:none}
+}

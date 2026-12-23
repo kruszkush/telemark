@@ -156,9 +156,7 @@
  #szczyt .kar .nast{max-height:118px}
 }
 /* --- poza makietą: miejsce sekcji na stronie, zasady pod mapą, skocznia niczyja, długa tabela --- */
-.wrap>#cta,.wrap>#szczyt{grid-column:1/-1;min-width:0}
-.wrap>#cta .cta1{margin-bottom:0}
-@media (min-width:901px){.wrap>#cta .cta1{min-height:150px;padding:18px 28px;background:linear-gradient(90deg,#0a0c28 38%,rgba(10,12,40,.45) 58%,rgba(10,12,40,.1) 100%),url(telemark/baner.png) right 82%/auto 420px no-repeat #0a0c28}}
+#szczyt{margin-bottom:16px}
 #szczyt[hidden]{display:none}
 #szczyt .gram{margin-bottom:0}
 /* tabela nie rozciąga sekcji: ma wysokość mapy, a dłuższa się przewija */
@@ -178,5 +176,22 @@
 #szczyt .kar .playbtn{letter-spacing:0}
 #szczyt .kar .playbtn:active{transform:none}
 @media (max-width:900px){#szczyt .zas{grid-template-columns:1fr 1fr;gap:8px 16px}#szczyt .zywo{overflow-x:auto}}
-@media (max-width:640px){.wrap>#cta{margin-bottom:12px}#szczyt{margin-bottom:12px}#szczyt .zyb .l{width:auto}#szczyt .kar .playbtn{width:calc(100% + 32px);padding:4px 6px;font-size:20px}}
+@media (max-width:640px){#szczyt{margin-bottom:12px}#szczyt .zyb .l{width:auto}#szczyt .kar .playbtn{width:calc(100% + 32px);padding:4px 6px;font-size:20px}}
 @media (prefers-reduced-motion:reduce){#szczyt .sk .kol,#szczyt .plus1,#szczyt .zywo .l i{animation:none!important}}
+
+/* ciekawostki, poprzednie miesiące, lista skoczni na telefonie (makieta) i oglądanie skoków zamkniętego miesiąca */
+#szczyt .cie{display:flex;align-items:center;border-top:1px solid var(--line);min-height:32px}#szczyt .cie[hidden]{display:none}#szczyt .cie .l{color:var(--mute)}
+#szczyt .cie button{border:0;background:none;border-left:1px solid var(--line);border-radius:0;padding:5px 14px;font-size:13.5px;text-align:left;animation:sz-wjc .5s}#szczyt .cie button:hover{color:var(--acc)}
+@keyframes sz-wjc{from{opacity:0;transform:translateY(6px)}}
+#szczyt .mies{display:flex;justify-content:space-between;align-items:center}#szczyt .mies button{border:1px solid var(--line);background:none;color:var(--ink);border-radius:6px;width:26px;height:22px;padding:0;margin-left:4px;font-size:15px;line-height:1;cursor:pointer}#szczyt .mies button:disabled{opacity:.3;cursor:default}
+#szczyt .tz ol.kon li{padding-bottom:7px}#szczyt .tz ol.kon li::before{display:none}
+#szczyt .kar .nast.og li{grid-template-columns:20px 20px minmax(0,1fr) 54px 62px 16px}#szczyt .kar .ogl{border:0;background:none;padding:0;color:#a0a8c0;font-size:11px;text-align:right}#szczyt .kar .ogl:hover{color:#f8d038}
+#szczyt .lista{display:none;margin:12px 0 0}
+@media (max-width:900px){
+ #szczyt .lista{display:block}#szczyt .lista ul{margin:8px 0 0;padding:0;list-style:none}
+ #szczyt .lista li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) auto auto;gap:6px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0;font-size:14px;font-variant-numeric:tabular-nums}
+ #szczyt .lista .rav{border:2px solid var(--k);width:24px;height:24px}#szczyt .lista small{color:var(--mute);margin-left:3px}#szczyt .lista li button{padding:5px 9px;font-size:13px}#szczyt .lista .kto{font-size:13px}#szczyt .lista .rav{margin-right:4px}
+ #szczyt .lista .kto{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+@media (max-width:640px){#szczyt .cie{display:block}#szczyt .cie .l{padding-top:6px}#szczyt .cie button{border:0;padding:3px 14px 7px;min-height:46px}}
+@media (prefers-reduced-motion:reduce){#szczyt .cie button{animation:none}}

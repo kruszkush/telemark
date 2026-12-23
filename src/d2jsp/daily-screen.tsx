@@ -9,7 +9,7 @@ import { nextHill } from "./next-hill";
 import { dayOf, nextTrainingHill, type TrainingHill } from "./daily";
 import { windCounts } from "./wind-points";
 import { ownHill } from "./jump-check";
-import { WeekTable } from "./week-table";
+import { WeekTable, type Tab } from "./week-table";
 
 /** Co ile gra sama pobiera tabele, gdy ekran dnia stoi (jak strona licznika, d2jsp/strona.js ODSWIEZ_MS). */
 const TABLES_REFRESH_MS = 60_000;
@@ -43,6 +43,10 @@ interface Props {
   /** Skok bez zapisu na podanej skoczni: próba gościa na skoczni dnia albo trening zalogowanego. */
   onTrial: (hillId: string) => void;
   onOpen: (kind: "settings" | "howto" | "about") => void;
+  /** Zakładka tabel; trzyma ją gra, żeby powrót ze skoków gracza wracał do tej samej tabeli. */
+  tab: Tab;
+  onTab: (tab: Tab) => void;
+  onPlayer: (uid: string, okres: string, day: string | null) => void;
   focusOnEntry: boolean;
 }
 
@@ -327,6 +331,9 @@ export function DailyScreen(props: Props) {
         data={data}
         me={guest ? null : (day?.konto?.nick ?? null)}
         jumps={(day?.limit ?? 10) * (day?.hills.length ?? 3)}
+        tab={props.tab}
+        onTab={props.onTab}
+        onPlayer={props.onPlayer}
       />
       {props.needsTesterPassword && SERVER_TEST && <TesterPassword onSaved={props.onReload} />}
       {props.notes.map((n) => (
