@@ -59,7 +59,7 @@ async function run(n, vp, kroki, dane = stan(), sesja = true) {
   p.on("pageerror", (e) => { zle++; console.log(n, "BŁĄD", e.message); });
   await p.addInitScript((s) => { if (s) localStorage.setItem("lotnik.konto", s); }, sesja ? JSON.stringify({ token: "x", konto: { nick: "Kupcia", uid: uid.Kupcia } }) : "");
   await p.route("**/tm/*", (r) => r.fulfill({ status: 200, headers: { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*" }, contentType: "application/json", body: JSON.stringify(r.request().url().endsWith("/mapa") ? (r.request().postDataJSON()?.key ? stary() : dane) : T) }));
-  await p.goto("http://localhost:8820/");
+  await p.goto("http://localhost:8820/", { waitUntil: "domcontentloaded" }); // bez czekania na awatary z internetu
   await p.waitForTimeout(1800);
   await kroki(p, (x, o) => p.screenshot({ path: join(OUT, `${n}-${x}.png`), ...o }));
   const tlo = await p.evaluate(() => getComputedStyle(document.body).backgroundColor);
@@ -112,6 +112,15 @@ const PROBY = [
     ok((await p.$$eval("#szczyt .wpad b", (l) => l.map((x) => x.textContent).join())) === "+50", "zły opis monet: " + (await p.$$eval("#szczyt .wpad", (l) => l.map((x) => x.parentElement.dataset.id + x.textContent).join())));
     await p.waitForTimeout(700); await z("monety"); ok((await p.textContent('.sk[data-id="own-21"] .bon')) === "+" + h.pula.ile, "stosik nie urósł");
   }, stan({ t: chwila(DZIEN, 20, 0) - 10 })),
+  // droga gracza: okno gry, stan po skoku, zamknięcie okna; monety mają spaść do końca, choć strona zaraz pyta serwer o świeży stan
+  ((dane) => () => run("pogrze", { viewport: { width: 1920, height: 1080 } }, async (p, z) => {
+    await p.waitForTimeout(10500); // świeższego odczytu strona po grze nie powtarza
+    const n = stan({ nr: 41 }), h = n.skocznie.find((x) => x.id === "own-21"); h.pula.ile += 25; n.dorzuty.unshift({ nr: 41, hill: "own-21", t: n.czas, ile: 25, pula: h.pula.ile, ...kto(4) });
+    Object.assign(dane, n); // serwer zna już ten skok
+    await p.evaluate((j) => { window.tmSkacz("own-21"); window.tmSzczytStan(j); window.tmZamknij(); }, n);
+    for (const ms of [300, 1200, 1300]) { await p.waitForTimeout(ms); if (!(await p.$('.sk[data-id="own-21"] .wpad'))) { zle++; console.log("po grze: monety zniknęły przed czasem, próba po", ms); break; } }
+    await z("monety");
+  }, dane))(stan()),
   () => run("powrot", { viewport: { width: 1920, height: 1080 } }, async (p) => {
     await p.click("#szPop"); await p.waitForTimeout(400); await p.click("#szNas"); await p.waitForTimeout(400);
     if ((await p.textContent("#szTyt")) !== "Kto wygrywa") { zle++; console.log("nie wraca do trwającego miesiąca"); }
@@ -119,6 +128,16 @@ const PROBY = [
     if (!(await p.$('iframe[src*="tab=w"]'))) { zle++; console.log("lider nie otwiera tabeli tygodnia"); }
   }),
   () => run("pusty", { viewport: { width: 1920, height: 1080 } }, async (p, z) => { await z("gosc"); }, stan({ pusty: true, t: chwila(DZIEN, 20, 5) }), false),
+  // sezon czeka na 20:00: karta nie wpuszcza na skocznię, a o 20:00 sama się odblokowuje
+  () => run("przed", { viewport: { width: 1920, height: 1080 } }, async (p, z) => {
+    const ok = (w, co) => { if (!w) { zle++; console.log("przed startem:", co); } }, b = "#szKar .playbtn";
+    await p.click('.sk[data-id="own-23"]'); await p.waitForTimeout(400); await z("karta");
+    ok((await p.isDisabled(b)) && (await p.textContent(b)).startsWith("Można od 20:00"), "karta: " + (await p.textContent(b)));
+    ok(!(await p.$("#szczyt [data-skacz]")) && !(await p.locator("#szczyt .sk.swieci").count()), "da się skakać albo coś świeci");
+    await p.waitForFunction(() => document.querySelector("#szKar [data-skacz]"), null, { timeout: 15000 }).catch(() => ok(false, "o 20:00 nic się nie odblokowało"));
+    ok((await p.locator("#szczyt .sk.swieci").count()) > 0, "o 20:00 nic nie świeci"); ok((await p.textContent("#szKoniec")).startsWith("Koniec za"), "nagłówek dalej czeka"); await z("po");
+  }, stan({ pusty: true, t: ZAS.od - 6 })),
+  () => run("przedtel", TEL, async (p, z) => { await z("strona"); await p.tap('.sk[data-id="own-21"]'); await p.waitForTimeout(900); await z("karta"); }, stan({ pusty: true, t: ZAS.od - 5 * 3600 })),
   () => run("bezmapy", { viewport: { width: 1920, height: 1080 } }, async (p, z) => { await z("strona"); if (await p.isVisible("#szczyt")) { zle++; console.log("sekcja widoczna bez mapy"); } }, { start: false }),
   () => run("tel", TEL, async (p, z) => { await z("calosc", { fullPage: true }); await p.tap("#szczyt .lista summary"); await p.waitForTimeout(200); await (await p.$("#szczyt .lista")).scrollIntoViewIfNeeded(); await z("lista"); await (await p.$("#szTz")).scrollIntoViewIfNeeded(); await z("tabela"); await p.tap('.sk[data-id="own-21"]'); await p.waitForTimeout(900); await z("karta"); }),
 ];
