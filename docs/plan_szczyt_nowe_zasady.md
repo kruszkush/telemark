@@ -1,6 +1,6 @@
 # Plan: nowe zasady punktów w „Szczytowaniu miesiąca”
 
-Plan z 24.12.2026, przyjęty przez Mateusza tego samego dnia. Wykonany 24.12: kroki 1–9, serwer i strona na żywo, sezon wyzerowany ze startem o 20:00 (zmiana Mateusza: wejście od razu, tylko skoki od 20:00; miesiąc próbny na jego koncie pominięty). Zostały odczyty po starcie i balans, `STAN.md`. Zasady (nie planuję ich od nowa): `docs/zasady_walka_o_skocznie.md`, „Nowe zasady punktów”. Wzór wyglądu: `proto/szczyt-nowe-zasady/`. Poprzedni plan tej gry: `docs/plan_szczytowanie.md`.
+Plan z 24.12.2026, przyjęty przez Mateusza tego samego dnia. Wykonany 24.12: kroki 1–9, serwer i strona na żywo, sezon wyzerowany ze startem o 20:00, przesuniętym tego samego dnia na 25.12 o 12:00 (zmiana Mateusza: wejście od razu, tylko skoki od 20:00; miesiąc próbny na jego koncie pominięty). Zostały odczyty po starcie i balans, `STAN.md`. Zasady (nie planuję ich od nowa): `docs/zasady_walka_o_skocznie.md`, „Nowe zasady punktów”. Wzór wyglądu: `proto/szczyt-nowe-zasady/`. Poprzedni plan tej gry: `docs/plan_szczytowanie.md`.
 
 ## Cel (co zobaczy gracz)
 Prawdziwa gra działa i wygląda jak przyjęta makieta. Skocznia świeci przez swoje 4 godziny i wtedy daje właścicielowi 200 punktów na godzinę, w nocy nie świeci żadna. Przy każdej zajętej skoczni leży stosik monet: nagroda dla tego, kto ją przejmie. Nieudany skok dorzuca 25 i widać, jak monety spadają. Kto skacze o północy, nie zarabia, gdy inni śpią.
