@@ -48,7 +48,7 @@
 .sk .kol{position:absolute;left:74%;bottom:56%;width:52px;height:52px;margin-left:-26px;border-radius:50%;background:var(--k);box-shadow:0 0 0 1.5px rgba(0,0,0,.6),0 3px 8px rgba(0,0,0,.5);transition:transform .15s}
 @keyframes lad{to{--p:100%}}
 .sk .kol .rav{position:absolute;inset:3px;width:46px;height:46px;margin:0;background-color:#e9e7e2;color:#333;font-size:18px}
-.lad-ob .kol{background:conic-gradient(var(--k) var(--p),color-mix(in srgb,var(--k) 30%,#05071c) 0);animation:lad 36s linear infinite;animation-delay:var(--od)}
+.lad-ob .kol{background:conic-gradient(var(--k) var(--p),color-mix(in srgb,var(--k) 30%,#05071c) 0);animation:lad 18s linear infinite;animation-delay:var(--od)}
 .sk .pix{display:none}
 /* flagi: awatar w pikselach mapy na maszcie wbitym w zeskok */
 .flagi .flaga{position:absolute;left:86%;top:var(--fy);width:0;height:0}
@@ -58,9 +58,9 @@
 .flagi .plus1{left:86%;bottom:calc(100% - var(--fy) + 60px)}.kar .cel b small{font-size:12.5px;font-weight:500;color:var(--mute)}
 .snop{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(circle 150px at var(--x) var(--y),transparent 55%,rgba(3,5,22,.62));animation:snop .25s ease-out}.snop[hidden]{display:none}@keyframes snop{from{opacity:0}}
 .sk .naz em{font-style:normal;margin-left:6px;color:#ffe9a0;font-variant-numeric:tabular-nums}.sk.moja .naz em{color:#1b1840}
-.sk.wyb .naz{background:#fff!important;color:#14163a}.sk.wyb .naz em{color:#14163a}.sk.wyb .flaga .kol{animation:lad 36s linear infinite,bicie 1s ease-in-out infinite;animation-delay:var(--od),0s}@keyframes bicie{50%{transform:scale(1.22)}}
-.sk .plus1{position:absolute;left:74%;bottom:calc(56% + 44px);margin-left:-13px;width:26px;text-align:center;font-size:17px;color:#ffe34d;text-shadow:0 0 3px #000,1px 2px 0 #000;opacity:0;animation:wzlot 36s linear infinite;animation-delay:var(--od);pointer-events:none}
-@keyframes wzlot{0%{opacity:0;transform:translateY(12px)}.6%{opacity:1}4%{opacity:1}6%,100%{opacity:0;transform:translateY(-26px)}}
+.sk.wyb .naz{background:#fff!important;color:#14163a}.sk.wyb .naz em{color:#14163a}.sk.wyb .flaga .kol{animation:lad 18s linear infinite,bicie 1s ease-in-out infinite;animation-delay:var(--od),0s}@keyframes bicie{50%{transform:scale(1.22)}}
+.sk .plus1{position:absolute;left:74%;bottom:calc(56% + 44px);margin-left:-13px;width:26px;text-align:center;font-size:17px;color:#ffe34d;text-shadow:0 0 3px #000,1px 2px 0 #000;opacity:0;animation:wzlot 18s linear infinite;animation-delay:var(--od);pointer-events:none}
+@keyframes wzlot{0%{opacity:0;transform:translateY(12px)}1.2%{opacity:1}8%{opacity:1}12%,100%{opacity:0;transform:translateY(-26px)}}
 .sk .naz{z-index:2;position:absolute;left:50%;top:100%;margin-top:1px;transform:translateX(-50%);font-size:12.5px;font-weight:600;line-height:1.25;white-space:nowrap;padding:0 5px;border-radius:5px;background:rgba(8,10,30,.62)}
 .sk .naz small{font-size:10.5px;opacity:.75;font-weight:500;margin-left:3px}
 .sk:hover .kol{transform:scale(1.12)}.sk:hover,.sk.wyb{z-index:2}.sk:focus-visible{outline:2px solid #f5e050}
@@ -174,8 +174,8 @@ details.card summary{cursor:pointer;font-weight:700;font-size:15px}details .rec 
 .nagw small{display:block;font-size:13px;line-height:1.5;color:#c9b676}.nagw small b{font-size:20px}.nagw.dorz .kup{animation:none}.nagw .hopn{display:inline-block;animation:rosnie .7s ease-out}.tz li .n{white-space:normal}
 .sk .bon{position:absolute;left:-4px;bottom:3px;display:flex;align-items:flex-end;gap:4px;font-size:13px;font-weight:700;line-height:1.1;color:#ffd84d;text-shadow:0 0 3px #000,1px 1px 0 #000,-1px 0 0 #000;font-variant-numeric:tabular-nums;white-space:nowrap;z-index:2}
 .sk:not(.swieci) .kol,.sk.wyb:not(.swieci) .flaga .kol{background:color-mix(in srgb,var(--k) 55%,#05071c);animation:none}.sk:not(.swieci) .plus1,.sk:not(.swieci) .plus01{display:none}.sk .plus1{color:#7dff9f;font-size:22px;width:34px;margin-left:-17px;z-index:5}
-/* 100 na godzinę = 0,1 punktu co 3,6 s; dziesiąte wyskoczenie to pełne +1 */
-.sk .plus01{position:absolute;left:74%;bottom:calc(56% + 40px);margin-left:-26px;width:52px;text-align:center;font-size:17px;line-height:1;color:#7dff9f;text-shadow:0 0 3px #000,1px 1px 0 #000,-1px 0 0 #000;opacity:0;pointer-events:none;z-index:4;animation:kap 3.6s linear infinite;animation-delay:calc(var(--od) - 1.8s)}@keyframes kap{0%{opacity:0;transform:translateY(8px) scale(.6)}6%{opacity:1;transform:translateY(0) scale(1.25)}12%{transform:translateY(-3px) scale(1)}38%{opacity:1}56%,100%{opacity:0;transform:translateY(-24px)}}@media (prefers-reduced-motion:reduce){.plus01{display:none}}
+/* 200 na godzinę = 0,1 punktu co 1,8 s; dziesiąte wyskoczenie to pełne +1 */
+.sk .plus01{position:absolute;left:74%;bottom:calc(56% + 40px);margin-left:-26px;width:52px;text-align:center;font-size:17px;line-height:1;color:#7dff9f;text-shadow:0 0 3px #000,1px 1px 0 #000,-1px 0 0 #000;opacity:0;pointer-events:none;z-index:4;animation:kap 1.8s linear infinite;animation-delay:calc(var(--od) - .9s)}@keyframes kap{0%{opacity:0;transform:translateY(8px) scale(.6)}6%{opacity:1;transform:translateY(0) scale(1.25)}12%{transform:translateY(-3px) scale(1)}50%{opacity:1}72%,100%{opacity:0;transform:translateY(-24px)}}@media (prefers-reduced-motion:reduce){.plus01{display:none}}
 .sk.zmiana .kol{animation:zmiana 1.5s ease-out!important}
 .dwie{margin:0 -16px;border-top:2px solid #2a3a6c;background:#0c1430}.dwie>div{display:flex;align-items:center;gap:12px;padding:8px 16px;color:#a0a8c0}.dwie>div+div{border-top:1px solid #22305e}.dwie .kup,.dwie .zeg{width:51px;height:39px}
 .dwie b{display:block;font-size:15px;line-height:1.35;font-weight:600;color:#fff}.dwie .mon{color:#ffd84d}.dwie .mon .px{font-size:22px;line-height:26px}.dwie .on b{color:#ffe9a0}
