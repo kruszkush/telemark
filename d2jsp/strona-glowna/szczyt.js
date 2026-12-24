@@ -284,7 +284,7 @@
     const zost = z.do - teraz(), dni = Math.floor(zost / 86400), godz = Math.max(0, Math.floor(zost / 3600));
     $("szKoniec").textContent = z.proba ? "Miesiąc próbny, widzisz go tylko Ty" : przed() ? `Skakać można ${odKtorej()}` : dni >= 1 ? `Koniec za ${dni} ${dni === 1 ? "dzień" : "dni"}` : `Koniec za ${godz} h`;
     $("szNagr").innerHTML = `<svg class="cup"><use href="#szczyt-znak"/></svg><span><b>${szczyt[0].toUpperCase() + szczyt.slice(1)}</b>, gramy do ${koniec}</span>`;
-    const zas = [[kupka(130), `<b>Przejmij skocznię, dostaniesz nagrodę</b> od razu, co najmniej ${z.start} punktów.`], [kupka(300), `<b>Każdy nieudany skok</b> dorzuca do nagrody ${z.dorzut} punktów.`],
+    const zas = [[kupka(130), `<b>Odbierz komuś skocznię, dostaniesz nagrodę</b> od razu, co najmniej ${z.start} punktów.`], [kupka(300), `<b>Każdy nieudany skok</b> dorzuca do nagrody ${z.dorzut} punktów.`],
       ['<canvas class="obr" width="39" height="30"></canvas>', `<b>Oświetlona skocznia</b> zarabia właścicielowi ${z.naGodzine} punktów na godzinę. Każda świeci 4 godziny dziennie, codziennie o innej porze. W nocy nie świeci żadna.`],
       ['<svg class="lam" viewBox="0 0 13 13" shape-rendering="crispEdges"><path d="M5 1h3v6h3v1h-1v1H9v1H8v1H7v1H6v-1H5v-1H4V9H3V8H2V7h3z" fill="#ff8b7a"/></svg>', "<b>Wynik do pobicia powoli słabnie</b>, więc każdą skocznię da się odebrać."]].map(([i, t]) => `<li>${i}<span>${t}</span></li>`).join("");
     if (zas !== zasady) { zasady = zas; $("szZas").innerHTML = zas; obrazek($("szZas").querySelector(".obr")); }

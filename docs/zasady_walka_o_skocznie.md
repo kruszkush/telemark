@@ -17,6 +17,7 @@ Powód: skargi z forum (wątek t=110645916, strony 54–57). Skocznie zarabiają
 - Plan wdrożenia: `docs/plan_szczyt_nowe_zasady.md` (24.12). Przyjęty przez Mateusza 24.12 razem z rozstrzygnięciami: start od nowa ze świeżymi 30 skokami, o 20:00 w dniu, gdy wszystko jest gotowe; pierwsze zajęcie niczyjej skoczni bez nagrody; od 1 lutego zarabianie od 8:00 (zastąpione 24.12: od 12:00); po banie znikają też dorzucone monety. Nieudana poprawka własnej skoczni nie dokłada do nagrody, jak w makiecie (Mateusz nie zrozumiał tego punktu, wyjaśnione 24.12).
 - Start (Mateusz 24.12: „żeby to weszło wszystko na live'a, ale żeby się nie dało skakać do godziny 20”): sezon wyzerowany od razu, do 20:00 mapę widać, a na karcie skoczni zamiast „Skacz” stoi „Można od 20:00” z odliczaniem. Zastąpione: zerowanie dopiero o 20:00. Polecenie: `od-nowa --o 20:00`.
 - Przy niczyjej skoczni nie ma monet (Mateusz 24.12 na stronie testowej: „chyba dobrze zrobiłeś”).
+- Napis pod mapą: „Odbierz komuś skocznię, dostaniesz nagrodę od razu, co najmniej 100 punktów” (Mateusz 24.12: „Zmień napis”; zastąpione: „Przejmij skocznię…”, bo pierwsze zajęcie niczyjej skoczni nic nie daje; makieta ma stare brzmienie).
 
 ## Przyjęte przez Mateusza
 - Mapa zimowych gór z 23 skoczniami, przy każdej awatar właściciela. Skocznię przejmuje ten, kto pobije wynik właściciela. Przejęcie działa od razu.
