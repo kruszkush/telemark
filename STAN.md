@@ -3,7 +3,7 @@
 Ustalenia: `docs/zasady_d2jsp.md` (Skocznie dnia), `docs/zasady_strona_telemark.md` (strona), `docs/zasady_walka_o_skocznie.md` (druga gra). Plan i model danych gry: `docs/plan_d2jsp.md`. Historia: `docs/history.md`.
 
 ## Stan (24.12.2026, 15:10)
-- Na żywo: https://kruszkush.github.io/d2jsp-licznik/ (Skocznie dnia i „Szczytowanie miesiąca”), testowa pod `/test/`. Ostatnia wrzutka 24.12: strona 16.4 i 24.8-test, Telemark `2e53790`, serwer lotnika z 24.12 (prod i test ten sam kod).
+- Na żywo: https://kruszkush.github.io/d2jsp-licznik/ (Skocznie dnia i „Szczytowanie miesiąca”), testowa pod `/test/`. Ostatnia wrzutka 24.12: strona 16.5 i 24.9-test, Telemark `20d02cb`, serwer lotnika z 24.12 (prod i test ten sam kod).
 - „Szczytowanie miesiąca” ma nowe zasady punktów (4 godziny zarabiania po 200, nagroda w monetach, słabnięcie po 0,1). Prawdziwy sezon `m2027-01` wyzerowany 24.12 o 15:06, skakać można od 20:00, koniec 31.01.2027. Stare punkty leżą w kopii `m2027-01-stare-zasady` w bazie.
 - Repo: gałąź `d2jsp`, po każdym commicie `git push moje d2jsp`; `origin` (autor gry) zablokowany. Serwer: `~/Vibe coding/lotnik/serwer/telemark.js` i `telemark-mapa.js`. Strona: `d2jsp/strona-glowna/`, składa ją `scripts/d2jsp-strona.py`.
 - Publikacja: `LICZNIK="$HOME/Vibe coding/d2jsp-licznik" sh scripts/d2jsp-publikuj.sh test|prod`; serwer `GCLOUD=~/google-cloud-sdk/bin/gcloud sh serwer/deploy.sh test` w lotniku. Wersję prod serwera wkleja Mateusz (24.12 wyjątkowo zrobił to Claude na jego słowo). Zmiana symulacji: najpierw `sh scripts/d2jsp-sim-do-lotnika.sh`.
