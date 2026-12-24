@@ -2,6 +2,16 @@
 
 Druga gra obok Skoczni dnia, na miesiąc albo dłużej. Dziś w grze jej nie ma: jest tylko makieta `proto/walka-o-skocznie/index.html` (składa `zbuduj.py`, klika i robi zrzuty `sprawdz.mjs <folder>`). Mateusz przyjął szóstą wersję makiety 23.12 („tak, przyjęta”). Makieta jest wzorem wyglądu dla prawdziwej gry.
 
+## Nowe zasady punktów (rozmowa 24.12.2026, jeszcze NIE w grze; makieta `proto/szczyt-nowe-zasady/`)
+Powód: skargi z forum (wątek t=110645916, strony 54–57). Skocznie zarabiają całą dobę, a o północy wyniki słabną i wraca 30 skoków, więc kto skacze po północy, zarabia, gdy inni śpią (24.12 między 0:00 a 0:19 były 22 przejęcia, potem żadnego do 8:00; osk4rr z 1447 punktów na 12430).
+- Skocznia daje właścicielowi 100 punktów na godzinę (Mateusz 24.12).
+- Wynik skoku słabnie po trochu od chwili skoku: 2 punkty na dobę, mamucie 4, zamiast naraz o północy (Mateusz 24.12: „niech będzie tak powoli”; po wejściu do gry zastąpi osłabianie o północy). Wszystkie wyniki na skoczni spadają w tym samym tempie, więc skocznia nie zmienia właściciela bez skoku.
+- Nagroda za przejęcie: zaczyna się od 100, każdy nieudany skok (skok, który nie zajął skoczni) dorzuca 10, dostaje ją raz ten, kto przejmie skocznię; potem znowu 100 (Mateusz 24.12). Zarobek za godzinę od niej nie zależy.
+- Każda skocznia zarabia tylko w swoich 4 godzinach: 8–12, 12–16, 16–20 albo 20–24, w nocy żadna; godziny codziennie przesuwają się o jedną porę (pomysł Mateusza 24.12; „to może być”).
+- Pokazanie: monety z liczbą to nagroda, zapalone reflektory to skocznia, która teraz zarabia, przy zgaszonej godzina startu; na karcie dwie linie: za przejęcie i potem.
+- Odrzucone 24.12: premia dla właściciela na koniec godzin, zarobek rosnący od zera, zapas na 4 godziny, zarabianie wszystkich skoczni dopiero od 12:00.
+- Do rozstrzygnięcia: limit nieudanych skoków gracza liczonych do nagrody (propozycja: 3 dziennie na skoczni), wyzerowanie tabeli przy wejściu nowych zasad.
+
 ## Przyjęte przez Mateusza
 - Mapa zimowych gór z 23 skoczniami, przy każdej awatar właściciela. Skocznię przejmuje ten, kto pobije wynik właściciela. Przejęcie działa od razu.
 - 30 skoków dziennie na dowolne skocznie (osobno od 30 skoków Skoczni dnia).
