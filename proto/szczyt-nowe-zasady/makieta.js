@@ -9,7 +9,10 @@ const pora = (h, dzien = 0) => (((h.pora + doba + dzien) % 4) + 4) % 4, od = (h,
 const godziny = (h, dzien) => `od ${od(h, dzien)}:00 do ${od(h, dzien) + 4}:00`;
 const zaIle = (m) => { const q = Math.max(1, Math.ceil(m)), g = Math.floor(q / 60); return `${g ? g + " h " : ""}${q % 60 || !g ? (q % 60) + " min" : ""}`.trim(); };
 // co się stanie z zarabianiem: [zaświecona?, tekst na kartę, godziny na mapę]
-const zakres = (h, d) => `${od(h, d)}:00–${od(h, d) + 4}:00`, zarabia = (h) => { const t = teraz(), a = od(h) * 60; return t < a ? [0, `dziś ${godziny(h)}`, `zarabia ${zakres(h)}`] : t < a + 240 ? [1, `${godziny(h)}, jeszcze ${zaIle(a + 240 - t)}`, `zarabia ${zakres(h)}`] : [0, `jutro ${godziny(h, 1)}`, `jutro ${zakres(h, 1)}`]; };
+const zakres = (h, d) => `${od(h, d)}:00–${od(h, d) + 4}:00`, zarabia = (h) => { const t = teraz(), a = od(h) * 60; return t < a ? [0, `dziś ${godziny(h)}`, `zarabia ${zakres(h)}`] : t < a + 240 ? [1, `${godziny(h)}, jeszcze ${zaIle(a + 240 - t)}`.replace(/(jeszcze .*)/, (x) => x.replaceAll(" ", "\u00a0")) + ``, `zarabia ${zakres(h)}`] : [0, `jutro ${godziny(h, 1)}`, `jutro ${zakres(h, 1)}`]; };
+// dzisiejszy zarobek z godzin: skocznie, które ma, i te, które dziś stracił (UTR)
+const UTR = {}, dzisZ = (h) => { const k = teraz(), a = od(h) * 60; return (Math.max(0, Math.min(k, a + 240) - Math.max(0, k - h.godz * 60, a)) / 60) * NA_H; }, zGodzin = (n) => S.filter((h) => h.kto === n).reduce((s, h) => s + dzisZ(h), UTR[n] || 0);
+const bonD = (n) => (doba ? 0 : BON[n]), dzisR = (n) => bonD(n) + Math.floor(zGodzin(n));
 // zarobek z godzin od przejęcia: minuty posiadania, które wpadły w godziny skoczni
 const zarobek = (h) => { let s = 0; const k = teraz(), p = k - h.godz * 60; for (let d = 0; d * 1440 > p - 1440; d--) { const a = d * 1440 + od(h, d) * 60; s += Math.max(0, Math.min(k, a + 240) - Math.max(p, a)); } return (s / 60) * NA_H; };
 const KOL = { "Unknown-X": "#e5484d", sasax: "#4a90ff", osk4rr: "#f5b52e", hef: "#3fbf6f", Kupcia: "#ff8a3d", Grzegorz_Braun: "#ff6fb5", Kryste_Panie: "#a970ff", James_On: "#35c4d4", [JA]: "#f4f4f4" };
@@ -44,6 +47,10 @@ S.forEach((h, i) => { TAB[h.id] = { [h.kto]: { p: prog(h), m: metry(h, h.baza), 
 TAB["own-23"] = { sasax: { p: 140.8, m: 133, d: 0, l: 9 }, hef: { p: 139.1, m: 132, d: 0, l: 14 }, Kupcia: { p: 136.6, m: 131.5, d: 0, l: 25 }, "Unknown-X": { p: 134.2, m: 129.5, d: 0, l: 6 }, [JA]: { p: 131.9, m: 128, d: 0, l: 4 }, Grzegorz_Braun: { p: 118.4, m: 121.5, d: 0, l: 3 } };
 GR.forEach((n, g) => { const gdzie = S.filter((h) => TAB[h.id][n]), dzis = ZD.filter((q) => q[0] === n).map((q) => sk(q[2])); if (n === "Kupcia") gdzie.unshift(sk("own-23"), sk("own-23"), sk("own-23")); for (let k = 0; k < SKOKI[n]; k++) { const t = TAB[(dzis[k] || gdzie[Math.floor(los(g, Math.floor(k / 4) + 5) * gdzie.length)]).id][n]; t.d++; t.l++; } });
 const tabS = (id) => Object.entries(TAB[id]).sort(([, a], [, b]) => b.p - a.p);
+// kto ile razy dorzucił do nagrody od ostatniego przejęcia (nieudane skoki); suma zgadza się z nagrodą
+S.forEach((h, i) => { h.wrz = {}; const kto = Object.keys(TAB[h.id]).filter((n) => n !== h.kto); for (let q = 0; q < (h.nag - 100) / DORZUT; q++) { const n = kto[Math.floor(los(i + 3, q + 7) ** 1.6 * kto.length)]; h.wrz[n] = (h.wrz[n] || 0) + 1; } for (const n in h.wrz) TAB[h.id][n].l = Math.max(TAB[h.id][n].l, h.wrz[n]); });
+const nieud = (n) => `${n} ${n === 1 ? "nieudany skok" : n % 10 >= 2 && n % 10 <= 4 && (n < 10 || n > 20) ? "nieudane skoki" : "nieudanych skoków"}`, ileW = (h) => Object.values(h.wrz).reduce((a, b) => a + b, 0);
+const skad = (h) => (ileW(h) ? `100 na start + ${nieud(ileW(h))} po ${DORZUT}` : "100 na start, nikt jeszcze nie dorzucił");
 const wpisz = (id, n, p, m) => { const t = (TAB[id][n] ||= { p: -1, m, d: 0, l: 0 }); t.d++; t.l++; if (p > t.p) { t.p = p; t.m = m; } };
 // chorągiewka wiatru: ten sam wzór co rękaw w grze (src/render/scene-extras.ts, drawWindSock)
 function rekaw(c, h, t) {
@@ -64,7 +71,7 @@ const kupka = (n) => { let r = ""; const w = STOS[stopien(n)], px = (x, y, s, c)
   return `<svg class="kup" style="aspect-ratio:${w[2] ? 17 : 12}/13" viewBox="0 0 ${w[2] ? 17 : 12} 13" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`; };
 const LAMPA = (on) => `<svg class="lam" viewBox="0 0 13 13" shape-rendering="crispEdges" aria-hidden="true">${on ? '<path d="M0 0h13v8H0z" fill="#ffde78" opacity=".28"/><path d="M2 1h9v5H2z" fill="#ffde78" opacity=".4"/>' : ""}<path d="M6 5h1v8H6z" fill="#8f94b0"/><path d="M4 12h5v1H4z" fill="#8f94b0"/><path d="M3 2h7v3H3z" fill="${on ? "#fffbe0" : "#474c6c"}"/></svg>`;
 // dwie linie: co dostaję za przejęcie i co potem
-const linie = (h, moja) => { const [on, kiedy] = zarabia(h); return `<div class="dwie"><div>${kupka(h.nag)}<span>${moja ? "Nagroda dla tego, kto Ci ją zabierze" : "Za przejęcie od razu"}<b class="mon"><span class="px">+${h.nag}</span> pkt</b></span></div><div class="${on ? "on" : ""}">${LAMPA(on)}<span>${moja ? (on ? "Zarabia Ci" : "Zarobi Ci") : "Potem zarabia"} 100 pkt na godzinę<b>${kiedy}</b></span></div></div>`; };
+const linie = (h, moja) => { const [on, kiedy] = zarabia(h); return `<div class="dwie"><div>${kupka(h.nag)}<span>${moja ? "Nagroda dla tego, kto Ci ją zabierze" : "Za przejęcie od razu"}<b class="mon"><span class="px">+${h.nag}</span> pkt</b><u>${skad(h)}</u>${ileW(h) ? `<span class="kd">Dorzucili ${Object.entries(h.wrz).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([n, q]) => `<span>${av(n)}${n} ${q * DORZUT}</span>`).join("")}${Object.keys(h.wrz).length > 3 ? `<span>i ${Object.keys(h.wrz).length - 3} ${Object.keys(h.wrz).length === 4 ? "inny" : "innych"}</span>` : ""}</span>` : ""}</span></div><div class="${on ? "on" : ""}">${LAMPA(on)}<span>${moja ? (on ? "Zarabia Ci" : "Zarobi Ci") : "Potem zarabia"} 100 pkt na godzinę<b>${kiedy}</b></span></div></div>`; };
 
 // --- główna gra: liderzy i ekran w grze ---
 const T4 = { Dziś: [["sasax", 1064.7], ["Unknown-X", 1057.8], ["osk4rr", 1050.4], ["Kupcia", 1041.4], ["hef", 1029.5], ["James_On", 1016.6], [JA, 1009.3], ["Kryste_Panie", 1005.2], ["Grzegorz_Braun", 996.3]],
@@ -140,13 +147,14 @@ $("kar").onclick = (e) => { if (e.target.closest(".x")) zamknijKarte(); const s 
 const CZAPKA = `<svg class="czapka" viewBox="-1 -1 29 23" stroke="#5b1a22" stroke-width="1"><path d="M3 15C5 5 13 1 23 9l-2 2c-2-2-3-2-4-1l4 6z" fill="#d6283a"/><rect x="1" y="14" width="22" height="6" rx="3" fill="#fff"/><circle cx="23" cy="10" r="3.4" fill="#fff"/></svg>`;
 const kolej = () => Object.keys(PKT).sort((a, b) => PKT[b] - PKT[a]);
 function tabela(zm = {}) {
-  $("tz").innerHTML = kolej().map((n, i) => `<li data-n="${n}" style="--k:${KOL[n]}" class="${n === JA ? "ja" : ""} ${zm[n] > 0 ? "plus" : zm[n] < 0 ? "minus" : ""}"><span class="m">${i + 1}</span>${av(n)}${!i && ozdoby ? CZAPKA : ""}<span class="n">${n}<small>${skoczni(ile(n))}</small>${BON[n] ? `<small class="bz" title="Bonusy za przejęcia zebrane dziś">${kupka(BON[n] / 2)}+${cal(BON[n])} dziś</small>` : ""}</span><span class="pk"><span>${cal(PKT[n])}</span><small class="${ileS(n) ? "" : "zero"}">+${ileS(n) * NA_H} na godz.</small></span>${kwad(SKOKI[n], $("tw").clientWidth - 28 - 68)}<i class="pas3"></i></li>`).join("");
+  $("tz").innerHTML = kolej().map((n, i) => `<li data-n="${n}" style="--k:${KOL[n]}" class="${n === JA ? "ja" : ""} ${zm[n] > 0 ? "plus" : zm[n] < 0 ? "minus" : ""}"><span class="m">${i + 1}</span>${av(n)}${!i && ozdoby ? CZAPKA : ""}<span class="n">${n}<small>${skoczni(ile(n))}</small></span><span class="pk"><span>${cal(PKT[n])}</span><small class="${ileS(n) ? "" : "zero"}">+${ileS(n) * NA_H} na godz.</small></span><small class="bz">Dziś <b class="ra">${cal(dzisR(n))}</b> = <span title="Nagrody za przejęcia">${kupka(200)}${cal(bonD(n))}</span> + <span class="gd" title="Punkty z godzin, gdy skocznie świeciły">${LAMPA(1)}<b>${cal(zGodzin(n))}</b></span></small>${kwad(SKOKI[n], $("tw").clientWidth - 28 - 68)}<i class="pas3"></i></li>`).join("");
   const moje = S.filter((h) => h.kto === JA), sl = moje.slice().sort((a, b) => b.godz - a.godz)[0];
   $("tw").innerHTML = `<h2>Twoje skoki dziś <span>zostało ${30 - SKOKI[JA]} z 30</span></h2>${kwad(SKOKI[JA], $("tw").clientWidth - 28)}${sl ? `<button class="uw" data-id="${sl.id}">${bier(sl)} zabierze Ci skok za ponad ${p1(prog(sl))}&nbsp;pkt</button>` : ""}`;
   $("lista").innerHTML = S.slice().reverse().map((h) => `<li><span>${h.name}<small>K${h.k}</small></span><span class="kto">${av(h.kto)}${h.kto}</span><span>${p1(prog(h))}</span><button data-id="${h.id}">Skacz</button></li>`).join("");
 }
 $("tw").onclick = $("lista").onclick = (e) => { const b = e.target.closest("[data-id]"); if (b) karta(b.dataset.id); };
 const filtr = (n) => { $("map").classList.toggle("filtr", !!n); document.querySelectorAll(".sk").forEach((b) => b.classList.toggle("jego", sk(b.dataset.id).kto === n)); };
+$("ikony").innerHTML = `<span>${kupka(200)}za przejęcia</span><span>${LAMPA(1)}za godziny ze światłami</span>`;
 $("tz").onmouseover = (e) => { const l = e.target.closest("li"); if (l) filtr(l.dataset.n); }; $("tz").onmouseleave = () => filtr(null);
 const kiedy = (m) => { const t = Math.floor(teraz() - m), q = ((t % 1440) + 1440) % 1440; return (t < 0 ? "wczoraj " : "") + Math.floor(q / 60) + ":" + String(q % 60).padStart(2, "0"); };
 function pasek(nowy) { $("zywo").innerHTML = ZD.map(([a, b, h, m, z], i) => `<button data-id="${h}" class="${nowy && !i ? "nowy" : ""}"><small>${kiedy(m)}</small><b>${a}</b> zabiera <b>${bier(sk(h))}</b> graczowi ${b}<em>${kupka(z)}+${z}</em></button>`).join(""); }
@@ -166,11 +174,18 @@ const fakt = () => { const [h, t] = FK[fk % FK.length]; $("cie").innerHTML = `<b
 $("cie").onmouseover = () => { if (!wyb) wskaz($("cie").firstChild.dataset.id); }; $("cie").onmouseleave = () => { if (!wyb) wskaz(null); }; $("cie").onclick = (e) => { const b = e.target.closest("button"); if (b) karta(b.dataset.id); };
 setInterval(() => { if (!$("cie").matches(":hover")) { fk++; fakt(); } }, 7000);
 function przejmij(id, kto, wynik) {
-  const h = sk(id), byl = h.kto; SKOKI[kto] = Math.min(30, kto === JA ? SKOKI[JA] : SKOKI[kto] + 1); Object.assign(h, { kto, dni: 0, baza: wynik, wiek: 0, godz: byl === kto ? h.godz : 0 }, byl === kto ? {} : { godz: 0 });
+  const h = sk(id), byl = h.kto; if (byl !== kto) { UTR[byl] = (UTR[byl] || 0) + dzisZ(h); h.wrz = {}; } SKOKI[kto] = Math.min(30, kto === JA ? SKOKI[JA] : SKOKI[kto] + 1); Object.assign(h, { kto, dni: 0, baza: wynik, wiek: 0, godz: byl === kto ? h.godz : 0 }, byl === kto ? {} : { godz: 0 });
   if (kto !== JA) wpisz(id, kto, wynik, metry(h, wynik)); fakty();
   if (byl !== kto) { ZD.unshift([kto, byl, id, 0, h.nag]); PKT[kto] += h.nag; BON[kto] += h.nag; h.nag = 100; ZD.length = 6; pasek(true); }
   if (byl !== kto) FAZA[id] = 0; kolory(); znak(h); const zm = byl === kto ? {} : { [kto]: 1, [byl]: -1 }; blysk(id, zm); return zm;
 }
+// nieudany skok: do nagrody wpada 25, wpis „Dorzucili”, monety spadają na stosik na mapie
+const czekaM = {}, WR = ["own-23", "own-27", "own-34", "own-21", "own-24", "own-22"].map((id, i) => [Object.keys(sk(id).wrz)[0], id, sk(id).nag, [2, 6, 9, 17, 25, 38][i]]).filter((q) => q[0]);
+function pasekW(nowy) { $("pula").innerHTML = WR.map(([n, id, s, m], i) => `<button data-id="${id}" class="${nowy && !i ? "nowy" : ""}"><small>${kiedy(m)}</small>${av(n)}<b>${n}</b> <em>+${DORZUT}</em> na ${NA[sk(id).name]}<small class="jest">już ${s}</small></button>`).join(""); }
+function dorzuc(h, n) { h.nag += DORZUT; h.wrz[n] = (h.wrz[n] || 0) + 1; WR.unshift([n, h.id, h.nag, 0]); WR.length = Math.min(WR.length, 8); pasekW(true); if (wyb === h.id) document.querySelector("#kar .dwie").outerHTML = linie(h, h.kto === JA); }
+function wpada(id, n, ile = DORZUT) { const h = sk(id), b = document.querySelector(`.sk[data-id="${id}"]`), s = b.querySelector(".bon"); b.querySelector(".wpad")?.remove(); b.insertAdjacentHTML("beforeend", `<span class="wpad"><i></i><i></i><i></i><b>${av(n)}+${ile}</b></span>`);
+  setTimeout(() => { s.innerHTML = kupka(h.nag) + "+" + h.nag; s.classList.remove("rosnie"); void s.offsetWidth; s.classList.add("rosnie"); }, 650); setTimeout(() => b.querySelector(".wpad")?.remove(), 3600); }
+let nrN = 0; function udajNieudany() { for (let q = 0; q < 40; q++) { nrN++; const h = S[Math.floor(los(nrN, 71) * S.length)], g = Object.keys(TAB[h.id]).filter((n) => n !== h.kto && n !== JA && SKOKI[n] < 30); if (!g.length) continue; const n = g[Math.floor(los(nrN, 72) * g.length)]; SKOKI[n]++; const p = dz1(prog(h) - 0.4 - los(nrN, 73) * 6); wpisz(h.id, n, p, metry(h, p)); dorzuc(h, n); wpada(h.id, n); tabela(); return h.id; } }
 const blysk = (id, zm) => { const b = document.querySelector(`.sk[data-id="${id}"]`); b.classList.remove("zmiana"); void b.offsetWidth; b.classList.add("zmiana"); tabela(zm); };
 
 // --- skok w oknie gry: udawane wyniki wobec tego, co jest do pobicia; druga próba zdobywa skocznię, potem można skakać dalej ---
@@ -181,17 +196,17 @@ function skok(id) {
   zamknijKarte(); $("okno").hidden = false; clearTimeout(czeka);
   g.innerHTML = `<div class="lot"><span class="nz px">${h.name} K${h.k}</span><div class="pd px"><span>${JA}</span><span>tu leci prawdziwy skok</span><span>skok ${SKOKI[JA]} z 30</span></div></div>`;
   czeka = setTimeout(() => {
-    const m = metry(h, w), kto0 = h.kto, bylo = h.baza, nag0 = h.nag; if (!ok && !moja) h.nag += DORZUT; wpisz(id, JA, w, m);
+    const m = metry(h, w), kto0 = h.kto, bylo = h.baza, nag0 = h.nag, skad0 = skad(h); if (!ok && !moja) { dorzuc(h, JA); czekaM[id] = (czekaM[id] || 0) + DORZUT; } wpisz(id, JA, w, m);
     const wyc = tabS(id).map(([n, t], q) => `<tr class="${n === JA ? "ja" : ""}"><td>${q + 1}.</td><td>${av(n)}${n}</td><td class="n">${p1(t.m)}<span class="dl"> m</span></td><td class="n">${p1(t.p)}</td><td class="n">${t.d}</td><td class="n">${t.l}</td></tr>`).join("");
     g.firstChild.classList.add("po"); g.querySelector(".pd").children[1].textContent = "";
     const kon = SKOKI[JA] >= 30, jesz = kon ? "" : `<button class="px ${ok ? "" : "gl"}" data-jesz="${id}">Jeszcze raz<small>skok ${SKOKI[JA] + 1} z 30</small></button>`;
-    g.firstChild.insertAdjacentHTML("beforeend", `<div class="wyn px ${ok ? "ok" : ""}"><h5>${ok ? (moja ? "Wynik poprawiony!" : "Skocznia jest Twoja!") : `Zabrakło ${p1(cel - w)} punktu`}</h5><div class="dw"><span>Twój skok<b>${p1(w)} <small>pkt</small></b><u>${p1(m)} m</u></span><span>${moja ? "Twój najlepszy" : "Do pobicia"} ${stary(h)}<b>${p1(cel)} <small>pkt</small></b><u>${p1(metry(h, bylo))} m${moja ? "" : ` · ${kto0}`}</u></span></div>${moja ? "" : ok ? `<div class="nagw zdob">${kupka(nag0)}<span><b>+${nag0}</b> za przejęcie</span></div><p class="ptm">${LAMPA(swieci(h))}<span>${swieci(h) ? `Zarabia Ci 100 na godzinę, dziś do ${od(h) + 4}:00` : `Zarobi Ci 100 na godzinę, ${zarabia(h)[1]}`}</span></p>` : `<div class="nagw">${kupka(h.nag)}<span>Nagroda za przejęcie rośnie do <b>${h.nag}</b></span></div>`}<table><thead><tr><th>#</th><th>Gracz</th><th class="n"><span class="dl">Odległość</span><span class="kr">Metry</span></th><th class="n">Punkty</th><th class="n"><span class="dl">Skoki dziś</span><span class="kr">Dziś</span></th><th class="n"><span class="dl">Łącznie</span><span class="kr">Razem</span></th></tr></thead><tbody>${wyc}</tbody></table><div class="pr">${jesz}<button class="px ${ok || kon ? "gl" : ""}" data-wroc>Wróć na mapę${kon ? "<small>30 z 30 skoków</small>" : ""}</button></div></div>`);
-    if (ok && !moja) monety(g.querySelector(".wyn"), nag0); else znak(h); tabela(); if (ok) zdobyte = [id, { ...zdobyte?.[1], ...przejmij(id, JA, w) }];
+    g.firstChild.insertAdjacentHTML("beforeend", `<div class="wyn px ${ok ? "ok" : ""}"><h5>${ok ? (moja ? "Wynik poprawiony!" : "Skocznia jest Twoja!") : `Zabrakło ${p1(cel - w)} punktu`}</h5><div class="dw"><span>Twój skok<b>${p1(w)} <small>pkt</small></b><u>${p1(m)} m</u></span><span>${moja ? "Twój najlepszy" : "Do pobicia"} ${stary(h)}<b>${p1(cel)} <small>pkt</small></b><u>${p1(metry(h, bylo))} m${moja ? "" : ` · ${kto0}`}</u></span></div>${moja ? "" : ok ? `<div class="nagw zdob">${kupka(nag0)}<span><b>+${nag0}</b> za przejęcie<small>${skad0}</small></span></div><p class="ptm">${LAMPA(swieci(h))}<span>${swieci(h) ? `Zarabia Ci 100 na godzinę, dziś do ${od(h) + 4}:00` : `Zarobi Ci 100 na godzinę, ${zarabia(h)[1]}`}</span></p>` : `<div class="nagw dorz"><span class="stos">${kupka(h.nag)}<i></i><i></i><i></i></span><span>Dorzucasz <b>+${DORZUT}</b> do nagrody<small>Za przejęcie ${h.name} daje teraz&nbsp; <b id="lnag">${nag0}</b></small></span></div>`}<table><thead><tr><th>#</th><th>Gracz</th><th class="n"><span class="dl">Odległość</span><span class="kr">Metry</span></th><th class="n">Punkty</th><th class="n"><span class="dl">Skoki dziś</span><span class="kr">Dziś</span></th><th class="n"><span class="dl">Łącznie</span><span class="kr">Razem</span></th></tr></thead><tbody>${wyc}</tbody></table><div class="pr">${jesz}<button class="px ${ok || kon ? "gl" : ""}" data-wroc>Wróć na mapę${kon ? "<small>30 z 30 skoków</small>" : ""}</button></div></div>`);
+    if (ok && !moja) monety(g.querySelector(".wyn"), nag0); else { znak(h); if (!moja) setTimeout(() => { const l = $("lnag"); if (l) { l.textContent = h.nag; l.classList.add("hopn"); } }, 900); } tabela(); if (ok) zdobyte = [id, { ...zdobyte?.[1], ...przejmij(id, JA, w) }];
   }, 1500);
 }
 // monety wysypują się po przejęciu: im większa nagroda, tym więcej
 function monety(w, n) { const d = document.createElement("div"); d.className = "syp"; d.innerHTML = Array.from({ length: Math.min(60, Math.round(n / 5)) }, (_, i) => `<i style="left:${los(i, 3) * 100}%;animation-delay:${(los(i, 4) * 0.7).toFixed(2)}s;--o:${Math.round(los(i, 5) * 60 - 30)}px"></i>`).join(""); w.parentElement.append(d); setTimeout(() => d.remove(), 2600); }
-const zamknij = () => { clearTimeout(czeka); $("okno").hidden = true; if (zdobyte) { blysk(...zdobyte); zdobyte = null; } };
+const zamknij = () => { clearTimeout(czeka); $("okno").hidden = true; for (const id in czekaM) { if (sk(id).kto !== JA) wpada(id, JA, czekaM[id]); delete czekaM[id]; } if (zdobyte) { blysk(...zdobyte); zdobyte = null; } };
 $("okno").onclick = (e) => { const z = e.target.closest("[data-zak]"), j = e.target.closest("[data-jesz]"); if (z) ekranDnia(z.dataset.zak); else if (j) skok(j.dataset.jesz); else if (e.target.closest("[data-wroc],.xx")) zamknij(); };
 addEventListener("keydown", (e) => { if (e.key === "Escape") { zamknij(); zamknijKarte(); } });
 
@@ -208,28 +223,30 @@ $("rec").innerHTML = [["mała", "Małe"], ["średnia", "Średnie"], ["mamucia", 
 $("leg").innerHTML = [["y", "Narty roku", "najwięcej punktów w roku, Skocznie dnia"], ["m", "Narty miesiąca", "najwięcej punktów w miesiącu, Skocznie dnia"], ["w", "Narty tygodnia", "najwięcej punktów w tygodniu, Skocznie dnia"], ["g", "Szczyt miesiąca", "najwięcej punktów w miesiącu, Szczytowanie miesiąca"]].map(([t, b, o]) => `<li>${nar(t)}<span><b>${b}</b><br>${o}</span></li>`).join("");
 
 // --- start, zegar, udawane przejęcia ---
-mapa(); tabela(); pasek(); fakty();
+mapa(); tabela(); pasek(); pasekW(); fakty();
 // poprzedni miesiąc mapy: końcowa tabela
 const STY = { osk4rr: 80463, sasax: 74308, "Unknown-X": 66981, hef: 37444, Kupcia: 26295, Kryste_Panie: 19662, Grzegorz_Braun: 16812, [JA]: 12243, James_On: 8631 };
 $("tzS").innerHTML = Object.entries(STY).map(([n, p], i) => `<li style="--k:${KOL[n]}" class="${n === JA ? "ja" : ""}"><span class="m">${i + 1}</span>${av(n)}<span class="n">${n}<small>${i ? `${cal(STY.osk4rr - p)} straty` : "zdobywa szczyt stycznia"}</small></span><span class="pk"><span>${cal(p)}</span></span></li>`).join("");
-function miesiac(stary) { $("tz").hidden = stary; $("tzS").hidden = !stary; $("mPop").disabled = stary; $("mNas").disabled = !stary; $("tzT").textContent = stary ? "Styczeń, koniec" : "Kto wygrywa w lutym";
+function miesiac(stary) { $("tz").hidden = stary; $("ikony").hidden = stary; $("tzS").hidden = !stary; $("mPop").disabled = stary; $("mNas").disabled = !stary; $("tzT").textContent = stary ? "Styczeń, koniec" : "Kto wygrywa w lutym";
   $("nagr").innerHTML = nar("g") + (stary ? "<span>Szczyt stycznia: <b>osk4rr</b></span>" : "<span>Do zdobycia <b>szczyt lutego</b> · zostało 12 dni</span>"); }
 $("mPop").onclick = () => miesiac(true); $("mNas").onclick = () => miesiac(false); miesiac(false);
 let bylo = ""; addEventListener("resize", () => { const q = devicePixelRatio + " " + $("tw").clientWidth; if (q !== bylo) { bylo = q; tabela(); } });
 $("map").classList.add("flagi", "lad-ob");
 document.fonts?.load("16px Silkscreen").then(() => S.forEach((h) => pikseluj(document.querySelector(`.sk[data-id="${h.id}"] .pix`), h.kto)));
 let t0 = performance.now();
-setInterval(() => { const t = performance.now(), d = (t - t0) / 3.6e6; t0 = t; for (const n in PKT) PKT[n] += ileS(n) * NA_H * d; if (wyb && $("zar")) $("zar").textContent = cal(zarobek(sk(wyb))); if (S.map((h) => +swieci(h)).join("") !== bylyS) odswiez();
+setInterval(() => { const t = performance.now(), d = (t - t0) / 3.6e6; t0 = t; for (const n in PKT) PKT[n] += ileS(n) * NA_H * d; document.querySelectorAll("#tz li").forEach((l) => { const x = l.querySelector(".gd b"), v = cal(zGodzin(l.dataset.n)); if (x.textContent !== v) { x.textContent = v; l.querySelector(".ra").textContent = cal(dzisR(l.dataset.n)); } }); if (wyb && $("zar")) $("zar").textContent = cal(zarobek(sk(wyb))); if (S.map((h) => +swieci(h)).join("") !== bylyS) odswiez();
   document.querySelectorAll("#tz li").forEach((l) => { const s = l.querySelector(".pk span"), n = cal(PKT[l.dataset.n]); if (s.textContent !== n) { s.textContent = n; s.classList.remove("hop"); void s.offsetWidth; s.classList.add("hop"); } l.querySelector(".pas3").style.width = `calc(${(PKT[l.dataset.n] % 1) * 100}% - ${(PKT[l.dataset.n] % 1) * 16}px)`; }); }, 100);
 let kl = 0; requestAnimationFrame(function k(t) { if (t - kl > 60 && ruch && $("okno").hidden) { kl = t; ruch(t / 1000); if (wyb && $("rek")) rekaw($("rek"), sk(wyb), t / 1000); } requestAnimationFrame(k); });
 const SCEN = [["own-22", "hef"], ["own-31", "sasax"], ["own-14", "Kupcia"], ["own-24", "osk4rr"], ["own-20", "Kryste_Panie"], ["own-35", "sasax"], ["own-26", "Unknown-X"], ["own-17", "Grzegorz_Braun"]]; let nr = 0;
 function udaj() { for (let q = 0; q < SCEN.length; q++) { const [id, kto] = SCEN[nr++ % SCEN.length], h = sk(id); if (h.kto === kto || h.kto === JA) continue; przejmij(id, kto, prog(h) + 1.7); return; } }
 // zasady pod mapą i zmiana godziny w makiecie
-const odswiez = () => { swiatla(); S.forEach(znak); tabela(); pasek(); };
-$("zas").innerHTML = [[kupka(130), "<b>Przejmij skocznię, dostaniesz nagrodę</b> od razu, co najmniej 100 punktów."], [kupka(300), `<b>Każdy nieudany skok</b> podnosi nagrodę o ${DORZUT}.`], [LAMPA(1), "<b>Zapalone światła</b> znaczą, że skocznia zarabia właścicielowi 100 punktów na godzinę. Każda świeci 4 godziny dziennie, codziennie o innej porze. W nocy nie świeci żadna."], ['<svg class="lam" viewBox="0 0 13 13" shape-rendering="crispEdges"><path d="M5 1h3v6h3v1h-1v1H9v1H8v1H7v1H6v-1H5v-1H4V9H3V8H2V7h3z" fill="#ff8b7a"/></svg>', "<b>Wynik do pobicia powoli słabnie</b>, więc każdą skocznię da się odebrać."]].map(([i, t]) => `<li>${i}<span>${t}</span></li>`).join("");
+const odswiez = () => { swiatla(); S.forEach(znak); tabela(); pasek(); pasekW(); };
+$("zas").innerHTML = [[kupka(130), "<b>Przejmij skocznię, dostaniesz nagrodę</b> od razu, co najmniej 100 punktów."], [kupka(300), `<b>Każdy nieudany skok</b> dorzuca do nagrody ${DORZUT} punktów.`], [LAMPA(1), "<b>Zapalone światła</b> znaczą, że skocznia zarabia właścicielowi 100 punktów na godzinę. Każda świeci 4 godziny dziennie, codziennie o innej porze. W nocy nie świeci żadna."], ['<svg class="lam" viewBox="0 0 13 13" shape-rendering="crispEdges"><path d="M5 1h3v6h3v1h-1v1H9v1H8v1H7v1H6v-1H5v-1H4V9H3V8H2V7h3z" fill="#ff8b7a"/></svg>', "<b>Wynik do pobicia powoli słabnie</b>, więc każdą skocznię da się odebrać."]].map(([i, t]) => `<li>${i}<span>${t}</span></li>`).join("");
 document.querySelectorAll("[data-g]").forEach((b) => (b.onclick = () => { baza0 = +b.dataset.g % 1440; doba = +b.dataset.g >= 1440 ? 1 : 0; start0 = performance.now(); document.querySelectorAll("[data-g]").forEach((x) => x.classList.toggle("on", x === b)); const w = wyb; odswiez(); if (w) karta(w); }));
+$("pula").onclick = (e) => { const b = e.target.closest("button"); if (b) karta(b.dataset.id); }; $("pula").onmouseover = (e) => { const b = e.target.closest("button"); if (b && !wyb) wskaz(b.dataset.id); }; $("pula").onmouseleave = () => { if (!wyb) wskaz(null); };
+$("nieud").onclick = () => { zamknijKarte(); udajNieudany(); };
 $("pokaz").onclick = () => { zamknijKarte(); udaj(); };
-if (!location.hash.includes("stop")) setInterval(() => { if ($("okno").hidden && !wyb && !document.hidden) udaj(); }, 25000);
+if (!location.hash.includes("stop")) setInterval(() => { if ($("okno").hidden && !wyb && !document.hidden) udaj(); }, 25000), setInterval(() => { if ($("okno").hidden && !document.hidden) udajNieudany(); }, 8000);
 
 // podgląd telefonu: ta sama makieta w ramce 390 na 844
 if (location.hash.includes("ramka")) document.body.classList.add("ramka");
