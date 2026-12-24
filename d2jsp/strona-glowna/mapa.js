@@ -7,13 +7,13 @@ const MAPA = (() => {
   const POZ_SZER = {
     "own-35": [0.535, 0.05], "own-34": [0.335, 0.13], "own-33": [0.74, 0.12], "own-32": [0.125, 0.2], "own-31": [0.915, 0.215],
     "own-30": [0.555, 0.255], "own-29": [0.245, 0.325], "own-28": [0.745, 0.33],
-    "own-27": [0.07, 0.45], "own-26": [0.41, 0.42], "own-25": [0.9, 0.475], "own-24": [0.585, 0.485], "own-23": [0.245, 0.545],
-    "own-22": [0.745, 0.6], "own-21": [0.425, 0.62], "own-20": [0.115, 0.675],
-    "own-19": [0.9, 0.735], "own-3": [0.585, 0.74], "own-18": [0.305, 0.775], "own-17": [0.77, 0.84], "own-16": [0.43, 0.845],
-    "own-15": [0.185, 0.87], "own-14": [0.645, 0.88],
+    "own-27": [0.082, 0.45], "own-26": [0.41, 0.408], "own-25": [0.9, 0.475], "own-24": [0.585, 0.473], "own-23": [0.245, 0.545],
+    "own-22": [0.745, 0.6], "own-21": [0.422, 0.622], "own-20": [0.11, 0.678],
+    "own-19": [0.9, 0.735], "own-3": [0.573, 0.678], "own-18": [0.287, 0.768], "own-17": [0.768, 0.832], "own-16": [0.44, 0.868],
+    "own-15": [0.152, 0.883], "own-14": [0.63, 0.8835],
   };
-  // telefon: [lewo–prawo, wysokość na obrazku w pikselach mapy]; równe rzędy co 40, kolumny przesunięte o pół rzędu, żeby flagi i nazwy na siebie nie wchodziły
-  const kolumna = (u, y, ids) => ids.map((n, i) => ["own-" + n, [u, y + i * 40]]);
+  // telefon: [lewo–prawo, wysokość na obrazku w pikselach mapy]; pod skocznią są trzy linie opisu, więc rzędy są coraz niższe ku dołowi (małe skocznie), a środkowa kolumna przesunięta, żeby flagi i nazwy na siebie nie wchodziły
+  const kolumna = (u, y, ids) => ids.map((n, i) => ["own-" + n, [u, y + i * 74 - i * (i - 1) * 0.9]]);
   const EKR_PION = Object.fromEntries([...kolumna(0.17, 72, [34, 32, 29, 27, 23, 20, 18, 15]), ...kolumna(0.5, 52, [35, 30, 26, 24, 21, 3, 16, 14]), ...kolumna(0.825, 72, [33, 31, 28, 25, 22, 19, 17])]);
   const PAL = {
     noc: { ramp: [[22, 27, 58], [30, 36, 74], [38, 46, 90], [47, 56, 106], [58, 68, 122], [74, 86, 142], [98, 112, 168]], niebo: [[4, 6, 24], [22, 28, 70]],
@@ -47,8 +47,10 @@ const MAPA = (() => {
       if (X <= G.prog) { put(x0 + i, r - 2, c(G.sciana[2])); put(x0 + i, r - 1, c(G.sciana[1])); put(x0 + i, r, snieg); put(x0 + i, r + 1, c(G.sciana[2])); put(x0 + i, r + 2, c(G.sciana[1])); put(x0 + i, r + 3, c(G.sciana[0])); }
       else { put(x0 + i, r - 1, c(G.banda[1])); for (let q = 0; q < g; q++) put(x0 + i, r + q, q < g - 1 ? snieg : cien); put(x0 + i, r + g, c(G.banda[1])); put(x0 + i, r + g + 1, c(G.banda[0])); }
     }
-    if (noc) for (const t of [0.42, 0.62, 0.8, 0.97]) { const r = wiersz(G.x0 + t * (G.koniec - G.x0)), q = x0 + Math.round(t * w); put(q, r - 3, [90, 94, 110]); put(q, r - 4, [252, 248, 224]); }
-    return { x0, y0: y0 - 3, w, h: H0 + 3, stok: wiersz(G.x0 + 0.86 * (G.koniec - G.x0)) };
+    // reflektory: tu tylko zgaszone maszty, zapala je swiatla()
+    const lampy = [0.06, 0.36, 0.66, 0.97].map((t) => [x0 + Math.round(t * w), wiersz(G.x0 + t * (G.koniec - G.x0))]);
+    for (const [q, r] of lampy) { for (let k = 2; k < 7; k++) put(q, r - k, [74, 78, 98]); for (let k = -1; k <= 1; k++) put(q + k, r - 7, [58, 62, 84]); }
+    return { lampy, x0, y0: y0 - 3, w, h: H0 + 3, stok: wiersz(G.x0 + 0.86 * (G.koniec - G.x0)) };
   }
   // zimowe drobiazgi: b biały, s cień, k czarny, m marchewka, c czerwony, d drewno, z okno, g gwiazda
   const FARBY = { b: [246, 248, 255], s: [186, 194, 222], k: [24, 22, 30], m: [255, 140, 40], c: [214, 40, 48], d: [122, 76, 40], e: [92, 56, 30], z: [255, 214, 96], g: [255, 226, 90] };
@@ -58,8 +60,8 @@ const MAPA = (() => {
   const obraz = (put, x, y, w) => w.forEach((l, r) => [...l].forEach((z, i) => FARBY[z] && put(x - (l.length >> 1) + i, y - w.length + 1 + r, FARBY[z])));
   // su, sv: ile razy układ jest węższy i wyższy od szerokiego (żeby góry, plamy i odstępy miały tę samą wielkość w pikselach)
   const UKLADY = {
-    szeroki: { W: 464, H: 336, Y0: 96, Y1: 338, su: 1, sv: 1, szczyty: [[0.487, 0.235, 64], [0.17, 0.2, 34], [0.86, 0.22, 40]], POZ: POZ_SZER, OZDOBY: [{ u: 0.345, v: 0.955, t: "balwan" }, { u: 0.915, v: 0.925, t: "chatka" }, { u: 0.862, v: 0.965, t: "choinka" }, { u: 0.655, v: 0.36, t: "balwan" }] },
-    pionowy: { W: 185, H: 366, Y0: 68, Y1: 368, su: 185 / 464, sv: 300 / 242, szczyty: [[0.47, 0.42, 46], [0.08, 0.36, 22], [0.94, 0.36, 24]], EKR: EKR_PION, OZDOBY: [{ u: 0.36, v: 0.965, t: "balwan" }, { u: 0.88, v: 0.965, t: "chatka" }, { u: 0.73, v: 0.968, t: "choinka" }] },
+    szeroki: { W: 464, H: 414, Y0: 96, Y1: 416, su: 1, sv: 1.29, szczyty: [[0.487, 0.235, 64], [0.17, 0.2, 34], [0.86, 0.22, 40]], POZ: POZ_SZER, OZDOBY: [{ u: 0.345, v: 0.955, t: "balwan" }, { u: 0.915, v: 0.925, t: "chatka" }, { u: 0.862, v: 0.965, t: "choinka" }, { u: 0.655, v: 0.36, t: "balwan" }] },
+    pionowy: { W: 185, H: 594, Y0: 68, Y1: 596, su: 185 / 464, sv: 520 / 242, szczyty: [[0.47, 0.42, 46], [0.08, 0.36, 22], [0.94, 0.36, 24]], EKR: EKR_PION, OZDOBY: [{ u: 0.36, v: 0.965, t: "balwan" }, { u: 0.88, v: 0.965, t: "chatka" }, { u: 0.73, v: 0.968, t: "choinka" }] },
   };
   function swierk(put, x, y, n, P) { for (let r = 0; r < n; r++) { const s = Math.floor((r % 3 + r / 2.2) / 1.5); for (let q = -s; q <= s; q++) put(x + q, y - n + r, P.drzewo[q < 0 ? 1 : 0]); } put(x, y, P.slup); }
 
@@ -68,9 +70,9 @@ const MAPA = (() => {
     if (U.EKR) POZ = Object.fromEntries(Object.entries(U.EKR).map(([id, [u, y]]) => { let v = 0; while (v < 1 && ekrY(u, v) < y) v += 0.002; return [id, [u, v]]; }));
     const P = PAL[tryb], noc = tryb === "noc";
     canvas.width = warstwa.width = W; canvas.height = warstwa.height = H;
-    const g = canvas.getContext("2d"), img = g.createImageData(W, H), A = img.data, czyje = new Int8Array(W * H).fill(-1);
-    let akt = -1;
-    const put = (x, y, c) => { if (x < 0 || y < 0 || x >= W || y >= H) return; const i = (y * W + x) * 4; A[i] = c[0]; A[i + 1] = c[1]; A[i + 2] = c[2]; A[i + 3] = 255; if (akt >= -1) czyje[y * W + x] = akt; };
+    const g = canvas.getContext("2d"), img = g.createImageData(W, H), A = img.data, czyje = new Int8Array(W * H).fill(-1), bryla = new Int8Array(W * H).fill(-1), lampy = [];
+    let akt = -1, bud = -1;
+    const put = (x, y, c) => { if (x < 0 || y < 0 || x >= W || y >= H) return; const i = (y * W + x) * 4; A[i] = c[0]; A[i + 1] = c[1]; A[i + 2] = c[2]; A[i + 3] = 255; bryla[y * W + x] = bud; if (akt >= -1) czyje[y * W + x] = akt; };
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const t = Math.floor(Math.min(1, y / 110) * 9) / 9; put(x, y, P.niebo[0].map((c, k) => c + (P.niebo[1][k] - c) * t)); }
     if (noc) { for (let k = 0; k < 120; k++) put(Math.floor(hash(k, 1) * W), Math.floor(hash(k, 2) * 90), [150 + 90 * hash(k, 3), 160 + 80 * hash(k, 3), 230]);
       for (let y = -8; y <= 8; y++) for (let x = -8; x <= 8; x++) if (x * x + y * y < 66) put(W - (W < 300 ? 20 : 44) + x, 26 + y, x > 3 || (x * 7 + y * 5) % 13 === 0 ? [196, 192, 172] : [236, 232, 208]); }
@@ -91,7 +93,7 @@ const MAPA = (() => {
       }
       akt = -1; // skocznie i drzewa zostają w swoich kolorach
       while (nr < rz.length && rz[nr].v <= v) { const o = rz[nr++], m = o.d || o.q || o.o, x = Math.round(m.u * W), y = Math.round(ekrY(m.u, m.v));
-        if (o.d) swierk(put, x, y, m.n, P); else if (o.o) { if (m.t === "balwan") obraz(put, x, y, BALWAN); else if (m.t === "chatka") { obraz(put, x, y, CHATKA); gdzie.dym = [x + 5, y - 14]; } else { swierk(put, x, y, 24, P); obraz(put, x, y - 23, CHOINKA); gdzie.choinka = [x, y]; } } else { const b = skocznia(put, x, y, szer(m.k), WYG[m.id], noc, (X) => { let q = H; for (let k = 0; k <= 20; k++) q = Math.min(q, ekrY(X / W, m.v * k / 20)); return Math.round(q) + 2; }); poz[m.id] = { x: x / W * 100, gora: b.y0 / H * 100, dol: (y + 6) / H * 100, w: b.w / W * 100, stok: (b.stok + 1) / H * 100 }; } }
+        if (o.d) swierk(put, x, y, m.n, P); else if (o.o) { if (m.t === "balwan") obraz(put, x, y, BALWAN); else if (m.t === "chatka") { obraz(put, x, y, CHATKA); gdzie.dym = [x + 5, y - 14]; } else { swierk(put, x, y, 24, P); obraz(put, x, y - 23, CHOINKA); gdzie.choinka = [x, y]; } } else { bud = h.indexOf(m); const b = skocznia(put, x, y, szer(m.k), WYG[m.id], noc, (X) => { let q = H; for (let k = 0; k <= 20; k++) q = Math.min(q, ekrY(X / W, m.v * k / 20)); return Math.round(q) + 2; }); lampy[bud] = b.lampy; bud = -1; poz[m.id] = { x: x / W * 100, gora: b.y0 / H * 100, dol: (y + 6) / H * 100, w: b.w / W * 100, stok: (b.stok + 1) / H * 100 }; } }
     }
     g.putImageData(img, 0, 0);
     const wg = warstwa.getContext("2d");
@@ -103,7 +105,19 @@ const MAPA = (() => {
         const i = (y * W + x) * 4; B[i] = c[0]; B[i + 1] = c[1]; B[i + 2] = c[2]; B[i + 3] = gr ? 225 : Math.round((noc ? 84 : 78) * moc); }
       wg.putImageData(o, 0, 0);
     }
-    return { poz, koloruj, gdzie };
+    // Skocznie, które teraz zarabiają: zapalone reflektory i jasny śnieg. Pozostałe są przygaszone.
+    function swiatla(plotno, swieci) {
+      plotno.width = W; plotno.height = H; const sg = plotno.getContext("2d"), o = sg.createImageData(W, H), B = o.data;
+      const p = (x, y, c, a) => { if (x < 0 || y < 0 || x >= W || y >= H) return; const i = (y * W + x) * 4; if (B[i + 3] >= a && a < 255) return; B[i] = c[0]; B[i + 1] = c[1]; B[i + 2] = c[2]; B[i + 3] = a; };
+      const on = h.map((q) => swieci(q.id));
+      for (let i = 0; i < bryla.length; i++) if (bryla[i] >= 0 && !on[bryla[i]]) p(i % W, Math.floor(i / W), [8, 11, 40], 150);
+      h.forEach((q, n) => { if (!on[n]) return;
+        for (const [x, y] of lampy[n]) for (let b = -24; b <= 24; b++) for (let a = -24; a <= 24; a++) { const d = Math.hypot(a, b * 1.15), m = d < 5 ? 190 : d < 9 ? 135 : d < 14 ? 88 : d < 19 ? 50 : d < 24 ? 24 : 0; if (!m) continue; const X = x + a, Y = y - 5 + b; if (X >= 0 && X < W && Y >= 0 && Y < H) p(X, Y, [255, 222, 120], bryla[Y * W + X] === n ? Math.round(m * 0.35) : m); }
+        for (const [x, y] of lampy[n]) { for (let k = 2; k < 7; k++) p(x, y - k, [150, 150, 160], 255); for (let k = -1; k <= 1; k++) { p(x + k, y - 7, [255, 255, 240], 255); p(x + k, y - 8, [255, 244, 180], 255); } }
+      });
+      sg.putImageData(o, 0, 0);
+    }
+    return { poz, koloruj, gdzie, swiatla };
   }
   // Ruch na mapie: śnieg w dwóch warstwach, dym z chatki, lampki na choince i co jakiś czas sanie Mikołaja.
   function ruch(canvas, gdzie, ozdoby) {
@@ -123,5 +137,5 @@ const MAPA = (() => {
       g.globalAlpha = 0.85; for (const f of pl) p((f.x + Math.sin(t * 0.7 + f.f) * 5 + t * 3) % W, (f.y + t * f.v) % H, f.d, f.d, "#f4f6fc"); g.globalAlpha = 1;
     };
   }
-  return { rysuj, ruch };
+  return { rysuj, ruch, skocznia };
 })();

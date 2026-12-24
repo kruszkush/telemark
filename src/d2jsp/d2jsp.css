@@ -122,8 +122,7 @@
 @supports not selector(::-webkit-scrollbar) {
   .d2-table-box {
     scrollbar-width: thin;
-    scrollbar-color: color-mix(in srgb, var(--muted) 45%, transparent)
-      transparent;
+    scrollbar-color: color-mix(in srgb, var(--muted) 45%, transparent) transparent;
   }
 }
 
@@ -735,6 +734,8 @@
   background: rgba(2, 4, 20, 0.78);
 }
 .mw {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
@@ -765,7 +766,6 @@
 .mw.ok h2 {
   color: var(--accent);
 }
-/* Wysokość od razu na dwa wyniki i pięć wierszy, żeby przyciski nie uciekały spod palca, gdy przyjdzie tabela. */
 .mw-body {
   flex: 1 1 auto;
   min-height: 0;
@@ -774,6 +774,33 @@
   padding: 14px 24px;
   scrollbar-width: thin;
   scrollbar-color: #4a5682 transparent;
+}
+/*
+ * Po skoku z biletem wysokość jest od razu na dwa wyniki, nagrodę z godzinami i pięć wierszy, żeby przyciski nie uciekały
+ * spod palca, gdy przyjdzie odpowiedź. Przewija się sama tabela; całość dopiero, gdy nie mieszczą się nawet dwa wiersze.
+ */
+.mw-body.mw-res {
+  display: flex;
+  flex-direction: column;
+  height: 475px;
+}
+.mw-res > * {
+  flex: none;
+}
+.mw-res > .mw-tab {
+  flex: 0 1 auto;
+  min-height: 58px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #4a5682 transparent;
+}
+.mw-tab th {
+  position: sticky;
+  top: 0;
+  background: #000;
+}
+.mw-tab tr {
+  scroll-margin-top: 32px;
 }
 .mw-body.mw-trial {
   height: auto;
@@ -815,6 +842,149 @@
 }
 .mw .st s {
   color: #a0a8c0;
+}
+/* Nagroda za przejęcie, dorzucone monety i godziny zarabiania (coins.tsx) wg makiety proto/szczyt-nowe-zasady (.nagw, .ptm, .syp). */
+.mw-prize {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin: 0 -24px 14px;
+  padding: 11px 24px;
+  background: #1a1606;
+  border: solid #5a4510;
+  border-width: 2px 0;
+  color: #f0dfa8;
+  font-size: 18px;
+}
+.mw-prize b {
+  color: #ffd84d;
+  font-size: 26px;
+  font-weight: 400;
+}
+.mw-prize.won b {
+  font-size: 36px;
+}
+.mw-prize small {
+  display: block;
+  color: #c9b676;
+  font-size: 13px;
+  text-wrap: balance;
+  line-height: 1.5;
+}
+.mw-prize small b {
+  display: inline-block;
+  margin-left: 0.3em;
+  font-size: 20px;
+}
+.mw-prize small b.hop {
+  animation: mw-hop 0.7s ease-out;
+}
+@keyframes mw-hop {
+  30% {
+    transform: scale(1.45);
+    color: #fff;
+  }
+}
+.mw-stack {
+  position: relative;
+  flex: none;
+}
+.mw-stack svg {
+  display: block;
+  width: auto;
+  height: 52px;
+}
+.mw-prize.won svg {
+  animation: mw-bounce 0.5s steps(4);
+}
+@keyframes mw-bounce {
+  0% {
+    transform: translateY(-14px);
+  }
+  60% {
+    transform: translateY(3px);
+  }
+}
+/* Trzy monety wpadające na stosik po nieudanym skoku. */
+.mw-stack i {
+  position: absolute;
+  bottom: 24px;
+  left: 24px;
+  width: 24px;
+  height: 8px;
+  background: linear-gradient(#fff0a0 0 4px, #a8700c 4px);
+  animation: mw-drop 0.55s cubic-bezier(0.5, 0, 0.9, 0.6) both;
+}
+.mw-stack i:nth-of-type(2) {
+  left: 4px;
+  animation-delay: 0.14s;
+}
+.mw-stack i:nth-of-type(3) {
+  left: 42px;
+  animation-delay: 0.28s;
+}
+@keyframes mw-drop {
+  0% {
+    transform: translateY(-70px);
+    opacity: 0;
+  }
+  15%,
+  92% {
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+    opacity: 0;
+  }
+}
+.mw-earn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 0 12px;
+  color: #c8cce0;
+  font-size: 14px;
+}
+.mw-earn svg {
+  flex: none;
+  width: 26px;
+  height: 26px;
+}
+.mw-prize + .mw-earn {
+  margin-top: -4px;
+}
+/* Deszcz monet po przejęciu, za oknem. */
+.mw-rain {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.mw-rain i {
+  position: absolute;
+  top: -14px;
+  width: 18px;
+  height: 6px;
+  background: linear-gradient(#fff0a0 0 3px, #a8700c 3px);
+  animation: mw-rain 1.5s cubic-bezier(0.4, 0, 0.8, 0.6) both;
+}
+@keyframes mw-rain {
+  to {
+    transform: translate(var(--o), 105vh);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mw-rain,
+  .mw-stack i {
+    display: none;
+  }
+  .mw-prize.won svg,
+  .mw-prize small b.hop {
+    animation: none;
+  }
 }
 .mw table {
   width: 100%;
@@ -906,7 +1076,30 @@
   }
   .mw-body {
     padding: 12px;
-    height: 270px;
+  }
+  .mw-body.mw-res {
+    height: 432px;
+  }
+  .mw-prize {
+    gap: 10px;
+    margin: 0 -12px 12px;
+    padding: 8px 10px;
+    font-size: 14px;
+  }
+  .mw-prize b {
+    font-size: 21px;
+  }
+  .mw-prize small {
+    font-size: 11px;
+  }
+  .mw-prize small b {
+    font-size: 16px;
+  }
+  .mw-stack svg {
+    height: 39px;
+  }
+  .mw-earn {
+    font-size: 11.5px;
   }
   .mw .dl {
     display: none;
@@ -933,11 +1126,55 @@
     font-size: 11px;
   }
 }
-/* Telefon poziomo: mało miejsca w pionie, dwa wyniki i tabela przewijają się między tytułem a przyciskami. */
+/* Telefon poziomo: mało miejsca w pionie, wszystko ciaśniej, żeby pod nagrodą zostały dwa wiersze tabeli. */
 @media (max-height: 480px) {
   .mw h2 {
     padding: 7px 12px;
     font-size: 20px;
+  }
+  .mw-body.mw-res {
+    padding-block: 8px;
+  }
+  .mw-res .mw-two {
+    margin-bottom: 7px;
+    line-height: 1.25;
+  }
+  .mw-res .mw-two b {
+    font-size: 21px;
+  }
+  .mw-res .mw-two u {
+    line-height: 1.35;
+  }
+  .mw-prize {
+    margin-bottom: 7px;
+    padding-block: 3px;
+    font-size: 14px;
+  }
+  .mw-prize b,
+  .mw-prize.won b {
+    font-size: 22px;
+    line-height: 1.2;
+  }
+  .mw-prize small {
+    font-size: 11px;
+    line-height: 1.3;
+  }
+  .mw-prize small b {
+    font-size: 16px;
+  }
+  .mw-stack svg {
+    height: 39px;
+  }
+  .mw-earn {
+    margin-bottom: 3px;
+    font-size: 12px;
+  }
+  .mw-prize + .mw-earn {
+    margin-top: -2px;
+  }
+  .mw-earn svg {
+    width: 13px;
+    height: 13px;
   }
   .mw-act button {
     min-height: 46px;

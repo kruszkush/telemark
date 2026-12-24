@@ -15,7 +15,7 @@
 @keyframes sz-tlo{0%,60%{background:var(--goldbg)}}
 #szczyt .gram{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:stretch;margin-bottom:16px}
 #szczyt .ram{position:relative;border-radius:14px;overflow:hidden;background:#0a0c28}
-#szczyt .map{position:relative;aspect-ratio:464/336;width:100%}
+#szczyt .map{position:relative;aspect-ratio:464/414;width:100%}
 #szczyt .map canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block}
 #szczyt .tyt{position:absolute;left:18px;top:12px;pointer-events:none;color:#fff;z-index:3;text-shadow:2px 2px 0 #000}
 #szczyt .tyt b{display:block;font-size:24px;line-height:1.15;color:#f5e050;font-weight:400}
@@ -25,7 +25,7 @@
 #szczyt .sk .kol{position:absolute;left:74%;bottom:56%;width:52px;height:52px;margin-left:-26px;border-radius:50%;background:var(--k);box-shadow:0 0 0 1.5px rgba(0,0,0,.6),0 3px 8px rgba(0,0,0,.5);transition:transform .15s}
 @keyframes sz-lad{to{--p:100%}}
 #szczyt .sk .kol .rav{position:absolute;inset:3px;width:46px;height:46px;margin:0;background-color:#e9e7e2;color:#333;font-size:18px}
-#szczyt .lad-ob .kol{background:conic-gradient(var(--k) var(--p),color-mix(in srgb,var(--k) 30%,#05071c) 0);animation:sz-lad 36s linear infinite;animation-delay:var(--od)}
+#szczyt .lad-ob .kol{background:conic-gradient(var(--k) var(--p),color-mix(in srgb,var(--k) 30%,#05071c) 0);animation:sz-lad var(--pt,18s) linear infinite;animation-delay:var(--od)}
 #szczyt .sk .pix{display:none}
 #szczyt .flagi .flaga{position:absolute;left:86%;top:var(--fy);width:0;height:0}
 #szczyt .flagi .flaga::before{content:"";position:absolute;left:-1px;bottom:-2px;width:3px;height:24px;background:#d9dbe8;box-shadow:1px 0 0 #6d7190}
@@ -41,10 +41,10 @@
 #szczyt .sk.moja .naz em{color:#1b1840}
 #szczyt .sk.wyb .naz{background:#fff!important;color:#14163a}
 #szczyt .sk.wyb .naz em{color:#14163a}
-#szczyt .sk.wyb .flaga .kol{animation:sz-lad 36s linear infinite,sz-bicie 1s ease-in-out infinite;animation-delay:var(--od),0s}
+#szczyt .sk.wyb .flaga .kol{animation:sz-lad var(--pt,18s) linear infinite,sz-bicie 1s ease-in-out infinite;animation-delay:var(--od),0s}
 @keyframes sz-bicie{50%{transform:scale(1.22)}}
-#szczyt .sk .plus1{position:absolute;left:74%;bottom:calc(56% + 44px);margin-left:-13px;width:26px;text-align:center;font-size:17px;color:#ffe34d;text-shadow:0 0 3px #000,1px 2px 0 #000;opacity:0;animation:sz-wzlot 36s linear infinite;animation-delay:var(--od);pointer-events:none}
-@keyframes sz-wzlot{0%{opacity:0;transform:translateY(12px)}.6%{opacity:1}4%{opacity:1}6%,100%{opacity:0;transform:translateY(-26px)}}
+#szczyt .sk .plus1{position:absolute;left:74%;bottom:calc(56% + 44px);margin-left:-13px;width:26px;text-align:center;font-size:17px;color:#ffe34d;text-shadow:0 0 3px #000,1px 2px 0 #000;opacity:0;animation:sz-wzlot var(--pt,18s) linear infinite;animation-delay:var(--od);pointer-events:none}
+@keyframes sz-wzlot{0%{opacity:0;transform:translateY(12px)}1.2%{opacity:1}8%{opacity:1}12%,100%{opacity:0;transform:translateY(-26px)}}
 #szczyt .sk .naz{z-index:2;position:absolute;left:50%;top:100%;margin-top:1px;transform:translateX(-50%);font-size:12.5px;font-weight:600;line-height:1.25;white-space:nowrap;padding:0 5px;border-radius:5px;background:rgba(8,10,30,.62)}
 #szczyt .sk .naz small{font-size:10.5px;opacity:.75;font-weight:500;margin-left:3px}
 #szczyt .sk:hover .kol{transform:scale(1.12)}
@@ -104,7 +104,6 @@
 #szczyt .dz30 b{position:absolute;border-radius:50%;background:var(--gold)}
 #szczyt .nagr{display:flex;align-items:center;gap:6px;margin:0 0 7px;font-size:12.5px;color:var(--mute)}
 #szczyt .nagr .cup{font-size:20px;flex:none}
-#szczyt .od12{margin:0 0 9px;padding:7px 10px;border:1px solid var(--goldline);border-radius:8px;background:var(--goldbg);font-size:13px;line-height:1.4}#szczyt .od12 b{color:var(--gold2)}
 #szczyt .nagr b{color:var(--ink);font-weight:600}
 #szczyt .tz .pk span.hop{animation:sz-hop .7s ease-out}
 @keyframes sz-hop{0%{color:#2fae5f;transform:translateY(-3px)}}
@@ -139,7 +138,7 @@
  #szczyt .kr{display:inline}
 }
 @media (max-width:700px){
- #szczyt .map{aspect-ratio:185/366}
+ #szczyt .map{aspect-ratio:185/594}
  #szczyt .tyt{position:static;padding:10px 14px}
  #szczyt .tyt b{font-size:20px}
  #szczyt .flagi .kol{left:-18px;bottom:11px;width:36px;height:36px}
@@ -148,10 +147,9 @@
  #szczyt .flagi .flaga::before{height:13px}
  #szczyt .flagi .plus1{bottom:calc(100% - var(--fy) + 46px)}
  #szczyt .sk .naz{font-size:11px;padding:0 4px}
- #szczyt .sk .naz small{display:none}
- #szczyt .sk .naz em{margin-left:4px}
+ #szczyt .sk .naz small{font-size:10px}
+ #szczyt .sk .naz em{margin:0;display:block}
  #szczyt .snop{background:radial-gradient(circle 90px at var(--x) var(--y),transparent 55%,rgba(3,5,22,.62))}
- #szczyt .kar .nast{max-height:118px}
 }
 /* --- poza makietą: miejsce sekcji na stronie, zasady pod mapą, skocznia niczyja, długa tabela --- */
 #szczyt{margin-bottom:16px}
@@ -169,16 +167,14 @@
 #szczyt .zywo .pusto{margin:0;padding:0 14px;align-self:center}
 #szczyt .sk.nicz .naz em{display:none}
 #szczyt .kar .pix2.nicz{border-style:dashed;border-color:#4a5682}
-#szczyt .zas{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:0 20px;font-size:13px;line-height:1.4;color:var(--mute)}
-#szczyt .zas b{color:var(--ink);font-weight:600}
 #szczyt .kar .playbtn{letter-spacing:0}
 #szczyt .kar .playbtn:active{transform:none}
-@media (max-width:900px){#szczyt .zas{grid-template-columns:1fr 1fr;gap:8px 16px}#szczyt .zywo{overflow-x:auto}}
+@media (max-width:900px){#szczyt .zywo,#szczyt .dop .w{overflow-x:auto}}
 @media (max-width:640px){#szczyt{margin-bottom:12px}#szczyt .zyb .l{width:auto}#szczyt .kar .playbtn{width:calc(100% + 32px);padding:4px 6px;font-size:20px}}
 @media (prefers-reduced-motion:reduce){#szczyt .sk .kol,#szczyt .plus1,#szczyt .zywo .l i{animation:none!important}}
 
 /* ciekawostki, poprzednie miesiące, lista skoczni na telefonie (makieta) i oglądanie skoków zamkniętego miesiąca */
-#szczyt .cie{display:flex;align-items:center;border-top:1px solid var(--line);min-height:32px}#szczyt .cie[hidden]{display:none}#szczyt .cie .l{color:var(--mute)}
+#szczyt .cie{display:flex;border-top:1px solid var(--line);min-height:32px}#szczyt .cie .l{color:var(--mute)}
 #szczyt .cie button{border:0;background:none;border-left:1px solid var(--line);border-radius:0;padding:5px 14px;font-size:13.5px;text-align:left;animation:sz-wjc .5s}#szczyt .cie button:hover{color:var(--acc)}
 @keyframes sz-wjc{from{opacity:0;transform:translateY(6px)}}
 #szczyt .mies{display:flex;justify-content:space-between;align-items:center}#szczyt .mies button{border:1px solid var(--line);background:none;color:var(--ink);border-radius:6px;width:26px;height:22px;padding:0;margin-left:4px;font-size:15px;line-height:1;cursor:pointer}#szczyt .mies button:disabled{opacity:.3;cursor:default}
@@ -191,5 +187,105 @@
  #szczyt .lista .rav{border:2px solid var(--k);width:24px;height:24px}#szczyt .lista small{color:var(--mute);margin-left:3px}#szczyt .lista li button{padding:5px 9px;font-size:13px}#szczyt .lista .kto{font-size:13px}#szczyt .lista .rav{margin-right:4px}
  #szczyt .lista .kto{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
-@media (max-width:640px){#szczyt .cie{display:block}#szczyt .cie .l{padding-top:6px}#szczyt .cie button{border:0;padding:3px 14px 7px;min-height:46px}}
 @media (prefers-reduced-motion:reduce){#szczyt .cie button{animation:none}}
+
+/* --- nowe zasady (24.12.2026): monety, światła, zegary, dwie linie na karcie; styl z proto/szczyt-nowe-zasady/szablon.html --- */
+/* --pt: czas zarobienia jednego punktu (przy 200 na godzinę 18 s), --od: ile z niego już minęło */
+#szczyt .kup{width:auto;height:26px;flex:none;display:inline-block}
+#szczyt .zeg{width:26px;height:26px;flex:none}
+#szczyt .sk .naz{text-align:center;padding:1px 6px 2px}
+#szczyt .sk .naz>span{display:block}
+#szczyt .sk .czas{display:block;width:max-content;margin:1px auto 0;font-style:normal;font-size:11px;line-height:14px;font-weight:500;color:#a6adce;font-variant-numeric:tabular-nums}
+#szczyt .sk .czas b{font-weight:600}
+#szczyt .sk .czas small{font-size:inherit!important;opacity:1;margin:0;font-weight:inherit}
+#szczyt .sk.moja .czas.z3,#szczyt .sk.wyb .czas.z3{color:#3c4068}
+#szczyt .sk .czas:not(.z3){position:relative;border-radius:3px;background:#05060f;padding:1px 7px 2px;margin:2px auto 3px}
+#szczyt .sk .czas:not(.z3) small{display:block;line-height:11px;font-size:10px!important}
+#szczyt .sk .czas:not(.z3) b{display:block;line-height:14px;font-size:13px}
+#szczyt .sk .czas.z2{color:#cfd8ff;box-shadow:0 0 0 1px #5f6ea6}
+#szczyt .sk .czas.z1{color:#ffb545;box-shadow:0 0 0 1px #c07c22}
+#szczyt .sk .czas.z0{padding-bottom:5px;color:#ffe34d;box-shadow:0 0 0 1px #ffd84d,0 0 12px rgba(255,210,70,.75)}
+#szczyt .sk .czas.z0 b{font:400 16px/15px "Telemark Polish","Silkscreen",monospace}
+#szczyt .sk .czas.z0::after{content:"";position:absolute;left:3px;bottom:2px;height:2px;width:calc(var(--w)*.96);background:#ffd84d}
+#szczyt .sk:not(.swieci):not(.wyb):not(:hover) .kol{filter:brightness(.68) saturate(.8)}
+#szczyt .sk.swieci{z-index:3}
+#szczyt .tz .bz{grid-column:3/-1;display:flex;align-items:center;gap:5px;white-space:nowrap;font-size:12px;color:var(--mute)}
+#szczyt .bz span{display:flex;align-items:center;gap:4px;color:#ffd84d;font-weight:600}
+#szczyt .bz .gd{color:#c9c6bb;font-weight:600}
+#szczyt .biegnie{color:#5fe08a!important;font-variant-numeric:tabular-nums}
+#szczyt .bz .biegnie{font-size:13.5px;font-weight:700}
+#szczyt .bz .ra{color:#fff;font-weight:700}
+#szczyt .bz .kup{height:13px}
+#szczyt .cie{align-items:stretch}
+#szczyt .pol{display:flex;align-items:center;flex:1 1 0;min-width:0}
+#szczyt .pol #szCie{min-width:0;overflow:hidden}
+#szczyt .pol #szCie button{white-space:nowrap}
+#szczyt .cek{flex:0 0 562px;border-left:2px dashed var(--line)}
+#szczyt .cek .l{width:auto}
+#szczyt .dop .l{color:#ffd84d;gap:6px}
+#szczyt .dop .kup{height:13px}
+#szczyt .dop .w{display:flex;flex:1;min-width:0;overflow:hidden;-webkit-mask:linear-gradient(90deg,#000 88%,transparent)}
+#szczyt .dop .w button{flex:none;white-space:nowrap;animation:none}
+#szczyt .dop .w button.nowy{animation:sz-wjazd .6s ease-out,sz-tlo 5s}
+#szczyt .dop small{color:var(--mute);margin-right:8px;font-size:12.5px;font-variant-numeric:tabular-nums}
+#szczyt .dop small.jest{margin:0 0 0 8px}
+#szczyt .dop em{font-style:normal;font-weight:700;color:#ffd84d}
+#szczyt .dop .rav{width:18px;height:18px;margin:0 5px 0 0;vertical-align:-4px}
+#szczyt .dwie u{display:block;text-decoration:none;font-size:12.5px;color:#d8c98e}
+#szczyt .dwie .kd{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:12.5px;margin-top:2px}
+#szczyt .dwie .kd span{color:#fff;white-space:nowrap}
+#szczyt .dwie .kd .rav{width:16px;height:16px;margin:0 4px 0 0;vertical-align:-3px;font-size:9px}
+#szczyt .wpad{position:absolute;left:-4px;bottom:3px;width:34px;height:26px;pointer-events:none;z-index:4}
+#szczyt .wpad i{position:absolute;left:11px;bottom:12px;width:12px;height:4px;background:linear-gradient(#fff0a0 0 2px,#a8700c 2px);animation:sz-wpad .55s cubic-bezier(.5,0,.9,.6) both}
+#szczyt .wpad i:nth-child(2){left:3px;animation-delay:.14s}
+#szczyt .wpad i:nth-child(3){left:18px;animation-delay:.28s}
+@keyframes sz-wpad{0%{transform:translateY(-70px);opacity:0}15%{opacity:1}92%{opacity:1}100%{transform:none;opacity:0}}
+#szczyt .wpad b{position:absolute;left:-2px;bottom:30px;display:flex;align-items:center;gap:4px;font-size:15px;font-weight:700;color:#ffe34d;background:rgba(8,10,30,.85);border-radius:5px;padding:1px 6px 1px 2px;white-space:nowrap;animation:sz-wpadb 3s .45s both}
+#szczyt .wpad .rav{width:20px;height:20px;margin:0}
+@keyframes sz-wpadb{0%{opacity:0;transform:translateY(8px)}10%,75%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-14px)}}
+#szczyt .bon.rosnie{animation:sz-rosnie .7s ease-out}
+@keyframes sz-rosnie{30%{transform:scale(1.45);color:#fff}}
+#szczyt .sk .bon{transform-origin:20% 100%}
+#szczyt .tz li .n{white-space:normal}
+#szczyt .sk .bon{position:absolute;left:-4px;bottom:3px;display:flex;align-items:flex-end;gap:4px;font-size:13px;font-weight:700;line-height:1.1;color:#ffd84d;text-shadow:0 0 3px #000,1px 1px 0 #000,-1px 0 0 #000;font-variant-numeric:tabular-nums;white-space:nowrap;z-index:2}
+#szczyt .sk:not(.swieci) .kol,#szczyt .sk.wyb:not(.swieci) .flaga .kol{background:color-mix(in srgb,var(--k) 55%,#05071c);animation:none}
+#szczyt .sk:not(.swieci) .plus1,#szczyt .sk:not(.swieci) .plus01{display:none}
+#szczyt .sk .plus1{color:#7dff9f;font-size:22px;width:34px;margin-left:-17px;z-index:5}
+#szczyt .sk .plus01{position:absolute;left:74%;bottom:calc(56% + 40px);margin-left:-26px;width:52px;text-align:center;font-size:17px;line-height:1;color:#7dff9f;text-shadow:0 0 3px #000,1px 1px 0 #000,-1px 0 0 #000;opacity:0;pointer-events:none;z-index:4;animation:sz-kap calc(var(--pt,18s)/10) linear infinite;animation-delay:calc(var(--od) - var(--pt,18s)/20)}
+@keyframes sz-kap{0%{opacity:0;transform:translateY(8px) scale(.6)}6%{opacity:1;transform:translateY(0) scale(1.25)}12%{transform:translateY(-3px) scale(1)}50%{opacity:1}72%,100%{opacity:0;transform:translateY(-24px)}}
+@media (prefers-reduced-motion:reduce){#szczyt .plus01{display:none}}
+#szczyt .sk.zmiana .kol{animation:sz-zmiana 1.5s ease-out!important}
+#szczyt .dwie{margin:0 -16px;border-top:2px solid #2a3a6c;background:#0c1430}
+#szczyt .dwie>div{display:flex;align-items:center;gap:12px;padding:8px 16px;color:#a0a8c0}
+#szczyt .dwie>div+div{border-top:1px solid #22305e}
+#szczyt .dwie .kup,#szczyt .dwie .zeg{width:51px;height:39px}
+#szczyt .dwie b{display:block;font-size:15px;line-height:1.35;font-weight:600;color:#fff}
+#szczyt .dwie .mon{color:#ffd84d}
+#szczyt .dwie .mon .px{font-size:22px;line-height:26px}
+#szczyt .dwie .on b{color:#ffe9a0}
+#szczyt .zywo em{font-style:normal;font-weight:600;margin-left:8px;color:#ffd84d}
+#szczyt .zywo .kup{height:13px;margin-right:4px;vertical-align:-1px}
+#szczyt .tz .pk small{color:#5fc983}
+#szczyt .tz .pk small.zero{color:var(--mute)!important}
+#szczyt .zas{list-style:none;margin:0;padding:12px 18px;display:grid;grid-template-columns:1fr 1fr;gap:8px 22px;background:#0c1430;color:#c8cce0;font-size:13.5px;line-height:1.4}
+#szczyt .zas li{display:flex;gap:10px;align-items:center}
+#szczyt .zas b{color:#fff}
+#szczyt .zas .kup,#szczyt .zas .lam{width:39px;height:30px;flex:none}
+#szczyt .zas .obr{width:39px;height:30px;flex:none;image-rendering:pixelated}
+#szczyt .bz .kup,#szczyt .zywo .kup,#szczyt .dop .kup{width:auto}
+#szczyt .pol[hidden]{display:none}
+/* poza makietą: skocznia niczyja, zamknięty miesiąc, ostatni dzień */
+#szczyt .sk .czas.z4{color:#7f86ab}
+#szczyt .sk.moja .czas.z4,#szczyt .sk.wyb .czas.z4{color:#3c4068}
+#szczyt .kon .sk .kol{filter:none!important}
+#szczyt .dop .pusto{margin:0;padding:0 14px;align-self:center;white-space:nowrap}
+@media (max-width:700px){
+ #szczyt .sk .plus01{font-size:14px;bottom:calc(56% + 30px)}
+ #szczyt .sk .czas.z0 b{font-size:15px}
+ #szczyt .sk .czas.z3{font-size:10.5px}
+ #szczyt .kar .nast{max-height:62px}#szczyt .kar .wl{margin:9px 0}
+ #szczyt .sk .bon{font-size:12px;left:-6px;bottom:1px;gap:2px}#szczyt .sk .bon .kup{height:20px}
+ #szczyt .cie{flex-direction:column}#szczyt .dop{min-height:34px}#szczyt .cek{flex:none;border-left:0;border-top:2px dashed var(--line)}#szczyt .cek .l{width:118px}#szczyt .pol #szCie button{white-space:normal}
+ #szczyt .zas{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){#szczyt .plus01,#szczyt .wpad{display:none}}

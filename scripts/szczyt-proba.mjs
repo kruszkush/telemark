@@ -231,7 +231,9 @@ if (TRYB === "gosc") {
   const pkt = () => page.evaluate((n) => [...document.querySelectorAll("#szTz li")].find((l) => l.textContent.includes(n))?.querySelector(".pas3").style.width, nick);
   const a = await pkt();
   await page.waitForTimeout(1500);
-  ok("punkty rosną", (await pkt()) !== a);
+  // Punkty lecą tylko w godzinach skoczni.
+  const swieci = (await page.locator(`.sk[data-id="${HILL}"] .z0`).count()) > 0;
+  ok(swieci ? "skocznia zarabia: punkty rosną" : "skocznia nie zarabia: punkty stoją", ((await pkt()) !== a) === swieci);
 } else {
   const zlapana = await skok();
   if (!PALEC) ok("w locie myszka schowana", zlapana);

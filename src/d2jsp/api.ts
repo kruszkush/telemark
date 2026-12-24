@@ -197,9 +197,26 @@ export interface MapRow {
   d: number;
   l: number;
 }
-/** Stan mapy „Szczytowania miesiąca” (lotnik/serwer/telemark-mapa.js: widok); gra bierze z niego tylko tabelę skoczni. */
+/** Godziny jednego dnia, w których skocznia zarabia właścicielowi (sekundy), i ile punktów na godzinę. */
+export interface MapShift {
+  od: number;
+  do: number;
+  naGodzine: number;
+}
+/** Nagroda za przejęcie: razem, część na start i nieudane skoki, które do niej dorzuciły (`swoje`: skoki zdobywcy). */
+export interface MapPrize {
+  ile: number;
+  start: number;
+  skokow: number;
+  swoje: number;
+  swojePkt: number;
+}
+/** Stan mapy „Szczytowania miesiąca” (lotnik/serwer/telemark-mapa.js: widok); gra bierze z niego tabelę i godziny skoczni. */
 export interface MapState {
-  skocznie: { id: string; tab: MapRow[] }[];
+  /** Zegar serwera w sekundach. */
+  czas: number;
+  /** `swieci`: dziś, jutro i pojutrze, ucięte do końca miesiąca; brak u starszego serwera. */
+  skocznie: { id: string; tab: MapRow[]; swieci?: MapShift[] }[];
 }
 export interface MapTicket {
   bilet: string;
@@ -224,9 +241,17 @@ export interface MapSaved {
   dzis: number;
   /** Wynik do pobicia w chwili lądowania (p0: przed osłabieniem); null, gdy skocznia była pusta. */
   cel: { p: number; p0: number; m: number; nick: string; moj: boolean } | null;
+  /** Nagroda za przejęcie; null, gdy skocznia była niczyja. Tych trzech pól nie ma u starszego serwera. */
+  nag?: MapPrize | null;
+  /** Ile ten nieudany skok dorzucił do nagrody (0: nic) i ile ona teraz wynosi. */
+  dorzut?: number;
+  pula?: number | null;
   stan: MapState;
 }
-export const startMapJump = (hill: string) => post<MapTicket>("/tm/mapa-start", { token: session()?.token, hill });
+/** Wersja zasad mapy, które zna ta gra; serwer z nowszymi odmawia biletu i każe odświeżyć stronę (telemark-mapa.js: WERSJA). */
+const MAP_RULES = 2;
+export const startMapJump = (hill: string) =>
+  post<MapTicket>("/tm/mapa-start", { token: session()?.token, hill, v: MAP_RULES });
 
 export const startJump = (grupa: number) => post<Ticket>("/tm/start", { token: session()?.token, grupa });
 

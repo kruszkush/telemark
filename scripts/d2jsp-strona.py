@@ -45,11 +45,12 @@ html = (html.replace("/*STARY_CSS*/", (SRC / "stary.css").read_text(encoding="ut
         .replace("/*UKLAD_CSS*/", (SRC / "uklad.css").read_text(encoding="utf-8"))
         .replace("/*SZCZYT_CSS*/", font + (SRC / "szczyt.css").read_text(encoding="utf-8"))
         .replace("/*MAPA_JS*/", (SRC / "mapa.js").read_text(encoding="utf-8"))
+        .replace("/*ZAROBEK_JS*/", (SRC / "zarobek.js").read_text(encoding="utf-8"))
         .replace("/*SZCZYT_JS*/", (SRC / "szczyt.js").read_text(encoding="utf-8"))
         .replace("/*RYSUJ_JS*/", (SRC / "rysuj.js").read_text(encoding="utf-8"))
         .replace("<!--PASEK_TESTOWY-->", '<div style="background:#b4441f;color:#fff;text-align:center;font:700 12px system-ui;letter-spacing:.12em;padding:3px">WERSJA TESTOWA</div>' if tryb == "test" else "")
         .replace("{{WERSJA}}", w).replace("{{TELEMARK}}", tmv))
-for zn in ("{{WERSJA}}", "{{TELEMARK}}", "/*STARY_CSS*/", "<!--NARTY_SVG-->", "/*DANE*/", "/*RYSUJ_JS*/", "/*UKLAD_CSS*/", "/*SZCZYT_CSS*/", "/*MAPA_JS*/", "/*SZCZYT_JS*/", "<!--PASEK_TESTOWY-->"):
+for zn in ("{{WERSJA}}", "{{TELEMARK}}", "/*STARY_CSS*/", "<!--NARTY_SVG-->", "/*DANE*/", "/*RYSUJ_JS*/", "/*UKLAD_CSS*/", "/*SZCZYT_CSS*/", "/*MAPA_JS*/", "/*ZAROBEK_JS*/", "/*SZCZYT_JS*/", "<!--PASEK_TESTOWY-->"):
     assert zn not in html, zn
 Path(out).write_text(html, encoding="utf-8")
 print(out, len(html), "znaków, wersja", w, "Telemark", tmv)

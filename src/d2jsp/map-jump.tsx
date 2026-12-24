@@ -225,6 +225,7 @@ function Jump({
       {leave.asking && <LeaveQuestion count={ticket} onStay={leave.stay} />}
       {over && (
         <AfterJump
+          name={hill.name}
           ticket={ticket}
           game={game}
           reply={gid === null ? undefined : savedMapJump(gid)}

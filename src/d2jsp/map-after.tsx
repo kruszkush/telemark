@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { D2_TEXT as T } from "../text/d2jsp-text";
 import { MAP_TEXT as M } from "../text/map-text";
-import { session, type MapRow, type MapSaved, type MapTicket } from "./api";
+import { session, type MapRow, type MapSaved, type MapShift, type MapTicket } from "./api";
+import { Added, CoinRain, Earning, Prize } from "./coins";
 import { Avatar } from "./week-table";
 
 /** Wynik policzony przez grę przy lądowaniu; widać go, zanim odpowie serwer. */
@@ -54,8 +55,7 @@ function HillTable({ rows }: { rows: readonly MapRow[] }) {
   // Długa tabela: własny wiersz od razu na widoku.
   // Klamry są potrzebne: nowe Chromium oddaje ze scrollIntoView obietnicę, a React wziąłby ją za sprzątanie.
   useEffect(() => {
-    // Telefon poziomo: przewinięcie schowałoby podpisy nad dwoma wynikami.
-    if (window.innerHeight > 480) mine.current?.scrollIntoView({ block: "nearest" });
+    mine.current?.scrollIntoView({ block: "nearest" });
   }, []);
   return (
     <table>
@@ -133,8 +133,39 @@ function Scores({ game, saved }: { game: GameScore | null; saved: MapSaved | nul
   );
 }
 
+/** Co skok dał: nagrodę za przejęcie i godziny zarabiania albo monety dorzucone do nagrody na cudzej skoczni. */
+function Coins({ saved, shifts, name }: { saved: MapSaved; shifts: readonly MapShift[] | undefined; name: string }) {
+  if (saved.wynik === "zdobyta") {
+    return (
+      <>
+        {saved.nag && <Prize prize={saved.nag} />}
+        {shifts && <Earning shifts={shifts} now={saved.stan.czas} />}
+      </>
+    );
+  }
+  const added = saved.dorzut ?? 0;
+  return added > 0 ? <Added added={added} prize={saved.pula ?? null} hill={name} /> : null;
+}
+
+/** Część okna z odpowiedzi serwera: monety i tabela skoczni. */
+function AfterSaved({ saved, name }: { saved: MapSaved; name: string }) {
+  const hill = saved.stan.skocznie.find((h) => h.id === saved.hill);
+  if (!hill) return null;
+  return (
+    <>
+      <Coins saved={saved} shifts={hill.swieci} name={name} />
+      {hill.tab.length > 0 && (
+        <div className="mw-tab">
+          <HillTable rows={hill.tab} />
+        </div>
+      )}
+    </>
+  );
+}
+
 /** Okno po skoku z mapy nad obrazem gry: wynik, tabela skoczni, „Jeszcze raz” i „Wróć na mapę”. */
 export function AfterJump({
+  name,
   ticket,
   game,
   reply,
@@ -142,6 +173,8 @@ export function AfterJump({
   onAgain,
   onBack,
 }: {
+  /** Nazwa skoczni. */
+  name: string;
   ticket: MapTicket | null;
   game: GameScore | null;
   reply: Reply;
@@ -171,16 +204,23 @@ export function AfterJump({
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
   }, [onBack, ready]);
-  const rows = saved?.stan.skocznie.find((h) => h.id === saved.hill)?.tab ?? [];
   return (
     <div className="mw-back">
-      <div className={won ? "mw ok" : "mw"} role="dialog" aria-modal="true" aria-labelledby="mw-t" tabIndex={-1} ref={box}>
+      {saved?.wynik === "zdobyta" && saved.nag && <CoinRain prize={saved.nag.ile} />}
+      <div
+        className={won ? "mw ok" : "mw"}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="mw-t"
+        tabIndex={-1}
+        ref={box}
+      >
         <h2 id="mw-t" role="status">
           {titleOf(ticket, reply, waiting)}
         </h2>
-        <div className={ticket ? "mw-body" : "mw-body mw-trial"}>
+        <div className={ticket ? "mw-body mw-res" : "mw-body mw-trial"}>
           <Scores game={game} saved={saved} />
-          {rows.length > 0 && <HillTable rows={rows} />}
+          {saved && <AfterSaved saved={saved} name={name} />}
           {!ticket && <p>{M.trialNote}</p>}
         </div>
         <div className="mw-act">
