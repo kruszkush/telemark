@@ -2,7 +2,7 @@
 
 Druga gra obok Skoczni dnia, na miesiąc albo dłużej. Na żywo od 23.12.2026 (zastąpione 24.12: „w grze jej nie ma”). Pierwsza makieta: `proto/walka-o-skocznie/index.html` (składa `zbuduj.py`, klika i robi zrzuty `sprawdz.mjs <folder>`). Mateusz przyjął szóstą wersję makiety 23.12 („tak, przyjęta”). Makieta jest wzorem wyglądu dla prawdziwej gry.
 
-## Nowe zasady punktów (rozmowa 24.12.2026, jeszcze NIE w grze; makieta `proto/szczyt-nowe-zasady/`, przyjęta przez Mateusza 24.12: „Wygląda to dobrze”)
+## Nowe zasady punktów (rozmowa 24.12.2026; na prawdziwej grze od 24.12.2026, skakać można od 20:00; makieta `proto/szczyt-nowe-zasady/`, przyjęta przez Mateusza 24.12: „Wygląda to dobrze”)
 Powód: skargi z forum (wątek t=110645916, strony 54–57). Skocznie zarabiają całą dobę, a o północy wyniki słabną i wraca 30 skoków, więc kto skacze po północy, zarabia, gdy inni śpią (24.12 między 0:00 a 0:19 były 22 przejęcia, potem żadnego do 8:00; osk4rr z 1447 punktów na 12430).
 - Skocznia daje właścicielowi 200 punktów na godzinę, czyli 800 dziennie (Mateusz 24.12: „możesz wpisać 200”; zastąpione: 100). Powód: przy 100 dzień trzymania dawał 400, mniej niż duża nagroda (24.12 do 13:57 na Zajęczej mogło się uzbierać 650), więc obrona się nie opłacała. Pomiar 24.12, 13:57: 7 graczy, 189 skoków, 28 przejęć, najwyżej 161 nieudanych. Stawkę ma się dać zmienić później bez przeliczania punktów już zdobytych.
 - Wynik skoku słabnie po trochu od chwili skoku: 2 punkty na dobę, mamucie 4, zamiast naraz o północy (Mateusz 24.12: „niech będzie tak powoli”; po wejściu do gry zastąpi osłabianie o północy). Zaczyna od razu po skoku i trwa całą dobę, niezależnie od godzin zarabiania: 0,1 punktu co 72 minuty, mamucie co 36 minut, więc dokładnie 24 godziny po skoku wynik jest niższy o 2 (mamucie o 4). Skakać można przez całą dobę, 4 godziny dotyczą tylko zarabiania. Wszystkie wyniki na skoczni spadają w tym samym tempie, więc skocznia nie zmienia właściciela bez skoku.
@@ -15,6 +15,8 @@ Powód: skargi z forum (wątek t=110645916, strony 54–57). Skocznie zarabiają
 - Odrzucone 24.12: premia dla właściciela na koniec godzin, zarobek rosnący od zera, zapas na 4 godziny, zarabianie wszystkich skoczni dopiero od 12:00.
 - Ile właściciel zarobił na skoczni, stoi tylko na karcie po kliknięciu, nie na mapie (24.12).
 - Plan wdrożenia: `docs/plan_szczyt_nowe_zasady.md` (24.12). Przyjęty przez Mateusza 24.12 razem z rozstrzygnięciami: start od nowa ze świeżymi 30 skokami, o 20:00 w dniu, gdy wszystko jest gotowe; pierwsze zajęcie niczyjej skoczni bez nagrody; od 1 lutego zarabianie od 8:00 (zastąpione 24.12: od 12:00); po banie znikają też dorzucone monety. Nieudana poprawka własnej skoczni nie dokłada do nagrody, jak w makiecie (Mateusz nie zrozumiał tego punktu, wyjaśnione 24.12).
+- Start (Mateusz 24.12: „żeby to weszło wszystko na live'a, ale żeby się nie dało skakać do godziny 20”): sezon wyzerowany od razu, do 20:00 mapę widać, a na karcie skoczni zamiast „Skacz” stoi „Można od 20:00” z odliczaniem. Zastąpione: zerowanie dopiero o 20:00. Polecenie: `od-nowa --o 20:00`.
+- Przy niczyjej skoczni nie ma monet (Mateusz 24.12 na stronie testowej: „chyba dobrze zrobiłeś”).
 
 ## Przyjęte przez Mateusza
 - Mapa zimowych gór z 23 skoczniami, przy każdej awatar właściciela. Skocznię przejmuje ten, kto pobije wynik właściciela. Przejęcie działa od razu.
