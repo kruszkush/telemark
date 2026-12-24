@@ -14,7 +14,7 @@ Powód: skargi z forum (wątek t=110645916, strony 54–57). Skocznie zarabiają
 - Skąd nagroda (Mateusz 24.12: „nie wiadomo skąd są te 225”): na karcie „100 na start + 5 nieudanych skoków po 25” i kto ile dorzucił. Przy nieudanym skoku monety spadają na stosik skoczni z awatarem i „+25”, a w oknie po skoku stoi „Dorzucasz +25 do nagrody”. Wpisy o dorzuceniu mają osobny pasek „Dorzucili” po lewej, a ciekawostki po prawej, za przerywaną linią, z miejscem na najdłuższe zdanie (Mateusz 24.12), żeby nie zasypały „Na żywo”. Kształt z przyjętej makiety.
 - Odrzucone 24.12: premia dla właściciela na koniec godzin, zarobek rosnący od zera, zapas na 4 godziny, zarabianie wszystkich skoczni dopiero od 12:00.
 - Ile właściciel zarobił na skoczni, stoi tylko na karcie po kliknięciu, nie na mapie (24.12).
-- Do rozstrzygnięcia w planie: kiedy i jak wyzerować tabelę (Mateusz 24.12: „to zawsze można zresetować”; tuż przed startem i tak pytam o zgodę), czy przejęcie niczyjej skoczni też daje 100. Założenie z makiety, nieomówione z Mateuszem: gdy właściciel nie poprawi własnego wyniku, nagroda nie rośnie.
+- Plan wdrożenia: `docs/plan_szczyt_nowe_zasady.md` (24.12). Sześć rozstrzygnięć z początku jego tabeli czeka na zgodę Mateusza: start od nowa ze świeżymi 30 skokami, w dzień o zapowiedzianej godzinie, niczyja skocznia bez nagrody, nieudana poprawka własnej nie dokłada (tak jak w makiecie), od 1 lutego zarabianie od 8:00 zamiast od 12:00, po banie znikają też dorzucone monety.
 
 ## Przyjęte przez Mateusza
 - Mapa zimowych gór z 23 skoczniami, przy każdej awatar właściciela. Skocznię przejmuje ten, kto pobije wynik właściciela. Przejęcie działa od razu.
