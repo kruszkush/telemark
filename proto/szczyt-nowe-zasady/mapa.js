@@ -7,13 +7,13 @@ const MAPA = (() => {
   const POZ_SZER = {
     "own-35": [0.535, 0.05], "own-34": [0.335, 0.13], "own-33": [0.74, 0.12], "own-32": [0.125, 0.2], "own-31": [0.915, 0.215],
     "own-30": [0.555, 0.255], "own-29": [0.245, 0.325], "own-28": [0.745, 0.33],
-    "own-27": [0.07, 0.45], "own-26": [0.41, 0.42], "own-25": [0.9, 0.475], "own-24": [0.585, 0.485], "own-23": [0.245, 0.545],
+    "own-27": [0.082, 0.45], "own-26": [0.41, 0.42], "own-25": [0.9, 0.475], "own-24": [0.585, 0.485], "own-23": [0.245, 0.545],
     "own-22": [0.745, 0.6], "own-21": [0.425, 0.62], "own-20": [0.115, 0.675],
-    "own-19": [0.9, 0.735], "own-3": [0.585, 0.74], "own-18": [0.305, 0.775], "own-17": [0.77, 0.84], "own-16": [0.43, 0.845],
-    "own-15": [0.176, 0.875], "own-14": [0.668, 0.88],
+    "own-19": [0.9, 0.735], "own-3": [0.574, 0.714], "own-18": [0.295, 0.785], "own-17": [0.768, 0.83], "own-16": [0.43, 0.845],
+    "own-15": [0.165, 0.885], "own-14": [0.632, 0.898],
   };
-  // telefon: [lewo–prawo, wysokość na obrazku w pikselach mapy]; równe rzędy co 40, kolumny przesunięte o pół rzędu, żeby flagi i nazwy na siebie nie wchodziły
-  const kolumna = (u, y, ids) => ids.map((n, i) => ["own-" + n, [u, y + i * 40]]);
+  // telefon: [lewo–prawo, wysokość na obrazku w pikselach mapy]; pod skocznią są trzy linie opisu, więc rzędy są coraz niższe ku dołowi (małe skocznie), a środkowa kolumna przesunięta, żeby flagi i nazwy na siebie nie wchodziły
+  const kolumna = (u, y, ids) => ids.map((n, i) => ["own-" + n, [u, y + i * 66 - i * (i - 1) * 0.9]]);
   const EKR_PION = Object.fromEntries([...kolumna(0.17, 72, [34, 32, 29, 27, 23, 20, 18, 15]), ...kolumna(0.5, 52, [35, 30, 26, 24, 21, 3, 16, 14]), ...kolumna(0.825, 72, [33, 31, 28, 25, 22, 19, 17])]);
   const PAL = {
     noc: { ramp: [[22, 27, 58], [30, 36, 74], [38, 46, 90], [47, 56, 106], [58, 68, 122], [74, 86, 142], [98, 112, 168]], niebo: [[4, 6, 24], [22, 28, 70]],
@@ -60,8 +60,8 @@ const MAPA = (() => {
   const obraz = (put, x, y, w) => w.forEach((l, r) => [...l].forEach((z, i) => FARBY[z] && put(x - (l.length >> 1) + i, y - w.length + 1 + r, FARBY[z])));
   // su, sv: ile razy układ jest węższy i wyższy od szerokiego (żeby góry, plamy i odstępy miały tę samą wielkość w pikselach)
   const UKLADY = {
-    szeroki: { W: 464, H: 336, Y0: 96, Y1: 338, su: 1, sv: 1, szczyty: [[0.487, 0.235, 64], [0.17, 0.2, 34], [0.86, 0.22, 40]], POZ: POZ_SZER, OZDOBY: [{ u: 0.345, v: 0.955, t: "balwan" }, { u: 0.915, v: 0.925, t: "chatka" }, { u: 0.862, v: 0.965, t: "choinka" }, { u: 0.655, v: 0.36, t: "balwan" }] },
-    pionowy: { W: 185, H: 366, Y0: 68, Y1: 368, su: 185 / 464, sv: 300 / 242, szczyty: [[0.47, 0.42, 46], [0.08, 0.36, 22], [0.94, 0.36, 24]], EKR: EKR_PION, OZDOBY: [{ u: 0.36, v: 0.965, t: "balwan" }, { u: 0.88, v: 0.965, t: "chatka" }, { u: 0.73, v: 0.968, t: "choinka" }] },
+    szeroki: { W: 464, H: 382, Y0: 96, Y1: 384, su: 1, sv: 1.19, szczyty: [[0.487, 0.235, 64], [0.17, 0.2, 34], [0.86, 0.22, 40]], POZ: POZ_SZER, OZDOBY: [{ u: 0.345, v: 0.955, t: "balwan" }, { u: 0.915, v: 0.925, t: "chatka" }, { u: 0.862, v: 0.965, t: "choinka" }, { u: 0.655, v: 0.36, t: "balwan" }] },
+    pionowy: { W: 185, H: 530, Y0: 68, Y1: 532, su: 185 / 464, sv: 464 / 242, szczyty: [[0.47, 0.42, 46], [0.08, 0.36, 22], [0.94, 0.36, 24]], EKR: EKR_PION, OZDOBY: [{ u: 0.36, v: 0.965, t: "balwan" }, { u: 0.88, v: 0.965, t: "chatka" }, { u: 0.73, v: 0.968, t: "choinka" }] },
   };
   function swierk(put, x, y, n, P) { for (let r = 0; r < n; r++) { const s = Math.floor((r % 3 + r / 2.2) / 1.5); for (let q = -s; q <= s; q++) put(x + q, y - n + r, P.drzewo[q < 0 ? 1 : 0]); } put(x, y, P.slup); }
 

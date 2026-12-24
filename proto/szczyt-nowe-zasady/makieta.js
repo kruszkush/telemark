@@ -3,13 +3,13 @@
 document.querySelectorAll("style").forEach((s) => { if (s.textContent.includes("url(BANER)")) s.textContent = s.textContent.replaceAll("url(BANER)", `url(${BANER})`); });
 const JA = "Mateusz", $ = (i) => document.getElementById(i), NA_H = 100, slab = (h) => (h.g === "mamucia" ? 4 : 2), dz1 = (x) => Math.round(x * 10) / 10;
 // zegar makiety: godzina wybrana na górnym pasku i dalej prawdziwe minuty
-let baza0 = 17 * 60 + 45, start0 = performance.now(); const teraz = () => (baza0 + (performance.now() - start0) / 60000) % 1440;
+let doba = 0, baza0 = 17 * 60 + 45, start0 = performance.now(); const teraz = () => (baza0 + (performance.now() - start0) / 60000) % 1440;
 // godziny zarabiania: cztery pory od 8:00, codziennie o jedną dalej (dzien: 0 dziś, 1 jutro, −1 wczoraj)
-const pora = (h, dzien = 0) => (((h.pora + dzien) % 4) + 4) % 4, od = (h, dzien) => 8 + 4 * pora(h, dzien), swieci = (h) => { const t = teraz() / 60; return t >= od(h) && t < od(h) + 4; };
+const pora = (h, dzien = 0) => (((h.pora + doba + dzien) % 4) + 4) % 4, od = (h, dzien) => 8 + 4 * pora(h, dzien), swieci = (h) => { const t = teraz() / 60; return t >= od(h) && t < od(h) + 4; };
 const godziny = (h, dzien) => `od ${od(h, dzien)}:00 do ${od(h, dzien) + 4}:00`;
 const zaIle = (m) => { const q = Math.max(1, Math.ceil(m)), g = Math.floor(q / 60); return `${g ? g + " h " : ""}${q % 60 || !g ? (q % 60) + " min" : ""}`.trim(); };
-// co się stanie z zarabianiem: [zaświecona?, tekst na kartę, krótki napis na mapę]
-const zarabia = (h) => { const t = teraz(), a = od(h) * 60; return t < a ? [0, `dziś ${godziny(h)}`, `${od(h)}:00`] : t < a + 240 ? [1, `jeszcze przez ${zaIle(a + 240 - t)}`, ""] : [0, `jutro ${godziny(h, 1)}`, "jutro"]; };
+// co się stanie z zarabianiem: [zaświecona?, tekst na kartę, godziny na mapę]
+const zakres = (h, d) => `${od(h, d)}:00–${od(h, d) + 4}:00`, zarabia = (h) => { const t = teraz(), a = od(h) * 60; return t < a ? [0, `dziś ${godziny(h)}`, `zarabia ${zakres(h)}`] : t < a + 240 ? [1, `${godziny(h)}, jeszcze ${zaIle(a + 240 - t)}`, `zarabia ${zakres(h)}`] : [0, `jutro ${godziny(h, 1)}`, `jutro ${zakres(h, 1)}`]; };
 // zarobek z godzin od przejęcia: minuty posiadania, które wpadły w godziny skoczni
 const zarobek = (h) => { let s = 0; const k = teraz(), p = k - h.godz * 60; for (let d = 0; d * 1440 > p - 1440; d--) { const a = d * 1440 + od(h, d) * 60; s += Math.max(0, Math.min(k, a + 240) - Math.max(p, a)); } return (s / 60) * NA_H; };
 const KOL = { "Unknown-X": "#e5484d", sasax: "#4a90ff", osk4rr: "#f5b52e", hef: "#3fbf6f", Kupcia: "#ff8a3d", Grzegorz_Braun: "#ff6fb5", Kryste_Panie: "#a970ff", James_On: "#35c4d4", [JA]: "#f4f4f4" };
@@ -21,7 +21,7 @@ const p1 = (x) => x.toFixed(1).replace(".", ","), cal = (x) => Math.floor(x).toL
 const av = (n) => (AVATARS[n] ? `<span class="rav" style="--k:${KOL[n]};background-image:url('${AVATARS[n]}')"></span>` : `<span class="rav" style="--k:${KOL[n]}">${n[0].toUpperCase()}</span>`);
 const nar = (t) => `<svg class="cup"><use href="#${{ w: "nartyW", m: "nartyM", y: "nartyY", g: "szczyt" }[t]}"/></svg>`;
 const S = HILLS.map((h, i) => ({ ...h, pora: i % 4, kto: MA[h.id], dni: (i * 7) % 5, godz: ((i * 7) % 5) * 24 + 3 + ((i * 5) % 17), baza: (h.k < 100 ? 121 : h.k < 145 ? 138 : 202) + ((i * 13) % 9) * 0.7, wiatr: 0.4 + ((i * 11) % 23) / 10, pod: i % 3 !== 0 }));
-const sk = (id) => S.find((h) => h.id === id), strata = (h) => dz1((slab(h) * h.godz) / 24), prog = (h) => dz1(h.baza - strata(h)), ile = (n) => S.filter((h) => h.kto === n).length, ileS = (n) => S.filter((h) => h.kto === n && swieci(h)).length;
+const sk = (id) => S.find((h) => h.id === id), strata = (h) => dz1((slab(h) * (h.wiek ?? h.godz)) / 24), prog = (h) => dz1(h.baza - strata(h)), ile = (n) => S.filter((h) => h.kto === n).length, ileS = (n) => S.filter((h) => h.kto === n && swieci(h)).length;
 const metry = (h, p) => (Math.round((h.k + (p - (h.k < 145 ? 117 : 177)) / (h.k <= 90 ? 2 : h.k < 145 ? 1.8 : 1.2)) * 2) / 2);
 const skoczni = (n) => `${n} ${n === 1 ? "skocznia" : n % 10 >= 2 && n % 10 <= 4 && (n < 10 || n > 20) ? "skocznie" : "skoczni"}`;
 const SKOKI = { "Unknown-X": 24, sasax: 30, osk4rr: 17, hef: 11, Kupcia: 5, Grzegorz_Braun: 0, [JA]: 7, Kryste_Panie: 20, James_On: 0 };
@@ -30,11 +30,13 @@ const kwad = (n, szer) => { const d = devicePixelRatio || 1, r = (v) => Math.max
   for (let i = 0; i < 30; i++) { if (i && i % 10 === 0) { o += `<b style="left:${px(x - G + Math.round((P - K) / 2))};top:${px((A - K) / 2)};width:${px(K)};height:${px(K)}"></b>`; x += P - G; } o += `<i class="${i < n ? "z" : ""}" style="left:${px(x)};width:${px(A)};height:${px(A)}"></i>`; x += A + G; }
   return `<span class="dz30" style="height:${px(A)}" title="${n} z 30 skoków dziś">${o}</span>`; };
 // Dzisiejsze przejęcia [kto, komu, skocznia, minut temu]; z nich bierze się też „od kiedy” na karcie, więc pasek i karta mówią to samo.
-const ZD = [["sasax", "hef", "own-23", 12, 130], ["Unknown-X", "osk4rr", "own-31", 34, 100], ["Kupcia", "James_On", "own-15", 71, 160], ["osk4rr", "sasax", "own-26", 128, 110], ["Kryste_Panie", JA, "own-17", 190, 100], ["hef", "Kupcia", "own-16", 245, 120]];
+const ZD = [["sasax", "hef", "own-23", 12, 125], ["Unknown-X", "osk4rr", "own-31", 34, 100], ["Kupcia", "James_On", "own-15", 71, 200], ["osk4rr", "sasax", "own-26", 128, 125], ["Kryste_Panie", JA, "own-17", 190, 100], ["hef", "Kupcia", "own-16", 245, 150]];
 S.forEach((h) => { const z = ZD.find((q) => q[2] === h.id); if (z) Object.assign(h, { godz: z[3] / 60, dni: 0 }); else if (h.godz < 19) Object.assign(h, { godz: h.godz + 24, dni: 1 }); });
-// nagroda za przejęcie: 100 i po 10 za każdy nieudany skok od ostatniego przejęcia
-const NAG = { "own-27": 130, "own-23": 180, "own-34": 410, "own-31": 100, "own-15": 110, "own-26": 100, "own-17": 120, "own-16": 100 };
-S.forEach((h, i) => { h.nag = NAG[h.id] || 100 + 10 * Math.floor(((i * 37) % 17) * Math.min(1, h.godz / 60)); }); Object.assign(S.find((h) => h.id === "own-27"), { godz: 9.2, dni: 0 });
+// nagroda za przejęcie: 100 i po 25 (DORZUT) za każdy nieudany skok od ostatniego przejęcia
+const DORZUT = 25, NAG = { "own-27": 150, "own-23": 225, "own-34": 650, "own-31": 100, "own-15": 125, "own-26": 100, "own-17": 150, "own-16": 100 };
+// dzisiejsze bonusy za przejęcia
+const BON = { "Unknown-X": 850, sasax: 1150, osk4rr: 475, hef: 225, Kupcia: 325, Grzegorz_Braun: 0, [JA]: 100, Kryste_Panie: 250, James_On: 0 };
+S.forEach((h, i) => { h.nag = NAG[h.id] || 100 + DORZUT * Math.floor(((i * 37) % 13) * Math.min(1, h.godz / 60)); }); Object.assign(S.find((h) => h.id === "own-27"), { godz: 9.2, dni: 0 });
 // Tabela każdej skoczni: najlepszy skok gracza (punkty już po osłabieniu, każdy wynik traci tyle samo dziennie, więc właściciel zawsze jest pierwszy), skoki dziś i łącznie.
 const GR = Object.keys(PKT), los = (a, b) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); }, TAB = {};
 S.forEach((h, i) => { TAB[h.id] = { [h.kto]: { p: prog(h), m: metry(h, h.baza), d: 0, l: 2 + Math.floor(los(i, 1) * 9) } }; let r = 0; const byl = ZD.find((q) => q[2] === h.id)?.[1];
@@ -56,13 +58,13 @@ const stary = (h) => (strata(h) ? `<span class="st"><s>${p1(h.baza)}</s> −${p1
 let ozdoby = true, wyb = null, M = null, tryb = "noc", proba = 0;
 
 // stosik monet w pikselach mapy: im większa nagroda, tym wyższy
-const STOS = [[2, 1, 0], [3, 2, 1], [4, 3, 2], [5, 4, 3], [6, 5, 4]], stopien = (n) => (n <= 100 ? 0 : n < 150 ? 1 : n < 200 ? 2 : n < 300 ? 3 : 4);
+const STOS = [[2, 1, 0], [3, 2, 1], [4, 3, 2], [5, 4, 3], [6, 5, 4]], stopien = (n) => (n <= 100 ? 0 : n < 200 ? 1 : n < 300 ? 2 : n < 450 ? 3 : 4);
 const kupka = (n) => { let r = ""; const w = STOS[stopien(n)], px = (x, y, s, c) => { r += `<rect x="${x}" y="${y}" width="${s}" height="1" fill="${c}"/>`; };
   [[6, 1], [0, 0], [11, 2]].forEach(([x, k]) => { for (let q = 0; q < w[[1, 0, 2][k]]; q++) { const y = 12 - q * 2 - (k === 1 ? 1 : 0); px(x, y, 6, "#8a5a0c"); px(x, y - 1, 6, q === w[[1, 0, 2][k]] - 1 ? "#fff0a0" : "#ffcf3a"); px(x + 4, y - 1, 2, "#e8a820"); } });
   return `<svg class="kup" style="aspect-ratio:${w[2] ? 17 : 12}/13" viewBox="0 0 ${w[2] ? 17 : 12} 13" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`; };
 const LAMPA = (on) => `<svg class="lam" viewBox="0 0 13 13" shape-rendering="crispEdges" aria-hidden="true">${on ? '<path d="M0 0h13v8H0z" fill="#ffde78" opacity=".28"/><path d="M2 1h9v5H2z" fill="#ffde78" opacity=".4"/>' : ""}<path d="M6 5h1v8H6z" fill="#8f94b0"/><path d="M4 12h5v1H4z" fill="#8f94b0"/><path d="M3 2h7v3H3z" fill="${on ? "#fffbe0" : "#474c6c"}"/></svg>`;
 // dwie linie: co dostaję za przejęcie i co potem
-const linie = (h, moja) => { const [on, kiedy] = zarabia(h); return `<div class="dwie"><div>${kupka(h.nag)}<span>${moja ? "Nagroda dla tego, kto Ci ją zabierze" : "Za przejęcie od razu"}<b class="mon"><span class="px">+${h.nag}</span> pkt</b></span></div><div class="${on ? "on" : ""}">${LAMPA(on)}<span>${moja ? "Zarabia Ci" : "Potem zarabia"} 100 pkt na godzinę<b>${kiedy}</b></span></div></div>`; };
+const linie = (h, moja) => { const [on, kiedy] = zarabia(h); return `<div class="dwie"><div>${kupka(h.nag)}<span>${moja ? "Nagroda dla tego, kto Ci ją zabierze" : "Za przejęcie od razu"}<b class="mon"><span class="px">+${h.nag}</span> pkt</b></span></div><div class="${on ? "on" : ""}">${LAMPA(on)}<span>${moja ? (on ? "Zarabia Ci" : "Zarobi Ci") : "Potem zarabia"} 100 pkt na godzinę<b>${kiedy}</b></span></div></div>`; };
 
 // --- główna gra: liderzy i ekran w grze ---
 const T4 = { Dziś: [["sasax", 1064.7], ["Unknown-X", 1057.8], ["osk4rr", 1050.4], ["Kupcia", 1041.4], ["hef", 1029.5], ["James_On", 1016.6], [JA, 1009.3], ["Kryste_Panie", 1005.2], ["Grzegorz_Braun", 996.3]],
@@ -108,7 +110,7 @@ function mapa() {
 }
 let bylyS = ""; const swiatla = () => { bylyS = S.map((h) => +swieci(h)).join(""); M.swiatla($("c4"), (id) => swieci(sk(id))); };
 function znak(h) { const b = document.querySelector(`.sk[data-id="${h.id}"]`); FAZA[h.id] ??= Math.random() * 36; b.style.setProperty("--k", KOL[h.kto]); b.style.setProperty("--od", `-${FAZA[h.id]}s`);
-  b.innerHTML = `<span class="flaga"><span class="kol">${av(h.kto)}<canvas class="pix"></canvas></span></span><span class="plus1 px">+1</span><span class="naz">${h.name}${kupka(h.nag)}<em>${h.nag}</em></span>${zarabia(h)[2] ? `<span class="gz">${zarabia(h)[2]}</span>` : ""}`; b.classList.toggle("swieci", swieci(h)); pikseluj(b.querySelector(".pix"), h.kto); b.classList.toggle("moja", h.kto === JA); b.setAttribute("aria-label", `${h.name} K${h.k}, ma ją ${h.kto}, nagroda za przejęcie ${h.nag}, zarabia ${zarabia(h)[1]}`); return b; }
+  b.innerHTML = `<span class="flaga"><span class="kol">${av(h.kto)}<canvas class="pix"></canvas></span></span><span class="plus1 px">+1</span><span class="bon">${kupka(h.nag)}+${h.nag}</span><span class="naz"><span>${h.name}<small>K${h.k}</small><em>${p1(metry(h, h.baza))} m</em></span><i>${zarabia(h)[2]}</i></span>`; b.classList.toggle("swieci", swieci(h)); pikseluj(b.querySelector(".pix"), h.kto); b.classList.toggle("moja", h.kto === JA); b.setAttribute("aria-label", `${h.name} K${h.k}, ma ją ${h.kto}, skok na ${p1(metry(h, h.baza))} m, nagroda za przejęcie ${h.nag}, zarabia ${zarabia(h)[1]}`); return b; }
 // wskazana skocznia (kliknięta albo najechana na pasku na żywo): reszta mapy ciemnieje, flaga pulsuje
 function wskaz(id) { document.querySelectorAll(".sk.wyb").forEach((x) => x.classList.remove("wyb")); const s = $("snop"); s.hidden = !id; if (!id) return; const p = M.poz[id]; s.style.setProperty("--x", p.x + 2 + "%"); s.style.setProperty("--y", (p.gora + p.dol) / 2 - 1 + "%"); document.querySelector(`.sk[data-id="${id}"]`).classList.add("wyb"); }
 $("map").onclick = (e) => { const b = e.target.closest(".sk"); b ? karta(b.dataset.id) : zamknijKarte(); };
@@ -118,7 +120,7 @@ function karta(id) {
   const mi = Math.max(1, Math.floor(h.godz * 60)), czas = h.godz < 1 ? `od ${mi} ${mi === 1 ? "minuty" : "minut"}` : h.godz < 24 ? `od ${gdz(Math.floor(h.godz))}` : `od ${Math.floor(h.godz / 24)} ${h.godz < 48 ? "dnia" : "dni"}${h.godz % 24 ? ` i ${gdz(h.godz % 24)}` : ""}`;
   k.style.setProperty("--k", KOL[h.kto]);
   k.innerHTML = `<button class="x" aria-label="Zamknij">✕</button><div class="gk"><h3 class="px">${h.name} <small>K${h.k}</small></h3><div class="wia" title="Wiatr ${h.pod ? "pod narty" : "w plecy"}, przez cały miesiąc taki sam"><canvas id="rek"></canvas><span><b><span class="px">${p1(h.wiatr)}</span> m/s</b>${h.pod ? "pod narty" : "w plecy"}</span></div></div>
-  <div class="wl"><canvas class="pix2"></canvas><span><b>${h.kto}</b>${czas}<br><span id="zar">${cal(zarobek(h))}</span> pkt zarobku</span></div>
+  <div class="wl"><canvas class="pix2"></canvas><span><b>${h.kto}</b>${czas}<br><span id="zar">${cal(zarobek(h))}</span> pkt zarobku, gdy świeciła</span></div>
   <div class="li2"><div><i>Odległość</i><b><span class="px">${p1(metry(h, h.baza))}</span> m</b></div><div><i>Punkty ${stary(h)}</i><b><span class="px">${p1(prog(h))}</span> pkt</b></div></div>
   <ol class="nast" aria-label="Kolejne miejsca na tej skoczni">${tabS(id).slice(1).map(([n, t], q) => `<li class="${n === JA ? "ja" : ""}"><span>${q + 2}.</span>${av(n)}<b>${n}</b><span class="n">${p1(t.m)} m</span><span class="n">${p1(t.p)} pkt</span></li>`).join("")}</ol>
   ${linie(h, moja)}
@@ -138,7 +140,7 @@ $("kar").onclick = (e) => { if (e.target.closest(".x")) zamknijKarte(); const s 
 const CZAPKA = `<svg class="czapka" viewBox="-1 -1 29 23" stroke="#5b1a22" stroke-width="1"><path d="M3 15C5 5 13 1 23 9l-2 2c-2-2-3-2-4-1l4 6z" fill="#d6283a"/><rect x="1" y="14" width="22" height="6" rx="3" fill="#fff"/><circle cx="23" cy="10" r="3.4" fill="#fff"/></svg>`;
 const kolej = () => Object.keys(PKT).sort((a, b) => PKT[b] - PKT[a]);
 function tabela(zm = {}) {
-  $("tz").innerHTML = kolej().map((n, i) => `<li data-n="${n}" style="--k:${KOL[n]}" class="${n === JA ? "ja" : ""} ${zm[n] > 0 ? "plus" : zm[n] < 0 ? "minus" : ""}"><span class="m">${i + 1}</span>${av(n)}${!i && ozdoby ? CZAPKA : ""}<span class="n">${n}<small>${skoczni(ile(n))}</small></span><span class="pk"><span>${cal(PKT[n])}</span><small class="${ileS(n) ? "" : "zero"}">+${ileS(n) * NA_H} na godz.</small></span>${kwad(SKOKI[n], $("tw").clientWidth - 28 - 68)}<i class="pas3"></i></li>`).join("");
+  $("tz").innerHTML = kolej().map((n, i) => `<li data-n="${n}" style="--k:${KOL[n]}" class="${n === JA ? "ja" : ""} ${zm[n] > 0 ? "plus" : zm[n] < 0 ? "minus" : ""}"><span class="m">${i + 1}</span>${av(n)}${!i && ozdoby ? CZAPKA : ""}<span class="n">${n}<small>${skoczni(ile(n))}</small>${BON[n] ? `<small class="bz" title="Bonusy za przejęcia zebrane dziś">${kupka(BON[n] / 2)}+${cal(BON[n])} dziś</small>` : ""}</span><span class="pk"><span>${cal(PKT[n])}</span><small class="${ileS(n) ? "" : "zero"}">+${ileS(n) * NA_H} na godz.</small></span>${kwad(SKOKI[n], $("tw").clientWidth - 28 - 68)}<i class="pas3"></i></li>`).join("");
   const moje = S.filter((h) => h.kto === JA), sl = moje.slice().sort((a, b) => b.godz - a.godz)[0];
   $("tw").innerHTML = `<h2>Twoje skoki dziś <span>zostało ${30 - SKOKI[JA]} z 30</span></h2>${kwad(SKOKI[JA], $("tw").clientWidth - 28)}${sl ? `<button class="uw" data-id="${sl.id}">${bier(sl)} zabierze Ci skok za ponad ${p1(prog(sl))}&nbsp;pkt</button>` : ""}`;
   $("lista").innerHTML = S.slice().reverse().map((h) => `<li><span>${h.name}<small>K${h.k}</small></span><span class="kto">${av(h.kto)}${h.kto}</span><span>${p1(prog(h))}</span><button data-id="${h.id}">Skacz</button></li>`).join("");
@@ -164,9 +166,9 @@ const fakt = () => { const [h, t] = FK[fk % FK.length]; $("cie").innerHTML = `<b
 $("cie").onmouseover = () => { if (!wyb) wskaz($("cie").firstChild.dataset.id); }; $("cie").onmouseleave = () => { if (!wyb) wskaz(null); }; $("cie").onclick = (e) => { const b = e.target.closest("button"); if (b) karta(b.dataset.id); };
 setInterval(() => { if (!$("cie").matches(":hover")) { fk++; fakt(); } }, 7000);
 function przejmij(id, kto, wynik) {
-  const h = sk(id), byl = h.kto; SKOKI[kto] = Math.min(30, kto === JA ? SKOKI[JA] : SKOKI[kto] + 1); Object.assign(h, { kto, dni: 0, baza: wynik, godz: byl === kto ? h.godz : 0 }, byl === kto ? {} : { godz: 0 });
+  const h = sk(id), byl = h.kto; SKOKI[kto] = Math.min(30, kto === JA ? SKOKI[JA] : SKOKI[kto] + 1); Object.assign(h, { kto, dni: 0, baza: wynik, wiek: 0, godz: byl === kto ? h.godz : 0 }, byl === kto ? {} : { godz: 0 });
   if (kto !== JA) wpisz(id, kto, wynik, metry(h, wynik)); fakty();
-  if (byl !== kto) { ZD.unshift([kto, byl, id, 0, h.nag]); PKT[kto] += h.nag; h.nag = 100; ZD.length = 6; pasek(true); }
+  if (byl !== kto) { ZD.unshift([kto, byl, id, 0, h.nag]); PKT[kto] += h.nag; BON[kto] += h.nag; h.nag = 100; ZD.length = 6; pasek(true); }
   if (byl !== kto) FAZA[id] = 0; kolory(); znak(h); const zm = byl === kto ? {} : { [kto]: 1, [byl]: -1 }; blysk(id, zm); return zm;
 }
 const blysk = (id, zm) => { const b = document.querySelector(`.sk[data-id="${id}"]`); b.classList.remove("zmiana"); void b.offsetWidth; b.classList.add("zmiana"); tabela(zm); };
@@ -179,11 +181,11 @@ function skok(id) {
   zamknijKarte(); $("okno").hidden = false; clearTimeout(czeka);
   g.innerHTML = `<div class="lot"><span class="nz px">${h.name} K${h.k}</span><div class="pd px"><span>${JA}</span><span>tu leci prawdziwy skok</span><span>skok ${SKOKI[JA]} z 30</span></div></div>`;
   czeka = setTimeout(() => {
-    const m = metry(h, w), kto0 = h.kto, bylo = h.baza, nag0 = h.nag; if (!ok && !moja) h.nag += 10; wpisz(id, JA, w, m);
+    const m = metry(h, w), kto0 = h.kto, bylo = h.baza, nag0 = h.nag; if (!ok && !moja) h.nag += DORZUT; wpisz(id, JA, w, m);
     const wyc = tabS(id).map(([n, t], q) => `<tr class="${n === JA ? "ja" : ""}"><td>${q + 1}.</td><td>${av(n)}${n}</td><td class="n">${p1(t.m)}<span class="dl"> m</span></td><td class="n">${p1(t.p)}</td><td class="n">${t.d}</td><td class="n">${t.l}</td></tr>`).join("");
     g.firstChild.classList.add("po"); g.querySelector(".pd").children[1].textContent = "";
     const kon = SKOKI[JA] >= 30, jesz = kon ? "" : `<button class="px ${ok ? "" : "gl"}" data-jesz="${id}">Jeszcze raz<small>skok ${SKOKI[JA] + 1} z 30</small></button>`;
-    g.firstChild.insertAdjacentHTML("beforeend", `<div class="wyn px ${ok ? "ok" : ""}"><h5>${ok ? (moja ? "Wynik poprawiony!" : "Skocznia jest Twoja!") : `Zabrakło ${p1(cel - w)} punktu`}</h5><div class="dw"><span>Twój skok<b>${p1(w)} <small>pkt</small></b><u>${p1(m)} m</u></span><span>${moja ? "Twój najlepszy" : "Do pobicia"} ${stary(h)}<b>${p1(cel)} <small>pkt</small></b><u>${p1(metry(h, bylo))} m${moja ? "" : ` · ${kto0}`}</u></span></div>${moja ? "" : ok ? `<div class="nagw zdob">${kupka(nag0)}<span><b>+${nag0}</b> za przejęcie</span></div><p class="ptm">${LAMPA(swieci(h))}<span>${swieci(h) ? "Zarabia" : "Zarobi"} Ci 100 na godzinę, ${zarabia(h)[1]}</span></p>` : `<div class="nagw">${kupka(h.nag)}<span>Nagroda rośnie do <b>${h.nag}</b></span></div>`}<table><thead><tr><th>#</th><th>Gracz</th><th class="n"><span class="dl">Odległość</span><span class="kr">Metry</span></th><th class="n">Punkty</th><th class="n"><span class="dl">Skoki dziś</span><span class="kr">Dziś</span></th><th class="n"><span class="dl">Łącznie</span><span class="kr">Razem</span></th></tr></thead><tbody>${wyc}</tbody></table><div class="pr">${jesz}<button class="px ${ok || kon ? "gl" : ""}" data-wroc>Wróć na mapę${kon ? "<small>30 z 30 skoków</small>" : ""}</button></div></div>`);
+    g.firstChild.insertAdjacentHTML("beforeend", `<div class="wyn px ${ok ? "ok" : ""}"><h5>${ok ? (moja ? "Wynik poprawiony!" : "Skocznia jest Twoja!") : `Zabrakło ${p1(cel - w)} punktu`}</h5><div class="dw"><span>Twój skok<b>${p1(w)} <small>pkt</small></b><u>${p1(m)} m</u></span><span>${moja ? "Twój najlepszy" : "Do pobicia"} ${stary(h)}<b>${p1(cel)} <small>pkt</small></b><u>${p1(metry(h, bylo))} m${moja ? "" : ` · ${kto0}`}</u></span></div>${moja ? "" : ok ? `<div class="nagw zdob">${kupka(nag0)}<span><b>+${nag0}</b> za przejęcie</span></div><p class="ptm">${LAMPA(swieci(h))}<span>${swieci(h) ? `Zarabia Ci 100 na godzinę, dziś do ${od(h) + 4}:00` : `Zarobi Ci 100 na godzinę, ${zarabia(h)[1]}`}</span></p>` : `<div class="nagw">${kupka(h.nag)}<span>Nagroda za przejęcie rośnie do <b>${h.nag}</b></span></div>`}<table><thead><tr><th>#</th><th>Gracz</th><th class="n"><span class="dl">Odległość</span><span class="kr">Metry</span></th><th class="n">Punkty</th><th class="n"><span class="dl">Skoki dziś</span><span class="kr">Dziś</span></th><th class="n"><span class="dl">Łącznie</span><span class="kr">Razem</span></th></tr></thead><tbody>${wyc}</tbody></table><div class="pr">${jesz}<button class="px ${ok || kon ? "gl" : ""}" data-wroc>Wróć na mapę${kon ? "<small>30 z 30 skoków</small>" : ""}</button></div></div>`);
     if (ok && !moja) monety(g.querySelector(".wyn"), nag0); else znak(h); tabela(); if (ok) zdobyte = [id, { ...zdobyte?.[1], ...przejmij(id, JA, w) }];
   }, 1500);
 }
@@ -224,8 +226,8 @@ const SCEN = [["own-22", "hef"], ["own-31", "sasax"], ["own-14", "Kupcia"], ["ow
 function udaj() { for (let q = 0; q < SCEN.length; q++) { const [id, kto] = SCEN[nr++ % SCEN.length], h = sk(id); if (h.kto === kto || h.kto === JA) continue; przejmij(id, kto, prog(h) + 1.7); return; } }
 // zasady pod mapą i zmiana godziny w makiecie
 const odswiez = () => { swiatla(); S.forEach(znak); tabela(); pasek(); };
-$("zas").innerHTML = [[kupka(130), "<b>Przejmij skocznię, dostaniesz nagrodę</b> od razu, co najmniej 100 punktów."], [kupka(300), "<b>Każdy nieudany skok</b> podnosi nagrodę o 10."], [LAMPA(1), "<b>Zapalone światła</b> znaczą, że skocznia zarabia właścicielowi 100 punktów na godzinę. Każda świeci 4 godziny dziennie."], ['<svg class="lam" viewBox="0 0 13 13" shape-rendering="crispEdges"><path d="M5 1h3v6h3v1h-1v1H9v1H8v1H7v1H6v-1H5v-1H4V9H3V8H2V7h3z" fill="#ff8b7a"/></svg>', "<b>Wynik do pobicia powoli słabnie</b>, więc każdą skocznię da się odebrać."]].map(([i, t]) => `<li>${i}<span>${t}</span></li>`).join("");
-document.querySelectorAll("[data-g]").forEach((b) => (b.onclick = () => { baza0 = +b.dataset.g; start0 = performance.now(); document.querySelectorAll("[data-g]").forEach((x) => x.classList.toggle("on", x === b)); const w = wyb; odswiez(); if (w) karta(w); }));
+$("zas").innerHTML = [[kupka(130), "<b>Przejmij skocznię, dostaniesz nagrodę</b> od razu, co najmniej 100 punktów."], [kupka(300), `<b>Każdy nieudany skok</b> podnosi nagrodę o ${DORZUT}.`], [LAMPA(1), "<b>Zapalone światła</b> znaczą, że skocznia zarabia właścicielowi 100 punktów na godzinę. Każda świeci 4 godziny dziennie, codziennie o innej porze. W nocy nie świeci żadna."], ['<svg class="lam" viewBox="0 0 13 13" shape-rendering="crispEdges"><path d="M5 1h3v6h3v1h-1v1H9v1H8v1H7v1H6v-1H5v-1H4V9H3V8H2V7h3z" fill="#ff8b7a"/></svg>', "<b>Wynik do pobicia powoli słabnie</b>, więc każdą skocznię da się odebrać."]].map(([i, t]) => `<li>${i}<span>${t}</span></li>`).join("");
+document.querySelectorAll("[data-g]").forEach((b) => (b.onclick = () => { baza0 = +b.dataset.g % 1440; doba = +b.dataset.g >= 1440 ? 1 : 0; start0 = performance.now(); document.querySelectorAll("[data-g]").forEach((x) => x.classList.toggle("on", x === b)); const w = wyb; odswiez(); if (w) karta(w); }));
 $("pokaz").onclick = () => { zamknijKarte(); udaj(); };
 if (!location.hash.includes("stop")) setInterval(() => { if ($("okno").hidden && !wyb && !document.hidden) udaj(); }, 25000);
 
