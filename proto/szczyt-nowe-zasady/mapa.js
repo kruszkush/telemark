@@ -7,13 +7,13 @@ const MAPA = (() => {
   const POZ_SZER = {
     "own-35": [0.535, 0.05], "own-34": [0.335, 0.13], "own-33": [0.74, 0.12], "own-32": [0.125, 0.2], "own-31": [0.915, 0.215],
     "own-30": [0.555, 0.255], "own-29": [0.245, 0.325], "own-28": [0.745, 0.33],
-    "own-27": [0.082, 0.45], "own-26": [0.41, 0.42], "own-25": [0.9, 0.475], "own-24": [0.585, 0.485], "own-23": [0.245, 0.545],
-    "own-22": [0.745, 0.6], "own-21": [0.425, 0.62], "own-20": [0.115, 0.675],
-    "own-19": [0.9, 0.735], "own-3": [0.574, 0.714], "own-18": [0.295, 0.785], "own-17": [0.768, 0.83], "own-16": [0.43, 0.845],
-    "own-15": [0.165, 0.885], "own-14": [0.632, 0.898],
+    "own-27": [0.082, 0.45], "own-26": [0.41, 0.408], "own-25": [0.9, 0.475], "own-24": [0.585, 0.473], "own-23": [0.245, 0.545],
+    "own-22": [0.745, 0.6], "own-21": [0.422, 0.622], "own-20": [0.11, 0.678],
+    "own-19": [0.9, 0.735], "own-3": [0.573, 0.678], "own-18": [0.287, 0.768], "own-17": [0.768, 0.832], "own-16": [0.44, 0.868],
+    "own-15": [0.152, 0.883], "own-14": [0.63, 0.8835],
   };
   // telefon: [lewo–prawo, wysokość na obrazku w pikselach mapy]; pod skocznią są trzy linie opisu, więc rzędy są coraz niższe ku dołowi (małe skocznie), a środkowa kolumna przesunięta, żeby flagi i nazwy na siebie nie wchodziły
-  const kolumna = (u, y, ids) => ids.map((n, i) => ["own-" + n, [u, y + i * 66 - i * (i - 1) * 0.9]]);
+  const kolumna = (u, y, ids) => ids.map((n, i) => ["own-" + n, [u, y + i * 74 - i * (i - 1) * 0.9]]);
   const EKR_PION = Object.fromEntries([...kolumna(0.17, 72, [34, 32, 29, 27, 23, 20, 18, 15]), ...kolumna(0.5, 52, [35, 30, 26, 24, 21, 3, 16, 14]), ...kolumna(0.825, 72, [33, 31, 28, 25, 22, 19, 17])]);
   const PAL = {
     noc: { ramp: [[22, 27, 58], [30, 36, 74], [38, 46, 90], [47, 56, 106], [58, 68, 122], [74, 86, 142], [98, 112, 168]], niebo: [[4, 6, 24], [22, 28, 70]],
@@ -60,8 +60,8 @@ const MAPA = (() => {
   const obraz = (put, x, y, w) => w.forEach((l, r) => [...l].forEach((z, i) => FARBY[z] && put(x - (l.length >> 1) + i, y - w.length + 1 + r, FARBY[z])));
   // su, sv: ile razy układ jest węższy i wyższy od szerokiego (żeby góry, plamy i odstępy miały tę samą wielkość w pikselach)
   const UKLADY = {
-    szeroki: { W: 464, H: 382, Y0: 96, Y1: 384, su: 1, sv: 1.19, szczyty: [[0.487, 0.235, 64], [0.17, 0.2, 34], [0.86, 0.22, 40]], POZ: POZ_SZER, OZDOBY: [{ u: 0.345, v: 0.955, t: "balwan" }, { u: 0.915, v: 0.925, t: "chatka" }, { u: 0.862, v: 0.965, t: "choinka" }, { u: 0.655, v: 0.36, t: "balwan" }] },
-    pionowy: { W: 185, H: 530, Y0: 68, Y1: 532, su: 185 / 464, sv: 464 / 242, szczyty: [[0.47, 0.42, 46], [0.08, 0.36, 22], [0.94, 0.36, 24]], EKR: EKR_PION, OZDOBY: [{ u: 0.36, v: 0.965, t: "balwan" }, { u: 0.88, v: 0.965, t: "chatka" }, { u: 0.73, v: 0.968, t: "choinka" }] },
+    szeroki: { W: 464, H: 414, Y0: 96, Y1: 416, su: 1, sv: 1.29, szczyty: [[0.487, 0.235, 64], [0.17, 0.2, 34], [0.86, 0.22, 40]], POZ: POZ_SZER, OZDOBY: [{ u: 0.345, v: 0.955, t: "balwan" }, { u: 0.915, v: 0.925, t: "chatka" }, { u: 0.862, v: 0.965, t: "choinka" }, { u: 0.655, v: 0.36, t: "balwan" }] },
+    pionowy: { W: 185, H: 594, Y0: 68, Y1: 596, su: 185 / 464, sv: 520 / 242, szczyty: [[0.47, 0.42, 46], [0.08, 0.36, 22], [0.94, 0.36, 24]], EKR: EKR_PION, OZDOBY: [{ u: 0.36, v: 0.965, t: "balwan" }, { u: 0.88, v: 0.965, t: "chatka" }, { u: 0.73, v: 0.968, t: "choinka" }] },
   };
   function swierk(put, x, y, n, P) { for (let r = 0; r < n; r++) { const s = Math.floor((r % 3 + r / 2.2) / 1.5); for (let q = -s; q <= s; q++) put(x + q, y - n + r, P.drzewo[q < 0 ? 1 : 0]); } put(x, y, P.slup); }
 
@@ -110,9 +110,9 @@ const MAPA = (() => {
       plotno.width = W; plotno.height = H; const sg = plotno.getContext("2d"), o = sg.createImageData(W, H), B = o.data;
       const p = (x, y, c, a) => { if (x < 0 || y < 0 || x >= W || y >= H) return; const i = (y * W + x) * 4; if (B[i + 3] >= a && a < 255) return; B[i] = c[0]; B[i + 1] = c[1]; B[i + 2] = c[2]; B[i + 3] = a; };
       const on = h.map((q) => swieci(q.id));
-      for (let i = 0; i < bryla.length; i++) if (bryla[i] >= 0 && !on[bryla[i]]) p(i % W, Math.floor(i / W), [8, 11, 40], 122);
+      for (let i = 0; i < bryla.length; i++) if (bryla[i] >= 0 && !on[bryla[i]]) p(i % W, Math.floor(i / W), [8, 11, 40], 150);
       h.forEach((q, n) => { if (!on[n]) return;
-        for (const [x, y] of lampy[n]) for (let b = -17; b <= 17; b++) for (let a = -17; a <= 17; a++) { const d = Math.hypot(a, b * 1.15), m = d < 5 ? 150 : d < 9 ? 100 : d < 13 ? 62 : d < 17 ? 30 : 0; if (!m) continue; const X = x + a, Y = y - 5 + b; if (X >= 0 && X < W && Y >= 0 && Y < H) p(X, Y, [255, 222, 120], bryla[Y * W + X] === n ? Math.round(m * 0.35) : m); }
+        for (const [x, y] of lampy[n]) for (let b = -24; b <= 24; b++) for (let a = -24; a <= 24; a++) { const d = Math.hypot(a, b * 1.15), m = d < 5 ? 190 : d < 9 ? 135 : d < 14 ? 88 : d < 19 ? 50 : d < 24 ? 24 : 0; if (!m) continue; const X = x + a, Y = y - 5 + b; if (X >= 0 && X < W && Y >= 0 && Y < H) p(X, Y, [255, 222, 120], bryla[Y * W + X] === n ? Math.round(m * 0.35) : m); }
         for (const [x, y] of lampy[n]) { for (let k = 2; k < 7; k++) p(x, y - k, [150, 150, 160], 255); for (let k = -1; k <= 1; k++) { p(x + k, y - 7, [255, 255, 240], 255); p(x + k, y - 8, [255, 244, 180], 255); } }
       });
       sg.putImageData(o, 0, 0);
@@ -137,5 +137,5 @@ const MAPA = (() => {
       g.globalAlpha = 0.85; for (const f of pl) p((f.x + Math.sin(t * 0.7 + f.f) * 5 + t * 3) % W, (f.y + t * f.v) % H, f.d, f.d, "#f4f6fc"); g.globalAlpha = 1;
     };
   }
-  return { rysuj, ruch };
+  return { rysuj, ruch, skocznia };
 })();

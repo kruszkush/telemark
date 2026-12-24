@@ -299,7 +299,7 @@ aside{position:sticky;top:16px}
 /* mapa i tabela */
 .gram{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:stretch;margin-bottom:16px}
 .ram{position:relative;border-radius:14px;overflow:hidden;background:#0a0c28}
-.map{position:relative;aspect-ratio:464/382;width:100%}
+.map{position:relative;aspect-ratio:464/414;width:100%}
 .map canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block}
 .tyt{position:absolute;left:18px;top:12px;pointer-events:none;color:#fff;z-index:3;text-shadow:2px 2px 0 #000}
 .tyt b{display:block;font-size:24px;line-height:1.15;color:#f5e050;font-weight:400}.tyt span{font-size:14px}
@@ -413,11 +413,16 @@ details.card summary{cursor:pointer;font-weight:700;font-size:15px}details .rec 
 .wyn table{width:100%;font-size:15px;margin:0 0 16px;text-align:left}.wyn th{color:#a0a8c0;font-size:12px}.wyn th,.wyn td{border-color:#2a3a6c;padding:6px 5px;font-weight:400;white-space:nowrap}.wyn td{color:#fff}.wyn .rav{background-color:#2a3768;color:#c8cce0}
 .wyn .pr{display:flex;gap:2px;margin:0 -24px}.wyn .pr button{flex:1}
 /* nowe zasady: monety, światła, dwie linie na karcie */
-.kup{width:auto;height:26px;flex:none;display:inline-block}.lam{width:26px;height:26px;flex:none}
-.sk .naz{text-align:center;padding:1px 6px 2px}.sk .naz>span{display:block}.sk .naz i{display:block;font-style:normal;font-size:11.5px;font-weight:500;color:#aeb5d6;line-height:1.2;font-variant-numeric:tabular-nums}
-.sk.swieci .naz i{color:#ffe27a;font-weight:700}.sk.moja .naz i,.sk.wyb .naz i{color:#3c4068!important}
-.tz .bz{grid-column:3/-1;display:flex;align-items:center;gap:5px;white-space:nowrap;font-size:12px;color:var(--mute)}.bz span{display:flex;align-items:center;gap:4px;color:#ffd84d;font-weight:600}.bz .gd{color:#fff3c0}.bz .gd b{font-weight:600}.bz .ra{color:#fff;font-weight:700}.ikony[hidden]{display:none}.ikony:not([hidden]){display:flex;flex-wrap:wrap;gap:2px 14px;font-size:12px;color:var(--mute);margin:4px 0 6px}.ikony span{display:flex;align-items:center;gap:5px}.ikony .kup{height:13px}.ikony .lam{width:14px;height:14px}.bz .kup{height:13px}.bz .lam{width:14px;height:14px}
-.cie{align-items:stretch}.pol{display:flex;align-items:center;flex:1 1 0;min-width:0}.pol #cie{min-width:0;overflow:hidden}.pol #cie button{white-space:nowrap}.dop{border-left:2px dashed var(--line)}.dop .l{color:#ffd84d;gap:6px}.dop .kup{height:13px}
+.kup{width:auto;height:26px;flex:none;display:inline-block}.zeg{width:26px;height:26px;flex:none}.ptm .zeg{width:26px;height:26px}
+.sk .naz{text-align:center;padding:1px 6px 2px}.sk .naz>span{display:block}.sk .czas{display:block;width:max-content;margin:1px auto 0;font-style:normal;font-size:11px;line-height:14px;font-weight:500;color:#a6adce;font-variant-numeric:tabular-nums}.sk .czas b{font-weight:600}.sk .czas small{font-size:inherit!important;opacity:1;margin:0;font-weight:inherit}
+.sk.moja .czas.z3,.sk.wyb .czas.z3{color:#3c4068}
+.sk .czas:not(.z3){position:relative;border-radius:3px;background:#05060f;padding:1px 7px 2px;margin:2px auto 3px}.sk .czas:not(.z3) small{display:block;line-height:11px;font-size:10px!important}.sk .czas:not(.z3) b{display:block;line-height:14px;font-size:13px}
+.sk .czas.z2{color:#cfd8ff;box-shadow:0 0 0 1px #5f6ea6}.sk .czas.z1{color:#ffb545;box-shadow:0 0 0 1px #c07c22}
+.sk .czas.z0{padding-bottom:5px;color:#ffe34d;box-shadow:0 0 0 1px #ffd84d,0 0 12px rgba(255,210,70,.75)}.sk .czas.z0 b{font:400 16px/15px "Telemark Polish","Silkscreen",monospace}.sk .czas.z0::after{content:"";position:absolute;left:3px;bottom:2px;height:2px;width:calc(var(--w)*.96);background:#ffd84d}
+.sk:not(.swieci):not(.wyb):not(:hover) .kol{filter:brightness(.68) saturate(.8)}.sk.swieci{z-index:3}
+
+.tz .bz{grid-column:3/-1;display:flex;align-items:center;gap:5px;white-space:nowrap;font-size:12px;color:var(--mute)}.bz span{display:flex;align-items:center;gap:4px;color:#ffd84d;font-weight:600}.bz .gd{color:#c9c6bb;font-weight:600}.biegnie{color:#5fe08a!important;font-variant-numeric:tabular-nums}.bz .biegnie{font-size:13.5px;font-weight:700}.bz .ra{color:#fff;font-weight:700}.bz .kup{height:13px}
+.cie{align-items:stretch}.pol{display:flex;align-items:center;flex:1 1 0;min-width:0}.pol #cie{min-width:0;overflow:hidden}.pol #cie button{white-space:nowrap}.cek{flex:0 0 562px;border-left:2px dashed var(--line)}.cek .l{width:auto}.dop .l{color:#ffd84d;gap:6px}.dop .kup{height:13px}
 .dop .w{display:flex;flex:1;min-width:0;overflow:hidden;-webkit-mask:linear-gradient(90deg,#000 88%,transparent)}.dop .w button{flex:none;white-space:nowrap;animation:none}.dop .w button.nowy{animation:wjazd .6s ease-out,tlo 5s}.dop small{color:var(--mute);margin-right:8px;font-size:12.5px;font-variant-numeric:tabular-nums}.dop small.jest{margin:0 0 0 8px}.dop em{font-style:normal;font-weight:700;color:#ffd84d}.dop .rav{width:18px;height:18px;margin:0 5px 0 0;vertical-align:-4px}
 .dwie u{display:block;text-decoration:none;font-size:12.5px;color:#d8c98e}.dwie .kd{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:12.5px;margin-top:2px}.dwie .kd span{color:#fff;white-space:nowrap}.dwie .kd .rav{width:16px;height:16px;margin:0 4px 0 0;vertical-align:-3px;font-size:9px}
 /* monety wpadające na stosik */
@@ -428,13 +433,15 @@ details.card summary{cursor:pointer;font-weight:700;font-size:15px}details .rec 
 .stos{position:relative;flex:none}.stos i{left:24px;bottom:24px;width:24px;height:8px;background:linear-gradient(#fff0a0 0 4px,#a8700c 4px)}.stos i:nth-of-type(2){left:4px}.stos i:nth-of-type(3){left:42px}
 .nagw small{display:block;font-size:13px;line-height:1.5;color:#c9b676}.nagw small b{font-size:20px}.nagw.dorz .kup{animation:none}.nagw .hopn{display:inline-block;animation:rosnie .7s ease-out}.tz li .n{white-space:normal}
 .sk .bon{position:absolute;left:-4px;bottom:3px;display:flex;align-items:flex-end;gap:4px;font-size:13px;font-weight:700;line-height:1.1;color:#ffd84d;text-shadow:0 0 3px #000,1px 1px 0 #000,-1px 0 0 #000;font-variant-numeric:tabular-nums;white-space:nowrap;z-index:2}
-.sk:not(.swieci) .kol,.sk.wyb:not(.swieci) .flaga .kol{background:color-mix(in srgb,var(--k) 55%,#05071c);animation:none}.sk:not(.swieci) .plus1{display:none}
+.sk:not(.swieci) .kol,.sk.wyb:not(.swieci) .flaga .kol{background:color-mix(in srgb,var(--k) 55%,#05071c);animation:none}.sk:not(.swieci) .plus1,.sk:not(.swieci) .plus01{display:none}.sk .plus1{color:#7dff9f;font-size:22px;width:34px;margin-left:-17px;z-index:5}
+/* 100 na godzinę = 0,1 punktu co 3,6 s; dziesiąte wyskoczenie to pełne +1 */
+.sk .plus01{position:absolute;left:74%;bottom:calc(56% + 40px);margin-left:-26px;width:52px;text-align:center;font-size:17px;line-height:1;color:#7dff9f;text-shadow:0 0 3px #000,1px 1px 0 #000,-1px 0 0 #000;opacity:0;pointer-events:none;z-index:4;animation:kap 3.6s linear infinite;animation-delay:calc(var(--od) - 1.8s)}@keyframes kap{0%{opacity:0;transform:translateY(8px) scale(.6)}6%{opacity:1;transform:translateY(0) scale(1.25)}12%{transform:translateY(-3px) scale(1)}38%{opacity:1}56%,100%{opacity:0;transform:translateY(-24px)}}@media (prefers-reduced-motion:reduce){.plus01{display:none}}
 .sk.zmiana .kol{animation:zmiana 1.5s ease-out!important}
-.dwie{margin:0 -16px;border-top:2px solid #2a3a6c;background:#0c1430}.dwie>div{display:flex;align-items:center;gap:12px;padding:8px 16px;color:#a0a8c0}.dwie>div+div{border-top:1px solid #22305e}.dwie .kup,.dwie .lam{width:51px;height:39px}
+.dwie{margin:0 -16px;border-top:2px solid #2a3a6c;background:#0c1430}.dwie>div{display:flex;align-items:center;gap:12px;padding:8px 16px;color:#a0a8c0}.dwie>div+div{border-top:1px solid #22305e}.dwie .kup,.dwie .zeg{width:51px;height:39px}
 .dwie b{display:block;font-size:15px;line-height:1.35;font-weight:600;color:#fff}.dwie .mon{color:#ffd84d}.dwie .mon .px{font-size:22px;line-height:26px}.dwie .on b{color:#ffe9a0}
 .zywo em{font-style:normal;font-weight:600;margin-left:8px;color:#ffd84d}.zywo .kup{height:13px;margin-right:4px;vertical-align:-1px}.tz .pk small{color:#5fc983}
 .tz .pk small.zero{color:var(--mute)!important}
-.zas{list-style:none;margin:0;padding:12px 18px;display:grid;grid-template-columns:1fr 1fr;gap:8px 22px;background:#0c1430;color:#c8cce0;font-size:13.5px;line-height:1.4}.zas li{display:flex;gap:10px;align-items:center}.zas b{color:#fff}.zas .kup,.zas .lam{width:39px;height:30px}
+.zas{list-style:none;margin:0;padding:12px 18px;display:grid;grid-template-columns:1fr 1fr;gap:8px 22px;background:#0c1430;color:#c8cce0;font-size:13.5px;line-height:1.4}.zas li{display:flex;gap:10px;align-items:center}.zas b{color:#fff}.zas .kup,.zas .lam{width:39px;height:30px;flex:none}.zas .obr{width:39px;height:30px;flex:none;image-rendering:pixelated}
 .nagw{display:flex;align-items:center;justify-content:center;gap:16px;margin:0 -24px 14px;padding:11px 24px;background:#1a1606;border:solid #5a4510;border-width:2px 0;color:#f0dfa8;font-size:18px}.nagw b{font-weight:400;font-size:26px;color:#ffd84d}.nagw .kup{height:52px}
 .nagw .kup{animation:pod .5s steps(4)}@keyframes pod{0%{transform:translateY(-14px)}60%{transform:translateY(3px)}}.nagw.zdob b{font-size:36px}.zdob+.ptm{margin-top:-4px}
 .ptm{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 12px;font-size:14px;color:#c8cce0}
@@ -457,11 +464,11 @@ details.card summary{cursor:pointer;font-weight:700;font-size:15px}details .rec 
  .kk{display:none}.zak{gap:0}.zak button{font-size:13px;padding:6px 8px}.wyn{padding:0 12px}.wyn h5,.wyn .pr{margin-left:-12px;margin-right:-12px}.dl{display:none}.kr{display:inline}.wyn table{font-size:11.5px}.wyn th{font-size:9.5px}.wyn th,.wyn td{padding:5px 2px}.wyn .rav{width:18px;height:18px;margin-right:4px}.wyn .pr button{font-size:15px;flex-direction:column;gap:0}.wyn .pr small{font-size:11px}.wyn h5{font-size:22px}.lot .pd{font-size:14px}
 }
 @media (max-width:700px){ /* telefon: pionowa mapa, cała szerokość naraz */
- .map{aspect-ratio:185/530}.tyt{position:static;padding:10px 14px}.tyt b{font-size:20px}
+ .map{aspect-ratio:185/594}.tyt{position:static;padding:10px 14px}.tyt b{font-size:20px}
  .flagi .kol{left:-18px;bottom:11px;width:36px;height:36px}.flagi .kol{clip-path:polygon(2px 0,34px 0,34px 2px,36px 2px,36px 34px,34px 34px,34px 36px,2px 36px,2px 34px,0 34px,0 2px,2px 2px)}.flagi .kol .pix{width:30px;height:30px}.flagi .flaga::before{height:13px}.flagi .plus1{bottom:calc(100% - var(--fy) + 46px)}
- .sk .naz{font-size:11px;padding:0 4px}.sk .naz small{font-size:10px}.sk .naz em{margin:0;display:block}.sk .naz i{font-size:10.5px}.snop{background:radial-gradient(circle 90px at var(--x) var(--y),transparent 55%,rgba(3,5,22,.62))}
+ .sk .naz{font-size:11px;padding:0 4px}.sk .naz small{font-size:10px}.sk .naz em{margin:0;display:block}.sk .plus01{font-size:14px;bottom:calc(56% + 30px)}.sk .czas.z0 b{font-size:15px}.sk .czas.z3{font-size:10.5px}.snop{background:radial-gradient(circle 90px at var(--x) var(--y),transparent 55%,rgba(3,5,22,.62))}
  .kar .nast{max-height:62px}.kar .wl{margin:9px 0}.sk .bon{font-size:12px;left:-6px;bottom:1px;gap:2px}.sk .bon .kup{height:20px}
- .cie{flex-direction:column}.dop{border-left:0;border-top:2px dashed var(--line);min-height:34px}.pol #cie button{white-space:normal}.nagw small{font-size:11px}.nagw small b{font-size:16px!important}
+ .cie{flex-direction:column}.dop{min-height:34px}.cek{flex:none;border-left:0;border-top:2px dashed var(--line)}.cek .l{width:118px}.pol #cie button{white-space:normal}.nagw small{font-size:11px}.nagw small b{font-size:16px!important}
  .zas{grid-template-columns:1fr}.nagw{margin:0 -12px 12px;font-size:14px;gap:10px;padding:8px 10px}.nagw b{font-size:21px}.nagw .kup{height:39px}.ptm{font-size:11.5px}
 }
 </style></head><body>
@@ -521,9 +528,9 @@ details.card summary{cursor:pointer;font-weight:700;font-size:15px}details .rec 
 <div class="str">
 <header class="top"><h1>Telemark — d2jsp Polska</h1><p class="sub">Skoki narciarskie forum</p></header>
 <section class="sd"><div class="pas"><div><div class="t">Skocznie dnia</div><div class="hs">Wrzosowa<small>K70</small> · Lodowa<small>K100</small> · Smrekowa<small>K200</small></div></div><div class="kiedy">nowe skocznie za 5 h 12 min</div><button class="playbtn" id="zagraj">ZAGRAJ</button></div><div class="lid" id="lid"></div></section>
-<div class="zyb"><div class="zywo"><span class="l"><i></i>NA ŻYWO</span><div class="w" id="zywo"></div></div><div class="cie"><div class="pol"><span class="l">CIEKAWOSTKI</span><div id="cie"></div></div><div class="pol dop"><span class="l"><svg class="kup" viewBox="0 0 12 13" shape-rendering="crispEdges"><path d="M0 11h6v1H0zM6 7h6v1H6zM6 9h6v1H6zM6 11h6v1H6z" fill="#ffcf3a"/><path d="M0 12h6v1H0zM6 8h6v1H6zM6 10h6v1H6zM6 12h6v1H6z" fill="#8a5a0c"/></svg>DORZUCILI</span><div class="w" id="pula"></div></div></div></div>
+<div class="zyb"><div class="zywo"><span class="l"><i></i>NA ŻYWO</span><div class="w" id="zywo"></div></div><div class="cie"><div class="pol dop"><span class="l"><svg class="kup" viewBox="0 0 12 13" shape-rendering="crispEdges"><path d="M0 11h6v1H0zM6 7h6v1H6zM6 9h6v1H6zM6 11h6v1H6z" fill="#ffcf3a"/><path d="M0 12h6v1H0zM6 8h6v1H6zM6 10h6v1H6zM6 12h6v1H6z" fill="#8a5a0c"/></svg>DORZUCILI</span><div class="w" id="pula"></div></div><div class="pol cek"><span class="l">CIEKAWOSTKI</span><div id="cie"></div></div></div></div>
 <section class="gram"><div class="ram"><div class="tyt px"><b>Szczytowanie miesiąca</b><span>Luty · koniec za 12 dni</span></div><div class="map" id="map"><canvas id="c1"></canvas><canvas id="c2"></canvas><canvas id="c4"></canvas><canvas id="c3"></canvas><div class="snop" id="snop" hidden></div></div><ul class="zas" id="zas"></ul><div class="kar" id="kar" hidden></div></div>
-<div class="obok"><div class="card tz"><h2 class="mies"><span id="tzT">Kto wygrywa w lutym</span><span><button id="mPop" aria-label="Poprzedni miesiąc" title="Poprzedni miesiąc">‹</button><button id="mNas" aria-label="Następny miesiąc" title="Następny miesiąc" disabled>›</button></span></h2><p class="nagr" id="nagr"></p><p class="ikony" id="ikony"></p><ol id="tz"></ol><ol id="tzS" hidden></ol></div><div class="card tw" id="tw"></div></div></section>
+<div class="obok"><div class="card tz"><h2 class="mies"><span id="tzT">Kto wygrywa w lutym</span><span><button id="mPop" aria-label="Poprzedni miesiąc" title="Poprzedni miesiąc">‹</button><button id="mNas" aria-label="Następny miesiąc" title="Następny miesiąc" disabled>›</button></span></h2><p class="nagr" id="nagr"></p><ol id="tz"></ol><ol id="tzS" hidden></ol></div><div class="card tw" id="tw"></div></div></section>
 <details class="card lista"><summary>Lista wszystkich skoczni</summary><ul id="lista"></ul></details>
 <div class="card" id="cupCard"><div class="head"><h2>Tabela pucharów</h2></div><table id="cupTab"></table></div>
 <div class="dol"><div class="card" id="histCard"><div class="head"><h2>Historia mistrzów</h2></div><div id="hist"></div></div><div class="card"><div class="head"><h2>Za co są puchary</h2></div><ul class="leg" id="leg"></ul></div></div>
@@ -539,13 +546,13 @@ const MAPA = (() => {
   const POZ_SZER = {
     "own-35": [0.535, 0.05], "own-34": [0.335, 0.13], "own-33": [0.74, 0.12], "own-32": [0.125, 0.2], "own-31": [0.915, 0.215],
     "own-30": [0.555, 0.255], "own-29": [0.245, 0.325], "own-28": [0.745, 0.33],
-    "own-27": [0.082, 0.45], "own-26": [0.41, 0.42], "own-25": [0.9, 0.475], "own-24": [0.585, 0.485], "own-23": [0.245, 0.545],
-    "own-22": [0.745, 0.6], "own-21": [0.425, 0.62], "own-20": [0.115, 0.675],
-    "own-19": [0.9, 0.735], "own-3": [0.574, 0.714], "own-18": [0.295, 0.785], "own-17": [0.768, 0.83], "own-16": [0.43, 0.845],
-    "own-15": [0.165, 0.885], "own-14": [0.632, 0.898],
+    "own-27": [0.082, 0.45], "own-26": [0.41, 0.408], "own-25": [0.9, 0.475], "own-24": [0.585, 0.473], "own-23": [0.245, 0.545],
+    "own-22": [0.745, 0.6], "own-21": [0.422, 0.622], "own-20": [0.11, 0.678],
+    "own-19": [0.9, 0.735], "own-3": [0.573, 0.678], "own-18": [0.287, 0.768], "own-17": [0.768, 0.832], "own-16": [0.44, 0.868],
+    "own-15": [0.152, 0.883], "own-14": [0.63, 0.8835],
   };
   // telefon: [lewo–prawo, wysokość na obrazku w pikselach mapy]; pod skocznią są trzy linie opisu, więc rzędy są coraz niższe ku dołowi (małe skocznie), a środkowa kolumna przesunięta, żeby flagi i nazwy na siebie nie wchodziły
-  const kolumna = (u, y, ids) => ids.map((n, i) => ["own-" + n, [u, y + i * 66 - i * (i - 1) * 0.9]]);
+  const kolumna = (u, y, ids) => ids.map((n, i) => ["own-" + n, [u, y + i * 74 - i * (i - 1) * 0.9]]);
   const EKR_PION = Object.fromEntries([...kolumna(0.17, 72, [34, 32, 29, 27, 23, 20, 18, 15]), ...kolumna(0.5, 52, [35, 30, 26, 24, 21, 3, 16, 14]), ...kolumna(0.825, 72, [33, 31, 28, 25, 22, 19, 17])]);
   const PAL = {
     noc: { ramp: [[22, 27, 58], [30, 36, 74], [38, 46, 90], [47, 56, 106], [58, 68, 122], [74, 86, 142], [98, 112, 168]], niebo: [[4, 6, 24], [22, 28, 70]],
@@ -592,8 +599,8 @@ const MAPA = (() => {
   const obraz = (put, x, y, w) => w.forEach((l, r) => [...l].forEach((z, i) => FARBY[z] && put(x - (l.length >> 1) + i, y - w.length + 1 + r, FARBY[z])));
   // su, sv: ile razy układ jest węższy i wyższy od szerokiego (żeby góry, plamy i odstępy miały tę samą wielkość w pikselach)
   const UKLADY = {
-    szeroki: { W: 464, H: 382, Y0: 96, Y1: 384, su: 1, sv: 1.19, szczyty: [[0.487, 0.235, 64], [0.17, 0.2, 34], [0.86, 0.22, 40]], POZ: POZ_SZER, OZDOBY: [{ u: 0.345, v: 0.955, t: "balwan" }, { u: 0.915, v: 0.925, t: "chatka" }, { u: 0.862, v: 0.965, t: "choinka" }, { u: 0.655, v: 0.36, t: "balwan" }] },
-    pionowy: { W: 185, H: 530, Y0: 68, Y1: 532, su: 185 / 464, sv: 464 / 242, szczyty: [[0.47, 0.42, 46], [0.08, 0.36, 22], [0.94, 0.36, 24]], EKR: EKR_PION, OZDOBY: [{ u: 0.36, v: 0.965, t: "balwan" }, { u: 0.88, v: 0.965, t: "chatka" }, { u: 0.73, v: 0.968, t: "choinka" }] },
+    szeroki: { W: 464, H: 414, Y0: 96, Y1: 416, su: 1, sv: 1.29, szczyty: [[0.487, 0.235, 64], [0.17, 0.2, 34], [0.86, 0.22, 40]], POZ: POZ_SZER, OZDOBY: [{ u: 0.345, v: 0.955, t: "balwan" }, { u: 0.915, v: 0.925, t: "chatka" }, { u: 0.862, v: 0.965, t: "choinka" }, { u: 0.655, v: 0.36, t: "balwan" }] },
+    pionowy: { W: 185, H: 594, Y0: 68, Y1: 596, su: 185 / 464, sv: 520 / 242, szczyty: [[0.47, 0.42, 46], [0.08, 0.36, 22], [0.94, 0.36, 24]], EKR: EKR_PION, OZDOBY: [{ u: 0.36, v: 0.965, t: "balwan" }, { u: 0.88, v: 0.965, t: "chatka" }, { u: 0.73, v: 0.968, t: "choinka" }] },
   };
   function swierk(put, x, y, n, P) { for (let r = 0; r < n; r++) { const s = Math.floor((r % 3 + r / 2.2) / 1.5); for (let q = -s; q <= s; q++) put(x + q, y - n + r, P.drzewo[q < 0 ? 1 : 0]); } put(x, y, P.slup); }
 
@@ -642,9 +649,9 @@ const MAPA = (() => {
       plotno.width = W; plotno.height = H; const sg = plotno.getContext("2d"), o = sg.createImageData(W, H), B = o.data;
       const p = (x, y, c, a) => { if (x < 0 || y < 0 || x >= W || y >= H) return; const i = (y * W + x) * 4; if (B[i + 3] >= a && a < 255) return; B[i] = c[0]; B[i + 1] = c[1]; B[i + 2] = c[2]; B[i + 3] = a; };
       const on = h.map((q) => swieci(q.id));
-      for (let i = 0; i < bryla.length; i++) if (bryla[i] >= 0 && !on[bryla[i]]) p(i % W, Math.floor(i / W), [8, 11, 40], 122);
+      for (let i = 0; i < bryla.length; i++) if (bryla[i] >= 0 && !on[bryla[i]]) p(i % W, Math.floor(i / W), [8, 11, 40], 150);
       h.forEach((q, n) => { if (!on[n]) return;
-        for (const [x, y] of lampy[n]) for (let b = -17; b <= 17; b++) for (let a = -17; a <= 17; a++) { const d = Math.hypot(a, b * 1.15), m = d < 5 ? 150 : d < 9 ? 100 : d < 13 ? 62 : d < 17 ? 30 : 0; if (!m) continue; const X = x + a, Y = y - 5 + b; if (X >= 0 && X < W && Y >= 0 && Y < H) p(X, Y, [255, 222, 120], bryla[Y * W + X] === n ? Math.round(m * 0.35) : m); }
+        for (const [x, y] of lampy[n]) for (let b = -24; b <= 24; b++) for (let a = -24; a <= 24; a++) { const d = Math.hypot(a, b * 1.15), m = d < 5 ? 190 : d < 9 ? 135 : d < 14 ? 88 : d < 19 ? 50 : d < 24 ? 24 : 0; if (!m) continue; const X = x + a, Y = y - 5 + b; if (X >= 0 && X < W && Y >= 0 && Y < H) p(X, Y, [255, 222, 120], bryla[Y * W + X] === n ? Math.round(m * 0.35) : m); }
         for (const [x, y] of lampy[n]) { for (let k = 2; k < 7; k++) p(x, y - k, [150, 150, 160], 255); for (let k = -1; k <= 1; k++) { p(x + k, y - 7, [255, 255, 240], 255); p(x + k, y - 8, [255, 244, 180], 255); } }
       });
       sg.putImageData(o, 0, 0);
@@ -669,7 +676,7 @@ const MAPA = (() => {
       g.globalAlpha = 0.85; for (const f of pl) p((f.x + Math.sin(t * 0.7 + f.f) * 5 + t * 3) % W, (f.y + t * f.v) % H, f.d, f.d, "#f4f6fc"); g.globalAlpha = 1;
     };
   }
-  return { rysuj, ruch };
+  return { rysuj, ruch, skocznia };
 })();
 </script><script>// Makieta nowych zasad punktów (docs/zasady_walka_o_skocznie.md, „Nowe zasady punktów”), na bazie proto/walka-o-skocznie.
 // Stan zmyślony, zegar i przejęcia udawane. Skocznia zarabia 100 na godzinę tylko w swoich 4 godzinach; za przejęcie jest nagroda.
@@ -682,7 +689,12 @@ const pora = (h, dzien = 0) => (((h.pora + doba + dzien) % 4) + 4) % 4, od = (h,
 const godziny = (h, dzien) => `od ${od(h, dzien)}:00 do ${od(h, dzien) + 4}:00`;
 const zaIle = (m) => { const q = Math.max(1, Math.ceil(m)), g = Math.floor(q / 60); return `${g ? g + " h " : ""}${q % 60 || !g ? (q % 60) + " min" : ""}`.trim(); };
 // co się stanie z zarabianiem: [zaświecona?, tekst na kartę, godziny na mapę]
-const zakres = (h, d) => `${od(h, d)}:00–${od(h, d) + 4}:00`, zarabia = (h) => { const t = teraz(), a = od(h) * 60; return t < a ? [0, `dziś ${godziny(h)}`, `zarabia ${zakres(h)}`] : t < a + 240 ? [1, `${godziny(h)}, jeszcze ${zaIle(a + 240 - t)}`.replace(/(jeszcze .*)/, (x) => x.replaceAll(" ", "\u00a0")) + ``, `zarabia ${zakres(h)}`] : [0, `jutro ${godziny(h, 1)}`, `jutro ${zakres(h, 1)}`]; };
+const zakres = (h, d) => `${od(h, d)}:00–${od(h, d) + 4}:00`, zarabia = (h) => { const t = teraz(), a = od(h) * 60; return t < a ? [0, `dziś ${godziny(h)}, za ${zaIle(a - t).replaceAll(" ", " ")}`, `zarabia ${zakres(h)}`] : t < a + 240 ? [1, `${godziny(h)}, jeszcze ${zaIle(a + 240 - t)}`.replace(/(jeszcze .*)/, (x) => x.replaceAll(" ", "\u00a0")) + ``, `zarabia ${zakres(h)}`] : [0, `jutro ${godziny(h, 1)}, za ${zaIle(doStartu(h)).replaceAll(" ", " ")}`, `jutro ${zakres(h, 1)}`]; };
+// zegar na mapie: świeci → odlicza sekundy do końca; nie świeci → za ile się zapali (im bliżej, tym jaśniej: z1 < 1 h, z2 < 4 h, z3 dalej)
+const doStartu = (h) => { const t = teraz(), a = od(h) * 60; return t < a ? a - t : 1440 - t + od(h, 1) * 60; };
+const zegar = (h) => { if (swieci(h)) { const s = Math.max(0, Math.ceil(((od(h) + 4) * 60 - teraz()) * 60)), d = (x) => String(x).padStart(2, "0"); return ["z0", `${Math.floor(s / 3600)}:${d(Math.floor(s / 60) % 60)}:${d(s % 60)}`, s / 144]; } const m = doStartu(h); return [m < 60 ? "z1" : m < 240 ? "z2" : "z3", `${m >= 240 ? Math.round(m / 60) + " h" : zaIle(m)}`, 0]; };
+const PODPIS = ["start zarobku za", "zarabia jeszcze"];
+const zegHTML = (h) => { const [k, t, w] = zegar(h); return `<i class="czas ${k}" style="--w:${w.toFixed(1)}%"><small>${PODPIS[+(k === "z0")]}</small> <b>${t}</b></i>`; };
 // dzisiejszy zarobek z godzin: skocznie, które ma, i te, które dziś stracił (UTR)
 const UTR = {}, dzisZ = (h) => { const k = teraz(), a = od(h) * 60; return (Math.max(0, Math.min(k, a + 240) - Math.max(0, k - h.godz * 60, a)) / 60) * NA_H; }, zGodzin = (n) => S.filter((h) => h.kto === n).reduce((s, h) => s + dzisZ(h), UTR[n] || 0);
 const bonD = (n) => (doba ? 0 : BON[n]), dzisR = (n) => bonD(n) + Math.floor(zGodzin(n));
@@ -742,9 +754,11 @@ const STOS = [[2, 1, 0], [3, 2, 1], [4, 3, 2], [5, 4, 3], [6, 5, 4]], stopien = 
 const kupka = (n) => { let r = ""; const w = STOS[stopien(n)], px = (x, y, s, c) => { r += `<rect x="${x}" y="${y}" width="${s}" height="1" fill="${c}"/>`; };
   [[6, 1], [0, 0], [11, 2]].forEach(([x, k]) => { for (let q = 0; q < w[[1, 0, 2][k]]; q++) { const y = 12 - q * 2 - (k === 1 ? 1 : 0); px(x, y, 6, "#8a5a0c"); px(x, y - 1, 6, q === w[[1, 0, 2][k]] - 1 ? "#fff0a0" : "#ffcf3a"); px(x + 4, y - 1, 2, "#e8a820"); } });
   return `<svg class="kup" style="aspect-ratio:${w[2] ? 17 : 12}/13" viewBox="0 0 ${w[2] ? 17 : 12} 13" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`; };
-const LAMPA = (on) => `<svg class="lam" viewBox="0 0 13 13" shape-rendering="crispEdges" aria-hidden="true">${on ? '<path d="M0 0h13v8H0z" fill="#ffde78" opacity=".28"/><path d="M2 1h9v5H2z" fill="#ffde78" opacity=".4"/>' : ""}<path d="M6 5h1v8H6z" fill="#8f94b0"/><path d="M4 12h5v1H4z" fill="#8f94b0"/><path d="M3 2h7v3H3z" fill="${on ? "#fffbe0" : "#474c6c"}"/></svg>`;
+const ZEGAR = (on) => `<svg class="zeg" viewBox="0 0 13 13" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 0h5v1h2v1h1v2h1v5h-1v2h-1v1H9v1H4v-1H2v-1H1V9H0V4h1V2h1V1h2z" fill="${on ? "#ffd84d" : "#8f94b0"}"/><path d="M4 1h5v1h2v2h1v5h-1v2H9v1H4v-1H2V9H1V4h1V2h2z" fill="${on ? "#fffbe0" : "#20284e"}"/><path d="M6 3h1v3h3v1H6z" fill="${on ? "#3a2c06" : "#c3c9e6"}"/></svg>`;
+// licznik punktów z godzin: gdy skocznia zarabia, biegną setne; gdy nie, stoi pełna liczba
+const licz = (x, on) => cal(x) + (on ? "," + String(Math.floor((x % 1) * 100)).padStart(2, "0") : "");
 // dwie linie: co dostaję za przejęcie i co potem
-const linie = (h, moja) => { const [on, kiedy] = zarabia(h); return `<div class="dwie"><div>${kupka(h.nag)}<span>${moja ? "Nagroda dla tego, kto Ci ją zabierze" : "Za przejęcie od razu"}<b class="mon"><span class="px">+${h.nag}</span> pkt</b><u>${skad(h)}</u>${ileW(h) ? `<span class="kd">Dorzucili ${Object.entries(h.wrz).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([n, q]) => `<span>${av(n)}${n} ${q * DORZUT}</span>`).join("")}${Object.keys(h.wrz).length > 3 ? `<span>i ${Object.keys(h.wrz).length - 3} ${Object.keys(h.wrz).length === 4 ? "inny" : "innych"}</span>` : ""}</span>` : ""}</span></div><div class="${on ? "on" : ""}">${LAMPA(on)}<span>${moja ? (on ? "Zarabia Ci" : "Zarobi Ci") : "Potem zarabia"} 100 pkt na godzinę<b>${kiedy}</b></span></div></div>`; };
+const linie = (h, moja) => { const [on, kiedy] = zarabia(h); return `<div class="dwie"><div>${kupka(h.nag)}<span>${moja ? "Nagroda dla tego, kto Ci ją zabierze" : "Za przejęcie od razu"}<b class="mon"><span class="px">+${h.nag}</span> pkt</b><u>${skad(h)}</u>${ileW(h) ? `<span class="kd">Dorzucili ${Object.entries(h.wrz).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([n, q]) => `<span>${av(n)}${n} ${q * DORZUT}</span>`).join("")}${Object.keys(h.wrz).length > 3 ? `<span>i ${Object.keys(h.wrz).length - 3} ${Object.keys(h.wrz).length === 4 ? "inny" : "innych"}</span>` : ""}</span>` : ""}</span></div><div class="${on ? "on" : ""}">${ZEGAR(on)}<span>${moja ? (on ? "Zarabia Ci" : "Zarobi Ci") : "Potem zarabia"} 100 pkt na godzinę<b>${kiedy}</b></span></div></div>`; };
 
 // --- główna gra: liderzy i ekran w grze ---
 const T4 = { Dziś: [["sasax", 1064.7], ["Unknown-X", 1057.8], ["osk4rr", 1050.4], ["Kupcia", 1041.4], ["hef", 1029.5], ["James_On", 1016.6], [JA, 1009.3], ["Kryste_Panie", 1005.2], ["Grzegorz_Braun", 996.3]],
@@ -789,8 +803,8 @@ function mapa() {
     b.style.cssText = `left:${p.x - p.w / 2}%;top:${p.gora}%;width:${p.w}%;height:${p.dol - p.gora}%;--fy:${(p.stok - p.gora) / (p.dol - p.gora) * 100}%`; $("map").append(b); znak(h); }
 }
 let bylyS = ""; const swiatla = () => { bylyS = S.map((h) => +swieci(h)).join(""); M.swiatla($("c4"), (id) => swieci(sk(id))); };
-function znak(h) { const b = document.querySelector(`.sk[data-id="${h.id}"]`); FAZA[h.id] ??= Math.random() * 36; b.style.setProperty("--k", KOL[h.kto]); b.style.setProperty("--od", `-${FAZA[h.id]}s`);
-  b.innerHTML = `<span class="flaga"><span class="kol">${av(h.kto)}<canvas class="pix"></canvas></span></span><span class="plus1 px">+1</span><span class="bon">${kupka(h.nag)}+${h.nag}</span><span class="naz"><span>${h.name}<small>K${h.k}</small><em>${p1(metry(h, h.baza))} m</em></span><i>${zarabia(h)[2]}</i></span>`; b.classList.toggle("swieci", swieci(h)); pikseluj(b.querySelector(".pix"), h.kto); b.classList.toggle("moja", h.kto === JA); b.setAttribute("aria-label", `${h.name} K${h.k}, ma ją ${h.kto}, skok na ${p1(metry(h, h.baza))} m, nagroda za przejęcie ${h.nag}, zarabia ${zarabia(h)[1]}`); return b; }
+function znak(h) { const b = document.querySelector(`.sk[data-id="${h.id}"]`); FAZA[h.id] ??= ((S.indexOf(h) * 0.618034) % 1) * 36; b.style.setProperty("--k", KOL[h.kto]); b.style.setProperty("--od", `-${FAZA[h.id]}s`);
+  b.innerHTML = `<span class="flaga"><span class="kol">${av(h.kto)}<canvas class="pix"></canvas></span></span><span class="plus1 px">+1</span><span class="plus01 px">+0,1</span><span class="bon">${kupka(h.nag)}+${h.nag}</span><span class="naz"><span>${h.name}<small>K${h.k}</small><em>${p1(metry(h, h.baza))} m</em></span>${zegHTML(h)}</span>`; b.classList.toggle("swieci", swieci(h)); pikseluj(b.querySelector(".pix"), h.kto); b.classList.toggle("moja", h.kto === JA); b.setAttribute("aria-label", `${h.name} K${h.k}, ma ją ${h.kto}, skok na ${p1(metry(h, h.baza))} m, nagroda za przejęcie ${h.nag}, zarabia ${zarabia(h)[1]}`); return b; }
 // wskazana skocznia (kliknięta albo najechana na pasku na żywo): reszta mapy ciemnieje, flaga pulsuje
 function wskaz(id) { document.querySelectorAll(".sk.wyb").forEach((x) => x.classList.remove("wyb")); const s = $("snop"); s.hidden = !id; if (!id) return; const p = M.poz[id]; s.style.setProperty("--x", p.x + 2 + "%"); s.style.setProperty("--y", (p.gora + p.dol) / 2 - 1 + "%"); document.querySelector(`.sk[data-id="${id}"]`).classList.add("wyb"); }
 $("map").onclick = (e) => { const b = e.target.closest(".sk"); b ? karta(b.dataset.id) : zamknijKarte(); };
@@ -800,7 +814,7 @@ function karta(id) {
   const mi = Math.max(1, Math.floor(h.godz * 60)), czas = h.godz < 1 ? `od ${mi} ${mi === 1 ? "minuty" : "minut"}` : h.godz < 24 ? `od ${gdz(Math.floor(h.godz))}` : `od ${Math.floor(h.godz / 24)} ${h.godz < 48 ? "dnia" : "dni"}${h.godz % 24 ? ` i ${gdz(h.godz % 24)}` : ""}`;
   k.style.setProperty("--k", KOL[h.kto]);
   k.innerHTML = `<button class="x" aria-label="Zamknij">✕</button><div class="gk"><h3 class="px">${h.name} <small>K${h.k}</small></h3><div class="wia" title="Wiatr ${h.pod ? "pod narty" : "w plecy"}, przez cały miesiąc taki sam"><canvas id="rek"></canvas><span><b><span class="px">${p1(h.wiatr)}</span> m/s</b>${h.pod ? "pod narty" : "w plecy"}</span></div></div>
-  <div class="wl"><canvas class="pix2"></canvas><span><b>${h.kto}</b>${czas}<br><span id="zar">${cal(zarobek(h))}</span> pkt zarobku, gdy świeciła</span></div>
+  <div class="wl"><canvas class="pix2"></canvas><span><b>${h.kto}</b>${czas}<br><span id="zar" class="${swieci(h) ? "biegnie" : ""}">${licz(zarobek(h), swieci(h))}</span> pkt zarobku</span></div>
   <div class="li2"><div><i>Odległość</i><b><span class="px">${p1(metry(h, h.baza))}</span> m</b></div><div><i>Punkty ${stary(h)}</i><b><span class="px">${p1(prog(h))}</span> pkt</b></div></div>
   <ol class="nast" aria-label="Kolejne miejsca na tej skoczni">${tabS(id).slice(1).map(([n, t], q) => `<li class="${n === JA ? "ja" : ""}"><span>${q + 2}.</span>${av(n)}<b>${n}</b><span class="n">${p1(t.m)} m</span><span class="n">${p1(t.p)} pkt</span></li>`).join("")}</ol>
   ${linie(h, moja)}
@@ -820,14 +834,13 @@ $("kar").onclick = (e) => { if (e.target.closest(".x")) zamknijKarte(); const s 
 const CZAPKA = `<svg class="czapka" viewBox="-1 -1 29 23" stroke="#5b1a22" stroke-width="1"><path d="M3 15C5 5 13 1 23 9l-2 2c-2-2-3-2-4-1l4 6z" fill="#d6283a"/><rect x="1" y="14" width="22" height="6" rx="3" fill="#fff"/><circle cx="23" cy="10" r="3.4" fill="#fff"/></svg>`;
 const kolej = () => Object.keys(PKT).sort((a, b) => PKT[b] - PKT[a]);
 function tabela(zm = {}) {
-  $("tz").innerHTML = kolej().map((n, i) => `<li data-n="${n}" style="--k:${KOL[n]}" class="${n === JA ? "ja" : ""} ${zm[n] > 0 ? "plus" : zm[n] < 0 ? "minus" : ""}"><span class="m">${i + 1}</span>${av(n)}${!i && ozdoby ? CZAPKA : ""}<span class="n">${n}<small>${skoczni(ile(n))}</small></span><span class="pk"><span>${cal(PKT[n])}</span><small class="${ileS(n) ? "" : "zero"}">+${ileS(n) * NA_H} na godz.</small></span><small class="bz">Dziś <b class="ra">${cal(dzisR(n))}</b> = <span title="Nagrody za przejęcia">${kupka(200)}${cal(bonD(n))}</span> + <span class="gd" title="Punkty z godzin, gdy skocznie świeciły">${LAMPA(1)}<b>${cal(zGodzin(n))}</b></span></small>${kwad(SKOKI[n], $("tw").clientWidth - 28 - 68)}<i class="pas3"></i></li>`).join("");
+  $("tz").innerHTML = kolej().map((n, i) => `<li data-n="${n}" style="--k:${KOL[n]}" class="${n === JA ? "ja" : ""} ${zm[n] > 0 ? "plus" : zm[n] < 0 ? "minus" : ""}"><span class="m">${i + 1}</span>${av(n)}${!i && ozdoby ? CZAPKA : ""}<span class="n">${n}<small>${skoczni(ile(n))}</small></span><span class="pk"><span>${cal(PKT[n])}</span><small class="${ileS(n) ? "" : "zero"}">+${ileS(n) * NA_H} na godz.</small></span><small class="bz">Dziś <b class="ra">${cal(dzisR(n))}</b> = <b class="gd${ileS(n) ? " biegnie" : ""}" title="Punkty za godziny">${licz(zGodzin(n), ileS(n))}</b> + <span title="Nagrody za przejęcia">${kupka(200)}${cal(bonD(n))}</span></small>${kwad(SKOKI[n], $("tw").clientWidth - 28 - 68)}<i class="pas3"></i></li>`).join("");
   const moje = S.filter((h) => h.kto === JA), sl = moje.slice().sort((a, b) => b.godz - a.godz)[0];
   $("tw").innerHTML = `<h2>Twoje skoki dziś <span>zostało ${30 - SKOKI[JA]} z 30</span></h2>${kwad(SKOKI[JA], $("tw").clientWidth - 28)}${sl ? `<button class="uw" data-id="${sl.id}">${bier(sl)} zabierze Ci skok za ponad ${p1(prog(sl))}&nbsp;pkt</button>` : ""}`;
   $("lista").innerHTML = S.slice().reverse().map((h) => `<li><span>${h.name}<small>K${h.k}</small></span><span class="kto">${av(h.kto)}${h.kto}</span><span>${p1(prog(h))}</span><button data-id="${h.id}">Skacz</button></li>`).join("");
 }
 $("tw").onclick = $("lista").onclick = (e) => { const b = e.target.closest("[data-id]"); if (b) karta(b.dataset.id); };
 const filtr = (n) => { $("map").classList.toggle("filtr", !!n); document.querySelectorAll(".sk").forEach((b) => b.classList.toggle("jego", sk(b.dataset.id).kto === n)); };
-$("ikony").innerHTML = `<span>${kupka(200)}za przejęcia</span><span>${LAMPA(1)}za godziny ze światłami</span>`;
 $("tz").onmouseover = (e) => { const l = e.target.closest("li"); if (l) filtr(l.dataset.n); }; $("tz").onmouseleave = () => filtr(null);
 const kiedy = (m) => { const t = Math.floor(teraz() - m), q = ((t % 1440) + 1440) % 1440; return (t < 0 ? "wczoraj " : "") + Math.floor(q / 60) + ":" + String(q % 60).padStart(2, "0"); };
 function pasek(nowy) { $("zywo").innerHTML = ZD.map(([a, b, h, m, z], i) => `<button data-id="${h}" class="${nowy && !i ? "nowy" : ""}"><small>${kiedy(m)}</small><b>${a}</b> zabiera <b>${bier(sk(h))}</b> graczowi ${b}<em>${kupka(z)}+${z}</em></button>`).join(""); }
@@ -839,7 +852,7 @@ let FK = [], fk = 0; const skokow = (n) => `${n} ${n === 1 ? "skok" : n % 10 >= 
 function fakty() {
   const w = S.flatMap((h) => tabS(h.id).map(([n, t], q) => ({ h, n, ...t, q, br: tabS(h.id)[0][1].p - t.p }))), prze = w.filter((x) => x.q);
   const up = prze.slice().sort((a, b) => b.l - a.l), bl = prze.slice().sort((a, b) => a.br - b.br)[0], naj = S.slice().sort((a, b) => b.godz - a.godz)[0], ile2 = S.map((h) => [h, tabS(h.id).reduce((s, [, t]) => s + t.d, 0)]).sort((a, b) => b[1] - a[1])[0], raz = w.find((x) => !x.q && x.l <= 3);
-  FK = [[up[0].h, `<b>${up[0].n}</b> ma już ${skokow(up[0].l)} na ${NA[up[0].h.name]} i dopiero ${up[0].q + 1}. miejsce`], [bl.h, `<b>${bl.n}</b> traci na ${NA[bl.h.name]} tylko ${p1(bl.br)} pkt do pierwszego miejsca`], [naj, `<b>${naj.kto}</b> ma ${bier(naj)} od ${Math.floor(naj.godz / 24)} dni i nikt nie daje rady`], [ile2[0], `Najwięcej skoków dziś jest na ${NA[ile2[0].name]}: ${ile2[1]}`], [up[1].h, `<b>${up[1].n}</b> ma ${skokow(up[1].l)} na ${NA[up[1].h.name]} i ${up[1].q + 1}. miejsce`]];
+  FK = [[up[0].h, `<b>${up[0].n}</b>: ${skokow(up[0].l)} na ${NA[up[0].h.name]} i dopiero ${up[0].q + 1}. miejsce`], [bl.h, `<b>${bl.n}</b> traci na ${NA[bl.h.name]} tylko ${p1(bl.br)} pkt do 1. miejsca`], [naj, `<b>${naj.kto}</b> ma ${bier(naj)} od ${Math.floor(naj.godz / 24)} dni i nikt nie daje rady`], [ile2[0], `Najwięcej skoków dziś jest na ${NA[ile2[0].name]}: ${ile2[1]}`], [up[1].h, `<b>${up[1].n}</b> ma ${skokow(up[1].l)} na ${NA[up[1].h.name]} i ${up[1].q + 1}. miejsce`]];
   const bog = S.slice().sort((a, b) => b.nag - a.nag)[0]; FK.unshift([bog, `Na ${NA[bog.name]} czeka już <b>${bog.nag} punktów</b> nagrody`]);
   if (raz) FK.push([raz.h, `<b>${raz.n}</b> ma ${bier(raz.h)} po zaledwie ${raz.l === 1 ? "jednym skoku" : raz.l + " skokach"}`]); fakt();
 }
@@ -873,7 +886,7 @@ function skok(id) {
     const wyc = tabS(id).map(([n, t], q) => `<tr class="${n === JA ? "ja" : ""}"><td>${q + 1}.</td><td>${av(n)}${n}</td><td class="n">${p1(t.m)}<span class="dl"> m</span></td><td class="n">${p1(t.p)}</td><td class="n">${t.d}</td><td class="n">${t.l}</td></tr>`).join("");
     g.firstChild.classList.add("po"); g.querySelector(".pd").children[1].textContent = "";
     const kon = SKOKI[JA] >= 30, jesz = kon ? "" : `<button class="px ${ok ? "" : "gl"}" data-jesz="${id}">Jeszcze raz<small>skok ${SKOKI[JA] + 1} z 30</small></button>`;
-    g.firstChild.insertAdjacentHTML("beforeend", `<div class="wyn px ${ok ? "ok" : ""}"><h5>${ok ? (moja ? "Wynik poprawiony!" : "Skocznia jest Twoja!") : `Zabrakło ${p1(cel - w)} punktu`}</h5><div class="dw"><span>Twój skok<b>${p1(w)} <small>pkt</small></b><u>${p1(m)} m</u></span><span>${moja ? "Twój najlepszy" : "Do pobicia"} ${stary(h)}<b>${p1(cel)} <small>pkt</small></b><u>${p1(metry(h, bylo))} m${moja ? "" : ` · ${kto0}`}</u></span></div>${moja ? "" : ok ? `<div class="nagw zdob">${kupka(nag0)}<span><b>+${nag0}</b> za przejęcie<small>${skad0}</small></span></div><p class="ptm">${LAMPA(swieci(h))}<span>${swieci(h) ? `Zarabia Ci 100 na godzinę, dziś do ${od(h) + 4}:00` : `Zarobi Ci 100 na godzinę, ${zarabia(h)[1]}`}</span></p>` : `<div class="nagw dorz"><span class="stos">${kupka(h.nag)}<i></i><i></i><i></i></span><span>Dorzucasz <b>+${DORZUT}</b> do nagrody<small>Za przejęcie ${h.name} daje teraz&nbsp; <b id="lnag">${nag0}</b></small></span></div>`}<table><thead><tr><th>#</th><th>Gracz</th><th class="n"><span class="dl">Odległość</span><span class="kr">Metry</span></th><th class="n">Punkty</th><th class="n"><span class="dl">Skoki dziś</span><span class="kr">Dziś</span></th><th class="n"><span class="dl">Łącznie</span><span class="kr">Razem</span></th></tr></thead><tbody>${wyc}</tbody></table><div class="pr">${jesz}<button class="px ${ok || kon ? "gl" : ""}" data-wroc>Wróć na mapę${kon ? "<small>30 z 30 skoków</small>" : ""}</button></div></div>`);
+    g.firstChild.insertAdjacentHTML("beforeend", `<div class="wyn px ${ok ? "ok" : ""}"><h5>${ok ? (moja ? "Wynik poprawiony!" : "Skocznia jest Twoja!") : `Zabrakło ${p1(cel - w)} punktu`}</h5><div class="dw"><span>Twój skok<b>${p1(w)} <small>pkt</small></b><u>${p1(m)} m</u></span><span>${moja ? "Twój najlepszy" : "Do pobicia"} ${stary(h)}<b>${p1(cel)} <small>pkt</small></b><u>${p1(metry(h, bylo))} m${moja ? "" : ` · ${kto0}`}</u></span></div>${moja ? "" : ok ? `<div class="nagw zdob">${kupka(nag0)}<span><b>+${nag0}</b> za przejęcie<small>${skad0}</small></span></div><p class="ptm">${ZEGAR(swieci(h))}<span>${swieci(h) ? `Zarabia Ci 100 na godzinę, dziś do ${od(h) + 4}:00` : `Zarobi Ci 100 na godzinę, ${zarabia(h)[1]}`}</span></p>` : `<div class="nagw dorz"><span class="stos">${kupka(h.nag)}<i></i><i></i><i></i></span><span>Dorzucasz <b>+${DORZUT}</b> do nagrody<small>Za przejęcie ${h.name} daje teraz&nbsp; <b id="lnag">${nag0}</b></small></span></div>`}<table><thead><tr><th>#</th><th>Gracz</th><th class="n"><span class="dl">Odległość</span><span class="kr">Metry</span></th><th class="n">Punkty</th><th class="n"><span class="dl">Skoki dziś</span><span class="kr">Dziś</span></th><th class="n"><span class="dl">Łącznie</span><span class="kr">Razem</span></th></tr></thead><tbody>${wyc}</tbody></table><div class="pr">${jesz}<button class="px ${ok || kon ? "gl" : ""}" data-wroc>Wróć na mapę${kon ? "<small>30 z 30 skoków</small>" : ""}</button></div></div>`);
     if (ok && !moja) monety(g.querySelector(".wyn"), nag0); else { znak(h); if (!moja) setTimeout(() => { const l = $("lnag"); if (l) { l.textContent = h.nag; l.classList.add("hopn"); } }, 900); } tabela(); if (ok) zdobyte = [id, { ...zdobyte?.[1], ...przejmij(id, JA, w) }];
   }, 1500);
 }
@@ -900,21 +913,23 @@ mapa(); tabela(); pasek(); pasekW(); fakty();
 // poprzedni miesiąc mapy: końcowa tabela
 const STY = { osk4rr: 80463, sasax: 74308, "Unknown-X": 66981, hef: 37444, Kupcia: 26295, Kryste_Panie: 19662, Grzegorz_Braun: 16812, [JA]: 12243, James_On: 8631 };
 $("tzS").innerHTML = Object.entries(STY).map(([n, p], i) => `<li style="--k:${KOL[n]}" class="${n === JA ? "ja" : ""}"><span class="m">${i + 1}</span>${av(n)}<span class="n">${n}<small>${i ? `${cal(STY.osk4rr - p)} straty` : "zdobywa szczyt stycznia"}</small></span><span class="pk"><span>${cal(p)}</span></span></li>`).join("");
-function miesiac(stary) { $("tz").hidden = stary; $("ikony").hidden = stary; $("tzS").hidden = !stary; $("mPop").disabled = stary; $("mNas").disabled = !stary; $("tzT").textContent = stary ? "Styczeń, koniec" : "Kto wygrywa w lutym";
+function miesiac(stary) { $("tz").hidden = stary; $("tzS").hidden = !stary; $("mPop").disabled = stary; $("mNas").disabled = !stary; $("tzT").textContent = stary ? "Styczeń, koniec" : "Kto wygrywa w lutym";
   $("nagr").innerHTML = nar("g") + (stary ? "<span>Szczyt stycznia: <b>osk4rr</b></span>" : "<span>Do zdobycia <b>szczyt lutego</b> · zostało 12 dni</span>"); }
 $("mPop").onclick = () => miesiac(true); $("mNas").onclick = () => miesiac(false); miesiac(false);
 let bylo = ""; addEventListener("resize", () => { const q = devicePixelRatio + " " + $("tw").clientWidth; if (q !== bylo) { bylo = q; tabela(); } });
 $("map").classList.add("flagi", "lad-ob");
 document.fonts?.load("16px Silkscreen").then(() => S.forEach((h) => pikseluj(document.querySelector(`.sk[data-id="${h.id}"] .pix`), h.kto)));
 let t0 = performance.now();
-setInterval(() => { const t = performance.now(), d = (t - t0) / 3.6e6; t0 = t; for (const n in PKT) PKT[n] += ileS(n) * NA_H * d; document.querySelectorAll("#tz li").forEach((l) => { const x = l.querySelector(".gd b"), v = cal(zGodzin(l.dataset.n)); if (x.textContent !== v) { x.textContent = v; l.querySelector(".ra").textContent = cal(dzisR(l.dataset.n)); } }); if (wyb && $("zar")) $("zar").textContent = cal(zarobek(sk(wyb))); if (S.map((h) => +swieci(h)).join("") !== bylyS) odswiez();
+setInterval(() => { const t = performance.now(), d = (t - t0) / 3.6e6; t0 = t; for (const n in PKT) PKT[n] += ileS(n) * NA_H * d; document.querySelectorAll("#tz li").forEach((l) => { const n = l.dataset.n, x = l.querySelector(".gd"), v = licz(zGodzin(n), ileS(n)); if (x.textContent !== v) { x.textContent = v; l.querySelector(".ra").textContent = cal(dzisR(n)); } }); S.forEach((h) => { const x = document.querySelector(`.sk[data-id="${h.id}"] .czas`), [k, t, w] = zegar(h), y = x && x.querySelector("b"); if (y && y.textContent !== t) { if (!x.classList.contains(k)) { x.outerHTML = zegHTML(h); return; } y.textContent = t; x.style.setProperty("--w", w.toFixed(1) + "%"); } }); if (wyb && $("zar")) $("zar").textContent = licz(zarobek(sk(wyb)), swieci(sk(wyb))); if (S.map((h) => +swieci(h)).join("") !== bylyS) odswiez();
   document.querySelectorAll("#tz li").forEach((l) => { const s = l.querySelector(".pk span"), n = cal(PKT[l.dataset.n]); if (s.textContent !== n) { s.textContent = n; s.classList.remove("hop"); void s.offsetWidth; s.classList.add("hop"); } l.querySelector(".pas3").style.width = `calc(${(PKT[l.dataset.n] % 1) * 100}% - ${(PKT[l.dataset.n] % 1) * 16}px)`; }); }, 100);
 let kl = 0; requestAnimationFrame(function k(t) { if (t - kl > 60 && ruch && $("okno").hidden) { kl = t; ruch(t / 1000); if (wyb && $("rek")) rekaw($("rek"), sk(wyb), t / 1000); } requestAnimationFrame(k); });
 const SCEN = [["own-22", "hef"], ["own-31", "sasax"], ["own-14", "Kupcia"], ["own-24", "osk4rr"], ["own-20", "Kryste_Panie"], ["own-35", "sasax"], ["own-26", "Unknown-X"], ["own-17", "Grzegorz_Braun"]]; let nr = 0;
 function udaj() { for (let q = 0; q < SCEN.length; q++) { const [id, kto] = SCEN[nr++ % SCEN.length], h = sk(id); if (h.kto === kto || h.kto === JA) continue; przejmij(id, kto, prog(h) + 1.7); return; } }
 // zasady pod mapą i zmiana godziny w makiecie
 const odswiez = () => { swiatla(); S.forEach(znak); tabela(); pasek(); pasekW(); };
-$("zas").innerHTML = [[kupka(130), "<b>Przejmij skocznię, dostaniesz nagrodę</b> od razu, co najmniej 100 punktów."], [kupka(300), `<b>Każdy nieudany skok</b> dorzuca do nagrody ${DORZUT} punktów.`], [LAMPA(1), "<b>Zapalone światła</b> znaczą, że skocznia zarabia właścicielowi 100 punktów na godzinę. Każda świeci 4 godziny dziennie, codziennie o innej porze. W nocy nie świeci żadna."], ['<svg class="lam" viewBox="0 0 13 13" shape-rendering="crispEdges"><path d="M5 1h3v6h3v1h-1v1H9v1H8v1H7v1H6v-1H5v-1H4V9H3V8H2V7h3z" fill="#ff8b7a"/></svg>', "<b>Wynik do pobicia powoli słabnie</b>, więc każdą skocznię da się odebrać."]].map(([i, t]) => `<li>${i}<span>${t}</span></li>`).join("");
+$("zas").innerHTML = [[kupka(130), "<b>Przejmij skocznię, dostaniesz nagrodę</b> od razu, co najmniej 100 punktów."], [kupka(300), `<b>Każdy nieudany skok</b> dorzuca do nagrody ${DORZUT} punktów.`], [`<canvas class="obr" id="obr" width="39" height="30"></canvas>`, "<b>Oświetlona skocznia</b> zarabia właścicielowi 100 punktów na godzinę. Każda świeci 4 godziny dziennie, codziennie o innej porze. W nocy nie świeci żadna."], ['<svg class="lam" viewBox="0 0 13 13" shape-rendering="crispEdges"><path d="M5 1h3v6h3v1h-1v1H9v1H8v1H7v1H6v-1H5v-1H4V9H3V8H2V7h3z" fill="#ff8b7a"/></svg>', "<b>Wynik do pobicia powoli słabnie</b>, więc każdą skocznię da się odebrać."]].map(([i, t]) => `<li>${i}<span>${t}</span></li>`).join("");
+{ const g = $("obr").getContext("2d"), put = (x, y, c) => { g.fillStyle = `rgb(${c.map(Math.round)})`; g.fillRect(x, y, 1, 1); }, b = MAPA.skocznia(put, 19, 26, 34, WYG["own-27"], true, () => 28);
+  for (const [x, y] of b.lampy) { for (const [r, a] of [[7, 0.12], [5, 0.2], [3, 0.35]]) { g.fillStyle = `rgba(255,222,120,${a})`; for (let q = -r; q <= r; q++) { const w = Math.floor(Math.sqrt(r * r - q * q)); g.fillRect(x - w, y - 6 + q, 2 * w + 1, 1); } } g.fillStyle = "#fffff0"; g.fillRect(x - 1, y - 7, 3, 1); } }
 document.querySelectorAll("[data-g]").forEach((b) => (b.onclick = () => { baza0 = +b.dataset.g % 1440; doba = +b.dataset.g >= 1440 ? 1 : 0; start0 = performance.now(); document.querySelectorAll("[data-g]").forEach((x) => x.classList.toggle("on", x === b)); const w = wyb; odswiez(); if (w) karta(w); }));
 $("pula").onclick = (e) => { const b = e.target.closest("button"); if (b) karta(b.dataset.id); }; $("pula").onmouseover = (e) => { const b = e.target.closest("button"); if (b && !wyb) wskaz(b.dataset.id); }; $("pula").onmouseleave = () => { if (!wyb) wskaz(null); };
 $("nieud").onclick = () => { zamknijKarte(); udajNieudany(); };
