@@ -1,6 +1,6 @@
 # Plan: nowe zasady punktów w „Szczytowaniu miesiąca”
 
-Plan z 24.12.2026, bez kodu. Zasady (nie planuję ich od nowa): `docs/zasady_walka_o_skocznie.md`, „Nowe zasady punktów”. Wzór wyglądu: `proto/szczyt-nowe-zasady/`. Poprzedni plan tej gry: `docs/plan_szczytowanie.md`.
+Plan z 24.12.2026, przyjęty przez Mateusza tego samego dnia. Zasady (nie planuję ich od nowa): `docs/zasady_walka_o_skocznie.md`, „Nowe zasady punktów”. Wzór wyglądu: `proto/szczyt-nowe-zasady/`. Poprzedni plan tej gry: `docs/plan_szczytowanie.md`.
 
 ## Cel (co zobaczy gracz)
 Prawdziwa gra działa i wygląda jak przyjęta makieta. Skocznia świeci przez swoje 4 godziny i wtedy daje właścicielowi 200 punktów na godzinę, w nocy nie świeci żadna. Przy każdej zajętej skoczni leży stosik monet: nagroda dla tego, kto ją przejmie. Nieudany skok dorzuca 25 i widać, jak monety spadają. Kto skacze o północy, nie zarabia, gdy inni śpią.
@@ -14,12 +14,12 @@ Skarga Mateusza: „chodzi o naliczanie punktów podczas gdy ludzie śpią, że 
 - Bez historii nagród, powiadomień i osobnych pucharów za nagrody.
 
 ## Rozstrzygnięcia pytań otwartych
-Pierwsze sześć zmienia grę, więc przyjmuje je Mateusz razem z planem.
+Pierwsze sześć zmienia grę; Mateusz przyjął je razem z planem 24.12. Czwarte (własna skocznia) było dla niego niejasne („nie wiem, o co chodzi”): wyjaśnione, zostaje jak w makiecie, chyba że powie inaczej.
 
 | Pytanie | Rozstrzygnięcie | Dlaczego |
 |---|---|---|
 | Jak wyzerować tabelę w środku sezonu | Start od nowa: zero punktów, wszystkie skocznie niczyje, każdy dostaje świeże 30 skoków. Wiatr zostaje ten sam, koniec nadal 31.01. | 24.12 o 14:00 sześciu z siedmiu graczy miało już wykorzystane 30 skoków; bez świeżych nie mogliby grać na pustej mapie. Zostawienie właścicieli oddałoby osk4rr 11 skoczni zajętych w większości po północy. |
-| Kiedy | W dzień, o godzinie zapowiedzianej na forum dzień wcześniej. Godzinę wybiera Mateusz tuż przed, wtedy też zgadza się na zerowanie. | O północy zaczynałby ten, kto nie śpi. |
+| Kiedy | O 20:00 w dniu, w którym wszystko jest gotowe, bez zapowiedzi dzień wcześniej (Mateusz 24.12: „nie będziemy czekać”, „mogłoby wystartować o 20:00”). Gotowe dopiero po 19:15: następnego dnia o 20:00. Tuż przed zerowaniem pytam o zgodę. | O północy zaczynałby ten, kto nie śpi. O 20:00 od razu świecą skocznie z pory 20–24. |
 | Czy niczyja skocznia daje 100 | Nie. Pierwsze zajęcie jest bez nagrody, stosik 100 pojawia się od razu po nim. | Niczyją zajmuje dowolny skok. 1 lutego o północy jedna osoba wzięłaby 23 × 100 = 2300 punktów w kwadrans, czyli to, na co była skarga. |
 | Czy nieudana poprawka własnej skoczni dokłada 25 | Nie. | Właściciel nie próbuje niczego przejąć, a dokładałby do nagrody dla rywala. Tak jest też w makiecie. |
 | 1 lutego skocznie zarabiały dopiero od 12:00 (Mateusz 23.12) | Od 1 lutego zwykłe godziny, pierwsze od 8:00. | Powodem było zarabianie w nocy, a tego już nie ma. Inaczej skocznie z pory 8–12 traciłyby pierwszy dzień. |
@@ -74,11 +74,11 @@ Próba wzorów na sucho wyszła dobrze, liczby w pliku krytyki.
 
 ## Wejście na prawdziwą grę
 Kolejność tak dobrana, że do ostatniego kroku da się wrócić bez straty:
-1. Mateusz wybiera godzinę i zgadza się na zerowanie; zapowiedź na forum pisze sam albo zatwierdza mój tekst. Jest w niej zdanie: o godzinie startu odśwież stronę.
-2. Około 30 minut przed godziną wkleja serwer. Stary sezon jest nietknięty, ale schowany: mapa znika, Skocznie dnia działają.
+1. Start o 20:00. Mateusz zgadza się na zerowanie; wpis na forum pisze sam albo zatwierdza mój tekst. Jest w nim zdanie: o 20:00 odśwież stronę.
+2. Około 19:30 wkleja serwer. Stary sezon jest nietknięty, ale schowany: mapa znika, Skocznie dnia działają.
 3. Publikuję stronę (co najmniej 10 minut przed startem, bo tyle przeglądarki trzymają starą).
 4. Miesiąc próbny tylko dla konta Mateusza (działa, bo sezon jest schowany): zajęcie niczyjej, nieudana poprawka własnej, zegar i licznik. Coś nie działa → wkleja przygotowane wcześniej jedno polecenie powrotu (kopia `git worktree` lotnika z `a2933e2`), ja cofam stronę i gra wraca z punktami.
-5. O godzinie startu wkleja `od-nowa`. Polecenie w jednej transakcji zapisuje kopię starego sezonu i graczy pod osobną nazwą, czyści i rusza. Gdy sezon ma już `stawki`, odmawia, więc drugie wklejenie po błędzie sieci nic nie psuje. Od tej chwili poprawiam tylko do przodu.
+5. O 20:00 wkleja `od-nowa`. Polecenie w jednej transakcji zapisuje kopię starego sezonu i graczy pod osobną nazwą, czyści i rusza. Gdy sezon ma już `stawki`, odmawia, więc drugie wklejenie po błędzie sieci nic nie psuje. Od tej chwili poprawiam tylko do przodu.
 
 ## Kroki
 Do pierwszego pokazu prawie 3 godziny, całość około 5 godzin. Poprawki po ocenie Mateusza dochodzą osobno; nie wiem, ile ich będzie.

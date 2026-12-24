@@ -10,7 +10,7 @@ Plan: `docs/plan_szczyt_nowe_zasady.md`.
 - Zmiana stawki w środku dnia: strona musiałaby znać dwie stawki naraz.
 
 ## Ryzyka
-- Pośpiech na pustej mapie: kto pierwszy, ma dużo skoczni. Zapowiedziana godzina wyrównuje szanse, a bez nagród za niczyje pierwszeństwo daje mało.
+- Pośpiech na pustej mapie: kto pierwszy, ma dużo skoczni. Start o 20:00, gdy większość nie śpi, wyrównuje szanse, a bez nagród za niczyje pierwszeństwo daje mało.
 - Pule urosłe przez dzień zbiera ten, kto skacze po północy świeżymi 30 skokami. Zasada przyjęta („przejmować można całą dobę”), mierzę to po 4 dniach.
 - Dwaj znajomi mogą odbijać sobie jedną skocznię coraz lepszymi skokami: każde przejęcie to 100, więc 60 skoków to teoretycznie do 5900 punktów na dwóch. Czy da się tyle razy poprawiać wynik o odrobinę, nie sprawdzone. Nagrody nie ruszam, pokazuje to raport po 4 dniach.
 - Mapa jest wyższa (telefon 594 zamiast 366 punktów): na małym laptopie tabela może zejść niżej. Widać to w kroku 7.
