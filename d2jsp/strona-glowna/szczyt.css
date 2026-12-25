@@ -1,4 +1,4 @@
-/* „Szczytowanie miesiąca” (szczyt.js): styl z przyjętej makiety proto/walka-o-skocznie/szablon.html, wszystko pod #szczyt. */
+/* „Szczytowanie tygodnia” (szczyt.js): styl z przyjętej makiety proto/walka-o-skocznie/szablon.html, wszystko pod #szczyt. */
 #szczyt .px{font-family:"Telemark Polish","Silkscreen",monospace;text-transform:uppercase;font-weight:400}
 #szczyt .zyb{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:10px;overflow:hidden}
 #szczyt .zywo{display:flex;align-items:center;height:36px}
@@ -173,7 +173,7 @@
 @media (max-width:640px){#szczyt{margin-bottom:12px}#szczyt .zyb .l{width:auto}#szczyt .kar .playbtn{width:calc(100% + 32px);padding:4px 6px;font-size:20px}}
 @media (prefers-reduced-motion:reduce){#szczyt .sk .kol,#szczyt .plus1,#szczyt .zywo .l i{animation:none!important}}
 
-/* ciekawostki, poprzednie miesiące, lista skoczni na telefonie (makieta) i oglądanie skoków zamkniętego miesiąca */
+/* ciekawostki, poprzednie tygodnie, lista skoczni na telefonie (makieta) i oglądanie skoków zamkniętego tygodnia */
 #szczyt .cie{display:flex;border-top:1px solid var(--line);min-height:32px}#szczyt .cie .l{color:var(--mute)}
 #szczyt .cie button{border:0;background:none;border-left:1px solid var(--line);border-radius:0;padding:5px 14px;font-size:13.5px;text-align:left;animation:sz-wjc .5s}#szczyt .cie button:hover{color:var(--acc)}
 @keyframes sz-wjc{from{opacity:0;transform:translateY(6px)}}
@@ -274,7 +274,7 @@
 #szczyt .zas .obr{width:39px;height:30px;flex:none;image-rendering:pixelated}
 #szczyt .bz .kup,#szczyt .zywo .kup,#szczyt .dop .kup{width:auto}
 #szczyt .pol[hidden]{display:none}
-/* poza makietą: skocznia niczyja, zamknięty miesiąc, ostatni dzień */
+/* poza makietą: skocznia niczyja, zamknięty tydzień, ostatni dzień */
 #szczyt .sk .czas.z4{color:#7f86ab}
 #szczyt .sk.moja .czas.z4,#szczyt .sk.wyb .czas.z4{color:#3c4068}
 #szczyt .kon .sk .kol{filter:none!important}

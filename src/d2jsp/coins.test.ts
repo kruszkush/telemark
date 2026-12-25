@@ -53,8 +53,8 @@ describe("godziny zarabiania w oknie po skoku", () => {
     expect(earning([summer], summer.od - 60).text).toBe("Zarobi Ci 200 na godzinę, dziś od 8:00 do 12:00");
   });
 
-  it("koniec miesiąca: już nie zarabia", () => {
-    expect(earning([today], today.do).text).toBe("W tym miesiącu już nie zarabia");
-    expect(earning([], today.do).text).toBe("W tym miesiącu już nie zarabia");
+  it("koniec tygodnia: już nie zarabia", () => {
+    expect(earning([today], today.do).text).toBe("W tym tygodniu już nie zarabia");
+    expect(earning([], today.do).text).toBe("W tym tygodniu już nie zarabia");
   });
 });

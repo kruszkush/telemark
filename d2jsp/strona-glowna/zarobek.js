@@ -1,4 +1,4 @@
-// Zarabianie skoczni „Szczytowania miesiąca” jako czyste funkcje (bez strony, bazy i zegara): zegar skoczni, biegnące liczniki,
+// Zarabianie skoczni „Szczytowania tygodnia” jako czyste funkcje (bez strony, bazy i zegara): zegar skoczni, biegnące liczniki,
 // stosik monet i rozpiska nagrody. Używa ich szczyt.js; test: scripts/zarobek.test.mjs. Wzór wyglądu: proto/szczyt-nowe-zasady/makieta.js.
 // `odc`: odcinki świecenia skoczni z serwera [{ od, do, naGodzine }] na dziś, jutro i pojutrze, chwile w sekundach.
 // Strona nie zna pór ani wspólnej stawki: wszystko wynika z odcinków.
@@ -12,7 +12,7 @@ const ZAROBEK = (function () {
   const zaIle = (sek) => { const q = Math.max(1, Math.ceil(sek / 60)), g = Math.floor(q / 60); return `${g ? g + " h " : ""}${q % 60 || !g ? (q % 60) + " min" : ""}`.trim(); };
 
   // Zegar pod skocznią: świeci (z0) → sekundy do końca, `w` to procent pozostałego czasu; nie świeci → za ile się zapali
-  // (z1 do godziny, z2 do 4 godzin, z3 dalej); k4: w tym miesiącu już nie zarabia.
+  // (z1 do godziny, z2 do 4 godzin, z3 dalej); k4: w tym tygodniu już nie zarabia.
   function zegar(odc, t) {
     const o = teraz(odc, t), n = nastepny(odc, t), dd = (x) => String(x).padStart(2, "0");
     if (o) { const s = Math.max(0, Math.ceil(o.do - t)); return { k: "z0", podpis: "zarabia jeszcze", tekst: `${Math.floor(s / 3600)}:${dd(Math.floor(s / 60) % 60)}:${dd(s % 60)}`, w: (s / (o.do - o.od)) * 100 }; }
@@ -26,7 +26,7 @@ const ZAROBEK = (function () {
   // Godziny na kartę: „dziś od 16:00 do 20:00, za 2 h 5 min”, a gdy świeci: „od 16:00 do 20:00, jeszcze 1 h 3 min”.
   function godziny(odc, t) {
     const o = teraz(odc, t), n = o || nastepny(odc, t);
-    if (!n) return "w tym miesiącu już nie zarabia";
+    if (!n) return "w tym tygodniu już nie zarabia";
     const nbsp = (s) => s.replaceAll(" ", "\u00a0"), kon = waw(n.do)[1], zakres = `od ${waw(n.od)[1]} do ${kon === "0:00" ? "24:00" : kon}`;
     if (o) return `${zakres}, ${nbsp("jeszcze " + zaIle(o.do - t))}`;
     const d = waw(n.od)[0], dzien = d === waw(t)[0] ? "dziś" : d === waw(t + 86400)[0] ? "jutro" : "pojutrze";

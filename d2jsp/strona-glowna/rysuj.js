@@ -71,7 +71,7 @@
   // Brak odczytu: napis zostaje tylko, gdy nie ma jeszcze żadnych liderów.
   window.tmBrak = (msg) => { if (!$("lid").querySelector("button")) $("lid").innerHTML = `<p class="note">${E(msg)}</p>`; };
 
-  // --- tabela pucharów: rok, miesiąc, szczyt miesiąca, tydzień; obok siebie ---
+  // --- tabela pucharów: rok, miesiąc, szczyt tygodnia, tydzień; obok siebie ---
   function drawCups(titles) {
     const by = new Map();
     for (const t of titles) (by.get(t.p.uid) || by.set(t.p.uid, { p: t.p, y: 0, m: 0, s: 0, w: 0 }).get(t.p.uid))[t.key[0]]++;
@@ -92,21 +92,21 @@
     const months = new Map();
     for (const t of titles) {
       if (t.key[0] === "y") continue;
-      const mk = t.key[0] === "m" ? t.key : t.key[0] === "s" ? "m" + t.key.slice(1) : weekMonth(t.key);
+      const mk = t.key[0] === "m" ? t.key : weekMonth("w" + t.key.slice(1));
       const e = months.get(mk) || months.set(mk, { m: [], s: [], w: [] }).get(mk);
       e[t.key[0]].push(t);
     }
     const keys = [...months.keys()].sort().reverse();
     const yrs = titles.filter((t) => t.key[0] === "y").sort((a, b) => (a.key < b.key ? 1 : -1))
       .map((t) => `<div class="hy"><b>Rok ${t.key.slice(1)}</b><span class="chip chy">${ski("y")}${av(t.p)}<span class="n">${E(t.p.nick)}</span></span></div>`).join("");
-    const chip = (t) => { const mon = isoMonday(t.key);
-      return `<span class="chip" title="${E(`tydzień ${dm2(mon)}–${dm2(plus(mon, 6))}: ${t.p.nick}`)}">${ski("w")}${av(t.p)}<span class="n">${E(t.p.nick)}</span></span>`; };
+    const chip = (t) => { const mon = isoMonday("w" + t.key.slice(1)), s = t.key[0] === "s";
+      return `<span class="chip${s ? " chg" : ""}" title="${E(`${s ? "szczyt tygodnia" : "tydzień"} ${dm2(mon)}–${dm2(plus(mon, 6))}: ${t.p.nick}`)}">${ski(t.key[0])}${av(t.p)}<span class="n">${E(t.p.nick)}</span></span>`; };
     const mchip = (t) => `<span class="chip chm">${ski("m")}${av(t.p)}<span class="n">${E(t.p.nick)}</span></span>`;
-    const gchip = (t) => `<span class="chip chg" title="szczyt miesiąca: ${E(t.p.nick)}">${ski("s")}${av(t.p)}<span class="n">${E(t.p.nick)}</span></span>`;
+    const rzad = (l) => (l.length ? `<span class="chips">${l.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0)).map(chip).join("")}</span>` : "");
     const h = keys.map((mk) => { const e = months.get(mk);
       return `<div class="hm"><span class="ml"><b>${mname(mk)}</b>${e.m.length ? e.m.map(mchip).join("") : '<span class="e">–</span>'}</span>` +
-        `<span class="mg">${e.s.length ? e.s.map(gchip).join("") : '<span class="e">–</span>'}</span><span class="chips">${e.w.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0)).map(chip).join("")}</span></div>`; }).join("");
-    $("hist").innerHTML = yrs + (keys.length ? '<div class="hm gl"><span class="ml"><b></b><i>miesiąc</i></span><span class="mg"><i>szczyt miesiąca</i></span><span class="chips"><i>tygodnie</i></span></div>' + h : '<p class="note">Jeszcze nikt nie zdobył pucharu.</p>');
+        `<span class="tyg">${rzad(e.w)}${rzad(e.s)}</span></div>`; }).join("");
+    $("hist").innerHTML = yrs + (keys.length ? '<div class="hm gl"><span class="ml"><b></b><i>miesiąc</i></span><span class="tyg"><i>tygodnie: narty i szczyty</i></span></div>' + h : '<p class="note">Jeszcze nikt nie zdobył pucharu.</p>');
   }
 
   // --- rekordy 23 skoczni: najdłuższy ustany skok ze wszystkich dni; ▶ ogląda go w grze ---
@@ -121,7 +121,7 @@
         if (!r) return `<li${dz}><span class="hn">${E(h.name)}<small>K${h.k}</small></span><span class="by"></span><span class="mm none">–</span><span></span></li>`;
         return `<li${dz} title="${E(`${h.name} K${h.k}: ${mm1(r.m)} m, ${r.nick}, ${dayWords(r.day)}`)}">` +
           `<span class="hn">${E(h.name)}<small>K${h.k}</small></span><span class="by">${who(r)}</span><span class="mm">${mm1(r.m)} m</span>` +
-          (r.gid && r.odblok && r.odblok > (T.day || "") ? `<button type="button" class="rpl" disabled title="Skok ze Szczytowania miesiąca, można go obejrzeć od ${dayWords(r.odblok)}" aria-label="Skok można obejrzeć od ${dayWords(r.odblok)}">▶</button>` :
+          (r.gid && r.odblok && r.odblok > (T.day || "") ? `<button type="button" class="rpl" disabled title="Skok ze Szczytowania tygodnia, można go obejrzeć od ${dayWords(r.odblok)}" aria-label="Skok można obejrzeć od ${dayWords(r.odblok)}">▶</button>` :
             r.gid ? `<button type="button" class="rpl" data-gid="${E(r.gid)}" title="Obejrzyj skok: ${E(r.nick)}, ${mm1(r.m)} m" aria-label="Obejrzyj rekordowy skok">▶</button>` : "<span></span>") + "</li>";
       }).join("") + "</ul></div>").join("");
   }
@@ -133,7 +133,7 @@
 
   // --- za co są puchary ---
   $("leg").innerHTML = [["y", "Narty roku", "najwięcej punktów w roku, Skocznie dnia"], ["m", "Narty miesiąca", "najwięcej punktów w miesiącu, Skocznie dnia"],
-    ["w", "Narty tygodnia", "najwięcej punktów w tygodniu, Skocznie dnia"], ["s", "Szczyt miesiąca", "najwięcej punktów w miesiącu, Szczytowanie miesiąca"]]
+    ["w", "Narty tygodnia", "najwięcej punktów w tygodniu, Skocznie dnia"], ["s", "Szczyt tygodnia", "najwięcej punktów w tygodniu, Szczytowanie tygodnia"]]
     .map(([t, b, o]) => `<li>${ski(t)}<span><b>${b}</b><br>${o}</span></li>`).join("");
 
   // --- wejście: telemark/strona.js po każdym odczycie ---

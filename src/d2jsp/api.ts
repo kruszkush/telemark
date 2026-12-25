@@ -211,11 +211,11 @@ export interface MapPrize {
   swoje: number;
   swojePkt: number;
 }
-/** Stan mapy „Szczytowania miesiąca” (lotnik/serwer/telemark-mapa.js: widok); gra bierze z niego tabelę i godziny skoczni. */
+/** Stan mapy „Szczytowania tygodnia” (lotnik/serwer/telemark-mapa.js: widok); gra bierze z niego tabelę i godziny skoczni. */
 export interface MapState {
   /** Zegar serwera w sekundach. */
   czas: number;
-  /** `swieci`: dziś, jutro i pojutrze, ucięte do końca miesiąca; brak u starszego serwera. */
+  /** `swieci`: dziś, jutro i pojutrze, ucięte do końca tygodnia; brak u starszego serwera. */
   skocznie: { id: string; tab: MapRow[]; swieci?: MapShift[] }[];
 }
 export interface MapTicket {

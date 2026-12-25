@@ -29,7 +29,7 @@ assert avatars, "brak awatarów w data.json"
 
 dane = "const HILLS = %s;\nconst AVATARS = %s;" % (json.dumps(lista, ensure_ascii=False), json.dumps(avatars, ensure_ascii=False))
 dane += "\nconst WYG = %s;" % (SRC / "skocznie.json").read_text(encoding="utf-8")
-# czcionki gry do mapy „Szczytowanie miesiąca”
+# czcionki gry do mapy „Szczytowanie tygodnia”
 b64 = lambda p: base64.b64encode(p.read_bytes()).decode()
 font = "".join('@font-face{font-family:"%s";font-display:swap;src:url(data:font/woff2;base64,%s) format("woff2");unicode-range:%s}\n' % x for x in (
     ("Silkscreen", b64(GRA / "node_modules/@fontsource/silkscreen/files/silkscreen-latin-400-normal.woff2"), "U+0000-00FF,U+2013-2014"),

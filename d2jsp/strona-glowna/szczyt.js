@@ -1,8 +1,8 @@
-// „Szczytowanie miesiąca” na stronie Telemarka: mapa 23 skoczni, karta skoczni, tabela na żywo, pasek „Na żywo”.
+// „Szczytowanie tygodnia” na stronie Telemarka: mapa 23 skoczni, karta skoczni, tabela na żywo, pasek „Na żywo”.
 // Wygląd: przyjęte makiety proto/walka-o-skocznie i proto/szczyt-nowe-zasady (makieta.js); plany docs/plan_szczytowanie.md
 // i docs/plan_szczyt_nowe_zasady.md. Teren i reflektory rysuje mapa.js, zegary, liczniki i monety liczy zarobek.js.
 // Dane: /tm/mapa serwera (lotnik/serwer/telemark-mapa.js) co 60 s i nowy stan od gry po każdym skoku (tmSzczytStan).
-// Strzałka przy tabeli pokazuje zamknięty miesiąc: jego mapę, tabelę i skoki do obejrzenia (/tm/mapa z kluczem miesiąca).
+// Strzałka przy tabeli pokazuje zamknięty tydzień: jego mapę, tabelę i skoki do obejrzenia (/tm/mapa z kluczem tygodnia).
 // Skok otwiera telemark/strona.js (tmSkacz); po zamknięciu okna gry woła tmPoGrze. HILLS, WYG i D.avatars wpisuje skrypt strony.
 (function () {
   const PROD = location.hostname === "kruszkush.github.io" && !location.pathname.includes("/test/");
@@ -16,7 +16,6 @@
     "#1f9e8f", "#ffd9a0", "#6b5bd6", "#9be8b0", "#b03060", "#ffe34d", "#5c8a2e", "#c9a6ff", "#ff9d8a", "#2f6fb0", "#a89060", "#f4f4f4"];
   const BIERNIK = { Zajęcza: "Zajęczą", Polana: "Polanę", Wrzosowa: "Wrzosową", Mroźna: "Mroźną", Słoneczna: "Słoneczną", Ćwiczebna: "Ćwiczebną", Wieczorna: "Wieczorną", Lodowa: "Lodową", Halna: "Halną", Sokola: "Sokolą", Orla: "Orlą", Jodłowa: "Jodłową", Turnia: "Turnię", Kozica: "Kozicę", Smrekowa: "Smrekową", Lawina: "Lawinę", Wichura: "Wichurę", Olbrzym: "Olbrzyma" };
   const NA = { Zajęcza: "Zajęczej", Polana: "Polanie", Wrzosowa: "Wrzosowej", Mroźna: "Mroźnej", Słoneczna: "Słonecznej", Ćwiczebna: "Ćwiczebnej", Wieczorna: "Wieczornej", Lodowa: "Lodowej", Halna: "Halnej", Sokola: "Sokolej", Orla: "Orlej", Jodłowa: "Jodłowej", Grań: "Grani", Turnia: "Turni", Kozica: "Kozicy", Przełęcz: "Przełęczy", Smrekowa: "Smrekowej", Szczyt: "Szczycie", Lawina: "Lawinie", Wichura: "Wichurze", Lodowiec: "Lodowcu", Grzmot: "Grzmocie", Olbrzym: "Olbrzymie" };
-  const MIES = ["Styczeń", "Luty", "Marzec", "Kwiecień", "Maj", "Czerwiec", "Lipiec", "Sierpień", "Wrzesień", "Październik", "Listopad", "Grudzień"];
   const MIES_D = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"];
   const bier = (h) => BIERNIK[h.name] || h.name;
   const p1 = (x) => x.toFixed(1).replace(".", ",");
@@ -27,17 +26,17 @@
   const graOtwarta = () => document.body.classList.contains("tm-on");
 
   SEKCJA.innerHTML = `<div class="zyb"><div class="zywo"><span class="l"><i></i>NA ŻYWO</span><div class="w" id="szZywo"></div></div><div class="cie"><div class="pol dop"><span class="l">${kupka(100)}DORZUCILI</span><div class="w" id="szPula"></div></div><div class="pol cek" id="szCieR" hidden><span class="l">CIEKAWOSTKI</span><div id="szCie"></div></div></div></div>
-<div class="gram"><div class="ram"><div class="tyt px"><b>Szczytowanie miesiąca</b><span id="szKoniec"></span></div>
+<div class="gram"><div class="ram"><div class="tyt px"><b>Szczytowanie tygodnia</b><span id="szKoniec"></span></div>
 <div class="map flagi lad-ob" id="szMap"><canvas id="szC1"></canvas><canvas id="szC2"></canvas><canvas id="szC4"></canvas><canvas id="szC3"></canvas><div class="snop" id="szSnop" hidden></div></div><ul class="zas" id="szZas"></ul>
 <div class="kar" id="szKar" hidden></div></div>
-<div class="obok"><div class="obwn"><div class="card tz"><h2 class="mies"><span id="szTyt">Kto wygrywa</span><span id="szMies" hidden><button type="button" id="szPop" aria-label="Poprzedni miesiąc" title="Poprzedni miesiąc">‹</button><button type="button" id="szNas" aria-label="Następny miesiąc" title="Następny miesiąc">›</button></span></h2><p class="nagr" id="szNagr"></p><ol id="szTz"></ol></div><div class="card tw" id="szTw"></div></div></div></div>
+<div class="obok"><div class="obwn"><div class="card tz"><h2 class="mies"><span id="szTyt">Kto wygrywa</span><span id="szMies" hidden><button type="button" id="szPop" aria-label="Poprzedni tydzień" title="Poprzedni tydzień">‹</button><button type="button" id="szNas" aria-label="Następny tydzień" title="Następny tydzień">›</button></span></h2><p class="nagr" id="szNagr"></p><ol id="szTz"></ol></div><div class="card tw" id="szTw"></div></div></div></div>
 <details class="card lista"><summary>Lista wszystkich skoczni</summary><ul id="szLista"></ul></details>`;
   const $ = (i) => document.getElementById(i);
 
   const S = HILLS.slice().sort((a, b) => a.k - b.k).map((h) => ({ ...h, wiatr: 0, pod: true, tab: [], wl: null, pula: null, swieci: [] }));
   const sk = (id) => S.find((h) => h.id === id);
   let ST = null, odebrano = 0; // stan, który widać na mapie, i kiedy przyszedł (zegar strony)
-  let AKT = null; // { j, t }: ostatni stan trwającego miesiąca; przy oglądaniu poprzedniego ST to stary miesiąc
+  let AKT = null; // { j, t }: ostatni stan trwającego tygodnia; przy oglądaniu poprzedniego ST to stary tydzień
   const przeszly = () => !!ST && !!AKT && ST !== AKT.j;
   let M = null, ruch = null, wyb = null, swoje = null, zmienione = new Map();
 
@@ -170,7 +169,7 @@
     if (w) k.style.setProperty("--k", kol(w.uid));
     const reszta = h.tab.filter((t) => !w || t.uid !== w.uid);
     k.innerHTML = `<button type="button" class="x" aria-label="Zamknij">✕</button><div class="gk"><h3 class="px">${h.name} <small>K${h.k}</small></h3><div class="wia" title="Wiatr ${h.pod ? "pod narty" : "w plecy"}, przez cały sezon taki sam"><canvas id="szRek"></canvas><span><b><span class="px">${p1(h.wiatr)}</span> m/s</b>${h.pod ? "pod narty" : "w plecy"}</span></div></div>
-    ${w ? `<div class="wl"><canvas class="pix2"></canvas><span><b>${E(w.nick)}</b>${ST.zamkniety ? "na koniec miesiąca" : odKiedy(w.od)}<br><span id="szZar" class="${swieci(h) ? "biegnie" : ""}">${licz(zarS(h), swieci(h))}</span> pkt zarobku</span></div>
+    ${w ? `<div class="wl"><canvas class="pix2"></canvas><span><b>${E(w.nick)}</b>${ST.zamkniety ? "na koniec tygodnia" : odKiedy(w.od)}<br><span id="szZar" class="${swieci(h) ? "biegnie" : ""}">${licz(zarS(h), swieci(h))}</span> pkt zarobku</span></div>
     <div class="li2"><div><i>Odległość</i><b><span class="px">${p1(w.m)}</span> m</b></div><div><i>Punkty ${stary(w)}</i><b><span class="px">${p1(w.p)}</span> pkt</b></div></div>`
       : `<div class="wl"><span class="pix2 nicz"></span><span><b>Niczyja</b>${reszta.length ? "nikt jej jeszcze nie zdobył" : "nikt tu jeszcze nie skakał"}</span></div>`}
     <ol class="nast${ST.zamkniety ? " og" : ""}" aria-label="Kolejne miejsca na tej skoczni">${reszta.map((t, q) => `<li class="${me && t.uid === me ? "ja" : ""}"><span>${q + (w ? 2 : 1)}.</span>${av(t)}<b>${E(t.nick)}</b><span class="n">${t.m == null ? "–" : p1(t.m) + " m"}</span><span class="n">${t.m == null ? "–" : p1(t.p) + " pkt"}</span>${ST.zamkniety ? (t.gid ? `<button type="button" class="ogl" data-gid="${E(t.gid)}" aria-label="Obejrzyj skok ${E(t.nick)}" title="Obejrzyj skok">▶</button>` : "<span></span>") : ""}</li>`).join("")}</ol>
@@ -206,8 +205,7 @@
     const me = ja(), L = kolej(), ol = $("szTz"), przew = ol.scrollTop, szer = ol.clientWidth - (innerWidth > 900 ? 16 : 0) - 68;
     kolejnosc = L.map((g) => g.uid).join();
     ol.classList.toggle("kon", !!ST.zamkniety);
-    const m = `${MIES_D[+ST.key.slice(6, 8) - 1]}`;
-    ol.innerHTML = ST.zamkniety ? L.map((g, i) => `<li data-u="${E(g.uid)}" style="--k:${kol(g.uid)}" class="${g.uid === me ? "ja" : ""}"><span class="m">${i + 1}</span>${av(g)}<span class="n">${E(g.nick)}<small>${i ? `${cal(pktG(L[0]) - pktG(g))} straty` : g.pkt > 0 ? `zdobywa szczyt ${m}` : ""}</small></span><span class="pk"><span>${cal(pktG(g))}</span></span></li>`).join("") : L.map((g, i) => `<li data-u="${E(g.uid)}" style="--k:${kol(g.uid)}" class="${g.uid === me ? "ja" : ""} ${zm[g.uid] > 0 ? "plus" : zm[g.uid] < 0 ? "minus" : ""}"><span class="m">${i + 1}</span>${av(g)}${i ? "" : CZAPKA}<span class="n">${E(g.nick)}<small>${odmiana(g.ile, "skocznia", "skocznie", "skoczni")}</small></span><span class="pk"><span>${cal(pktG(g))}</span><small class="${naGodz(g) ? "" : "zero"}">+${naGodz(g)} na godz.</small></span>${dzisHTML(g)}${kwad(g.dzis, szer)}<i class="pas3"></i></li>`).join("") || '<li style="display:block;cursor:default" class="pusto">Jeszcze nikt nie skakał.</li>';
+    ol.innerHTML = ST.zamkniety ? L.map((g, i) => `<li data-u="${E(g.uid)}" style="--k:${kol(g.uid)}" class="${g.uid === me ? "ja" : ""}"><span class="m">${i + 1}</span>${av(g)}<span class="n">${E(g.nick)}<small>${i ? `${cal(pktG(L[0]) - pktG(g))} straty` : g.pkt > 0 ? "zdobywa szczyt tygodnia" : ""}</small></span><span class="pk"><span>${cal(pktG(g))}</span></span></li>`).join("") : L.map((g, i) => `<li data-u="${E(g.uid)}" style="--k:${kol(g.uid)}" class="${g.uid === me ? "ja" : ""} ${zm[g.uid] > 0 ? "plus" : zm[g.uid] < 0 ? "minus" : ""}"><span class="m">${i + 1}</span>${av(g)}${i ? "" : CZAPKA}<span class="n">${E(g.nick)}<small>${odmiana(g.ile, "skocznia", "skocznie", "skoczni")}</small></span><span class="pk"><span>${cal(pktG(g))}</span><small class="${naGodz(g) ? "" : "zero"}">+${naGodz(g)} na godz.</small></span>${dzisHTML(g)}${kwad(g.dzis, szer)}<i class="pas3"></i></li>`).join("") || '<li style="display:block;cursor:default" class="pusto">Jeszcze nikt nie skakał.</li>';
     ol.scrollTop = przew;
     const L30 = ST.sezon.limit, n = dzis(), tw = $("szTw");
     const sl = !przeszly() && S.filter((h) => h.wl && me && h.wl.uid === me && slabsza(h.wl) > 0).sort((a, b) => slabsza(b.wl) - slabsza(a.wl))[0];
@@ -221,6 +219,11 @@
   $("szTz").addEventListener("mouseleave", () => filtr(null));
 
   const waw = Z.waw;
+  // tydzień od poniedziałku do niedzieli, w której kończy się sezon: „28.12–3.01”, w jednym miesiącu „21–27.12”
+  function tydzien() {
+    const nd = waw(ST.sezon.do - 1)[0], pn = new Date(Date.parse(nd + "T12:00:00Z") - 6 * 864e5).toISOString().slice(0, 10), m = (d) => d.slice(5, 7);
+    return `${+pn.slice(8)}${m(pn) === m(nd) ? "" : "." + m(pn)}–${+nd.slice(8)}.${m(nd)}`;
+  }
   function kiedy(t) { const [d, g] = waw(t), dz = waw(teraz())[0]; return (d === dz ? "" : d === waw(teraz() - 86400)[0] ? "wczoraj " : `${+d.slice(8)}.${d.slice(5, 7)} `) + g; }
   let ostatniNr = 0, ostatniW = 0;
   function pasek() {
@@ -231,12 +234,12 @@
     ostatniW = W[0] ? W[0].nr : 0;
     $("szPula").innerHTML = W.map((x, i) => `<button type="button" data-id="${E(x.hill)}" class="${nowyW && !i ? "nowy" : ""}"><small>${kiedy(x.t)}</small>${av(x)}<b>${E(x.nick)}</b> <em>+${x.ile}</em> na ${NA[sk(x.hill).name]}<small class="jest">już ${x.pula}</small></button>`).join("") || '<p class="pusto">Nikt jeszcze nie dorzucił do nagrody.</p>';
   }
-  // Pasek, ciekawostki i lista mówią o trwającym miesiącu: klik wraca do niego ze starej mapy.
+  // Pasek, ciekawostki i lista mówią o trwającym tygodniu: klik wraca do niego ze starej mapy.
   for (const el of [$("szZywo"), $("szPula"), $("szCie")]) {
     el.addEventListener("mouseover", (e) => { const b = e.target.closest("button"); if (b && !wyb && !przeszly()) wskaz(b.dataset.id); });
     el.addEventListener("mouseleave", () => { if (!wyb) wskaz(null); });
   }
-  for (const el of [$("szZywo"), $("szPula"), $("szCie"), $("szLista")]) el.addEventListener("click", (e) => { const b = e.target.closest("[data-id]"); if (b) { terazMies(); karta(b.dataset.id); } });
+  for (const el of [$("szZywo"), $("szPula"), $("szCie"), $("szLista")]) el.addEventListener("click", (e) => { const b = e.target.closest("[data-id]"); if (b) { terazTydz(); karta(b.dataset.id); } });
 
   // --- ciekawostki o próbach, liczone z tabel skoczni; jedna naraz ---
   const skokow = (n) => odmiana(n, "skok", "skoki", "skoków");
@@ -273,18 +276,18 @@
     for (const [x, y] of b.lampy) { for (const [r, a] of [[7, 0.12], [5, 0.2], [3, 0.35]]) { g.fillStyle = `rgba(255,222,120,${a})`; for (let q = -r; q <= r; q++) { const w = Math.floor(Math.sqrt(r * r - q * q)); g.fillRect(x - w, y - 6 + q, 2 * w + 1, 1); } } g.fillStyle = "#fffff0"; g.fillRect(x - 1, y - 7, 3, 1); }
   }
   function napisy() {
-    const st = ST.zamkniety, mi = +ST.key.slice(6, 8) - 1, L = st ? kolej() : [];
-    $("szTyt").textContent = st ? `${MIES[mi]}, koniec` : "Kto wygrywa";
+    const st = ST.zamkniety, L = st ? kolej() : [];
+    $("szTyt").textContent = st ? `Tydzień ${tydzien()}, koniec` : "Kto wygrywa";
     $("szMies").hidden = !przeszly() && !ST.poprzedni; $("szPop").disabled = !ST.poprzedni; $("szNas").disabled = !przeszly();
     if (st) {
-      $("szKoniec").textContent = `${MIES[mi]}, koniec`;
-      $("szNagr").innerHTML = `<svg class="cup"><use href="#szczyt-znak"/></svg><span>Szczyt ${MIES_D[mi]}: <b>${L[0] && L[0].pkt > 0 ? E(L[0].nick) : "nikt"}</b></span>`;
+      $("szKoniec").textContent = `Tydzień ${tydzien()}, koniec`;
+      $("szNagr").innerHTML = `<svg class="cup"><use href="#szczyt-znak"/></svg><span>Szczyt tygodnia: <b>${L[0] && L[0].pkt > 0 ? E(L[0].nick) : "nikt"}</b></span>`;
       return;
     }
-    const z = ST.sezon, d = waw(z.do - 1)[0], koniec = `${+d.slice(8)} ${MIES_D[+d.slice(5, 7) - 1]}`, szczyt = `szczyt ${MIES_D[+d.slice(5, 7) - 1]}`;
+    const z = ST.sezon, d = waw(z.do - 1)[0], koniec = `${+d.slice(8)} ${MIES_D[+d.slice(5, 7) - 1]}`;
     const zost = z.do - teraz(), dni = Math.floor(zost / 86400), godz = Math.max(0, Math.floor(zost / 3600));
-    $("szKoniec").textContent = z.proba ? "Miesiąc próbny, widzisz go tylko Ty" : przed() ? `Skakać można ${odKtorej()}` : dni >= 1 ? `Koniec za ${dni} ${dni === 1 ? "dzień" : "dni"}` : `Koniec za ${godz} h`;
-    $("szNagr").innerHTML = `<svg class="cup"><use href="#szczyt-znak"/></svg><span><b>${szczyt[0].toUpperCase() + szczyt.slice(1)}</b>, gramy do ${koniec}</span>`;
+    $("szKoniec").textContent = z.proba ? "Sezon próbny, widzisz go tylko Ty" : przed() ? `Skakać można ${odKtorej()}` : dni >= 1 ? `Koniec za ${dni} ${dni === 1 ? "dzień" : "dni"}` : `Koniec za ${godz} h`;
+    $("szNagr").innerHTML = `<svg class="cup"><use href="#szczyt-znak"/></svg><span><b>Szczyt tygodnia</b>, gramy do ${new Date(d + "T12:00:00Z").getUTCDay() ? "" : "niedzieli "}${koniec}</span>`;
     const zas = [[kupka(130), `<b>Odbierz komuś skocznię, dostaniesz nagrodę</b> od razu, co najmniej ${z.start} punktów. Tak samo za pobicie swojego wyniku na własnej skoczni.`], [kupka(300), `<b>Każdy nieudany skok</b> dorzuca do nagrody ${z.dorzut} punktów.`],
       ['<canvas class="obr" width="39" height="30"></canvas>', `<b>Oświetlona skocznia</b> zarabia właścicielowi ${z.naGodzine} punktów na godzinę. Każda świeci 4 godziny dziennie, codziennie o innej porze. W nocy nie świeci żadna.`],
       ['<svg class="lam" viewBox="0 0 13 13" shape-rendering="crispEdges"><path d="M5 1h3v6h3v1h-1v1H9v1H8v1H7v1H6v-1H5v-1H4V9H3V8H2V7h3z" fill="#ff8b7a"/></svg>', "<b>Wynik do pobicia powoli słabnie</b>, więc każdą skocznię da się odebrać."]].map(([i, t]) => `<li>${i}<span>${t}</span></li>`).join("");
@@ -314,9 +317,9 @@
   }
   function przyjmij(j, poSkoku) {
     if (!j || !j.start) return;
-    const A = AKT && AKT.j, sez = (k) => /^m/.test(k);
+    const A = AKT && AKT.j, sez = (k) => /^[mw]/.test(k);
     if (A && A.key === j.key && (j.wersja < A.wersja || (j.wersja === A.wersja && j.nr < A.nr))) return; // starszy od tego, co już widać
-    if (A && sez(A.key) && sez(j.key) && j.key < A.key) return; // skok dosłany po końcu miesiąca: nowy miesiąc zostaje
+    if (A && sez(A.key) && sez(j.key) && j.key < A.key) return; // skok dosłany po końcu tygodnia: nowy tydzień zostaje
     if (poSkoku) zapamietajSwoje(j); else dolozSwoje(j);
     const stary = przeszly(), nowy = !A || A.key !== j.key;
     // świeże dorzuty (cudze i własne) spadną na mapę przy najbliższym rysowaniu; te sprzed przejęcia skoczni już nie
@@ -331,7 +334,7 @@
     wczytaj(AKT, nowy);
     if (!graOtwarta()) rysuj();
   }
-  // Stan na mapę i do tabeli; `nowy`: inny miesiąc niż widoczny, więc zmiany właścicieli nie błyskają.
+  // Stan na mapę i do tabeli; `nowy`: inny tydzień niż widoczny, więc zmiany właścicieli nie błyskają.
   function wczytaj({ j, t }, nowy) {
     ST = j; odebrano = t;
     if (nowy) zmienione.clear();
@@ -342,12 +345,12 @@
       Object.assign(h, { wiatr: Math.abs(x.wiatr), pod: x.wiatr < 0, tab: x.tab, wl: x.wl, pula: x.pula, swieci: x.swieci });
     }
   }
-  // --- poprzednie miesiące ---
+  // --- poprzednie tygodnie ---
   const STARE = new Map();
   let prosba = 0;
-  function terazMies() { prosba++; if (przeszly()) { zamknijKarte(); wczytaj(AKT, true); rysuj(); } }
-  async function miesiac(key) {
-    if (!AKT || key === AKT.j.key) return terazMies();
+  function terazTydz() { prosba++; if (przeszly()) { zamknijKarte(); wczytaj(AKT, true); rysuj(); } }
+  async function tydzienStary(key) {
+    if (!AKT || key === AKT.j.key) return terazTydz();
     const moja = ++prosba;
     if (!STARE.has(key)) { try { STARE.set(key, { j: await pytaj({ key }), t: performance.now() }); } catch (e) { return; } }
     const s = STARE.get(key);
@@ -355,9 +358,10 @@
     if (moja !== prosba || !AKT) return;
     zamknijKarte(); wczytaj(s, true); rysuj();
   }
-  const nastepny = (k) => { const d = new Date(Date.UTC(+k.slice(1, 5), +k.slice(6, 8), 1)); return "m" + d.toISOString().slice(0, 7); };
-  $("szPop").addEventListener("click", () => miesiac(ST.poprzedni));
-  $("szNas").addEventListener("click", () => miesiac(nastepny(ST.key)));
+  // następny po oglądanym: ten, który wskazuje na niego jako poprzedni (do starych tygodni wchodzi się po kolei wstecz)
+  const nastepny = (k) => { const s = [...STARE.values()].find((x) => x.j.poprzedni === k); return s ? s.j.key : AKT.j.key; };
+  $("szPop").addEventListener("click", () => tydzienStary(ST.poprzedni));
+  $("szNas").addEventListener("click", () => tydzienStary(nastepny(ST.key)));
 
   function rysuj() {
     if (!ST) return;
@@ -405,7 +409,7 @@
     odswiezKonto();
     try {
       const s = sesja(), proba = AKT && AKT.j.sezon.proba;
-      // Token idzie tylko przed startem sezonu: miesiąc próbny widzi jedynie swoje konto.
+      // Token idzie tylko przed startem sezonu: sezon próbny widzi jedynie swoje konto.
       let j = await pytaj(proba && s ? { token: s.token } : {});
       if (!j.start && s && !proba) j = await pytaj({ token: s.token });
       if (j.start) przyjmij(j, false); else schowaj();

@@ -19,10 +19,10 @@
 .chip.chg{background:rgba(47,158,110,.12);border-color:rgba(47,158,110,.5);font-weight:600}
 .hm{gap:7px}.hm:last-child{border:0}.hm .ml{width:auto;gap:7px;font-size:13.5px}.hm .ml b{width:98px}.hm .ml .chip,.hm .ml .e{width:132px;flex:none;max-width:none}
 .hm .chip,.hy .chip{font-size:12px!important;padding:3px 7px 3px 4px;gap:2px}.hm .chip .cup,.hy .chip .cup{font-size:16px}.hm .chips{gap:4px}
-.hm .mg{width:132px;flex:none;display:flex;overflow:hidden}.hm .mg .chip{width:132px}.hm .e{color:var(--mute);padding-left:8px}
+.hm .tyg{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.hm .e{color:var(--mute);padding-left:8px}
 .hy{padding:6px 0;background:none;border-radius:0;margin-bottom:0}.hy b{width:98px;font-size:13.5px}
 .hm.gl{padding:4px 0 2px;border:0;font-size:12px;color:var(--mute)}.hm.gl i{font-style:normal}.hm.gl .ml i{width:132px;font-size:12px}
-.hm .mg .rav,.hm .chip .rav,#cupTab .rav{box-shadow:0 0 0 1px var(--line)}
+.hm .chip .rav,#cupTab .rav{box-shadow:0 0 0 1px var(--line)}
 #cupTab th:first-child,#cupTab td:first-child{width:44px}#cupTab td:nth-child(2){width:230px}#cupTab tr.lead td{background:var(--goldbg)}#cupTab .shelf .cup{font-size:22px}
 .leg{margin:0;padding:0;list-style:none}.leg li{display:grid;grid-template-columns:26px 1fr;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:13.5px;color:var(--mute)}
 .leg li:last-child{border:0}.leg b{color:var(--ink)}.leg .cup{font-size:20px}
@@ -34,6 +34,5 @@ details.card summary{cursor:pointer;font-weight:700;font-size:15px}.side summary
  .sd .pas{flex-wrap:wrap;gap:8px;padding:14px}.sd .kiedy{margin:0}.sd .playbtn{width:100%;font-size:19px}
  .lid{grid-template-columns:1fr}.lid button{border-left:0}.lid button:nth-child(n+2){border-top:1px solid var(--line)}
  .rk3{grid-template-columns:minmax(0,1fr)}
- .hm .ml .chip,.hm .mg,.hm .mg .chip,.hm .ml .e{width:auto}.hm.gl{display:none}#cupTab td:nth-child(2){width:auto}
- .hm .mg:has(.e),.hm .mg:empty{display:none}
+ .hm .ml .chip,.hm .ml .e{width:auto}.hm.gl{display:none}#cupTab td:nth-child(2){width:auto}
 }

@@ -22,11 +22,11 @@ test("zegar: odlicza do startu, w trakcie sekundy, po ostatnich godzinach nic ni
   assert.equal(Z.zegar(odc, PN + 20 * H - 3).tekst, "0:00:03");
   assert.equal(Z.zegar(odc, PN + 48 * H).k, "z4");
 });
-test("godziny na kartę: dziś, jutro, w trakcie, 24:00, koniec miesiąca", () => {
+test("godziny na kartę: dziś, jutro, w trakcie, 24:00, koniec tygodnia", () => {
   assert.equal(zwykle(Z.godziny(odc, PN + 14 * H)), "dziś od 16:00 do 20:00, za 2 h");
   assert.equal(zwykle(Z.godziny(odc, PN + 19 * H)), "od 16:00 do 20:00, jeszcze 1 h");
   assert.equal(zwykle(Z.godziny(odc, PN + 21 * H)), "jutro od 20:00 do 24:00, za 23 h");
-  assert.equal(Z.godziny([], PN), "w tym miesiącu już nie zarabia");
+  assert.equal(Z.godziny([], PN), "w tym tygodniu już nie zarabia");
 });
 test("przyrost liczy tylko godziny świecenia", () => {
   assert.equal(Z.przyrost(odc, PN, PN + 86400), 800);

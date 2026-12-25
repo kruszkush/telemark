@@ -1,4 +1,4 @@
-/** Teksty skoku z mapy „Szczytowanie miesiąca” (docs/plan_szczytowanie.md, „Okno po skoku: wszystkie stany”). */
+/** Teksty skoku z mapy „Szczytowanie tygodnia” (docs/plan_szczytowanie.md, „Okno po skoku: wszystkie stany”). */
 const one = (x: number) => x.toFixed(1).replace(".", ",");
 
 const failedJumps = (n: number) => {
@@ -8,7 +8,7 @@ const failedJumps = (n: number) => {
 };
 
 export const MAP_TEXT = {
-  title: "Szczytowanie miesiąca",
+  title: "Szczytowanie tygodnia",
   back: "Wróć na mapę",
   exit: "Wróć na mapę (ten skok przepada)",
   again: "Jeszcze raz",
@@ -23,7 +23,7 @@ export const MAP_TEXT = {
   equal: "Tyle samo punktów to za mało",
   noPoints: "Zero punktów nie wystarczy",
   copy: "Ten skok powtarza wcześniejszy, więc się nie liczy",
-  over: "Miesiąc już się skończył, skok się nie liczy",
+  over: "Tydzień już się skończył, skok się nie liczy",
   trial: "Skok na próbę",
   trialNote: "Ten skok nie liczy się na mapie. Zaloguj się, żeby zdobywać skocznie.",
   yourJump: "Twój skok",
@@ -47,7 +47,7 @@ export const MAP_TEXT = {
   earnsNow: (rate: number, to: string) => `Zarabia Ci ${rate} na godzinę, dziś do ${to}`,
   earnsLater: (rate: number, today: boolean, from: string, to: string) =>
     `Zarobi Ci ${rate} na godzinę, ${today ? "dziś" : "jutro"} od ${from} do ${to}`,
-  earnsNoMore: "W tym miesiącu już nie zarabia",
+  earnsNoMore: "W tym tygodniu już nie zarabia",
   points: one,
   meters: one,
   place: "#",

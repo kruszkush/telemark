@@ -1,4 +1,4 @@
-// Zrzuty strony ze „Szczytowaniem miesiąca” na przykładowym stanie (gracze z proto/walka-o-skocznie), bez serwera.
+// Zrzuty strony ze „Szczytowaniem tygodnia” na przykładowym stanie (gracze z proto/walka-o-skocznie), bez serwera.
 // Użycie: python3 scripts/d2jsp-strona.py /tmp/x.html test 99.9 x && node scripts/szczyt-strona.mjs /tmp/x.html <folder zrzutów>
 import { createServer } from "node:http";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
@@ -10,8 +10,8 @@ const [HTML, OUT] = [process.argv[2], resolve(process.argv[3])];
 mkdirSync(OUT, { recursive: true });
 const T = JSON.parse(readFileSync("proto/walka-o-skocznie/tabele-2026-12-22.json", "utf8"));
 T.day = new Date().toLocaleDateString("sv-SE");
-T.slawa[0].puchary.push("s2026-12", "y2026"); const drugi = T.okresy[0].rows[1];
-T.slawa.push({ nick: drugi.nick, uid: drugi.uid, puchary: ["s2026-11"] });
+T.slawa[0].puchary.push("s2026-49", "s2026-51", "s2026-52", "w2026-49", "w2026-50", "w2026-51", "w2026-52", "w2026-53", "y2026"); const drugi = T.okresy[0].rows[1];
+T.slawa.push({ nick: drugi.nick, uid: drugi.uid, puchary: ["s2026-50", "s2026-53", "s2027-01"] });
 const uid = Object.fromEntries(T.okresy.flatMap((o) => o.rows.map((r) => [r.nick, r.uid])));
 const N = ["Unknown-X", "sasax", "osk4rr", "hef", "Kupcia", "Grzegorz_Braun", "Kryste_Panie", "James_On"];
 const HILLS = JSON.parse(/const HILLS = (\[.*?\]);/s.exec(readFileSync(HTML, "utf8"))[1]);
@@ -20,7 +20,8 @@ const kto = (i) => ({ uid: uid[N[i]] ?? "u" + i, nick: N[i] });
 const chwila = (day, h, m = 0) => Z.polnoc(day) + h * 3600 + m * 60;
 const DZIEN = "2027-01-12", teraz = chwila(DZIEN, 17, 45);
 const GRUPY = ["mała", "średnia", "mamucia"].map((g) => ({ ids: HILLS.filter((h) => h.g === g).map((h) => h.id) }));
-const ZAS = Z.zasadySezonu("m2027-01", GRUPY, chwila("2026-12-24", 20));
+// tydzień 11–17.01; zaczęty wcześniej, żeby właściciele mieli skocznie od kilku dni
+const ZAS = { ...Z.zasadySezonu("m2027-01", GRUPY, chwila("2026-12-24", 20)), do: Z.polnoc("2027-01-18") };
 const NAG = { "own-27": 150, "own-23": 225, "own-34": 650, "own-31": 100, "own-15": 125, "own-26": 100, "own-17": 150 };
 function stan({ pusty = false, nr = 40, t = teraz } = {}) {
   const day = Z.dzienChwili(t);
@@ -36,14 +37,14 @@ function stan({ pusty = false, nr = 40, t = teraz } = {}) {
     return { ...kto(i), kolor: i, pkt: 9000 - i * 777.3, nag, dzisZar: moje.reduce((s, h) => s + Z.zarobek(ZAS, h.id, Math.max(h.wl.od, Z.polnoc(day)), t), 0), dzisNag: nag, ile: moje.length, dzis: [24, 30, 17, 11, 7, 0, 20, 3][i] }; });
   const zywo = pusty ? [] : [[1, 3, "own-23", 12, 125], [0, 2, "own-31", 34, 100], [4, null, "own-15", 71, 0], [2, 1, "own-26", 1500, 125], [6, 4, "own-17", 3000, 100], [4, 4, "own-27", 3600, 150]].map(([a, b, hill, m, nag], i) => ({ nr: nr - 20 - i, hill, t: t - m * 60, nag, kto: N[a], komu: b === null ? null : N[b] }));
   const dorzuty = pusty ? [] : [[3, "own-23", 2, 225], [4, "own-27", 6, 150], [5, "own-34", 9, 650], [0, "own-21", 17, 175], [6, "own-24", 25, 200]].map(([a, hill, m, pula], i) => ({ nr: nr - i, hill, t: t - m * 60, ile: 25, pula, ...kto(a) }));
-  return { start: true, key: "m2027-01", wersja: 0, nr, czas: t, day, sezon: { od: ZAS.od, do: ZAS.do, naGodzine: 200, start: 100, dorzut: 25, limit: 30, proba: false }, skocznie, gracze, zywo, dorzuty, zamkniety: false, poprzedni: "m2026-12" };
+  return { start: true, key: "w2027-02", wersja: 0, nr, czas: t, day, sezon: { od: ZAS.od, do: ZAS.do, naGodzine: 200, start: 100, dorzut: 25, limit: 30, proba: false }, skocznie, gracze, zywo, dorzuty, zamkniety: false, poprzedni: "w2027-01" };
 }
-// Zamknięty miesiąc: inni właściciele, skoki z numerami, bez skoków dzisiaj.
+// Zamknięty tydzień: inni właściciele, skoki z numerami, bez skoków dzisiaj.
 function stary() {
   const s = stan();
-  for (const h of s.skocznie) { h.tab.forEach((t, i) => { t.gid = "2612" + h.id.slice(-2) + "a".repeat(9) + i; t.d = 0; }); if (h.wl) h.wl.gid = h.tab[0].gid; h.swieci = []; }
+  for (const h of s.skocznie) { h.tab.forEach((t, i) => { t.gid = "2741" + h.id.slice(-2) + "a".repeat(9) + i; t.d = 0; }); if (h.wl) h.wl.gid = h.tab[0].gid; h.swieci = []; }
   s.gracze = s.gracze.map((g, i) => ({ ...g, pkt: 41210 - i * 3150.4, dzis: 0, dzisZar: 0, dzisNag: 0 }));
-  return { ...s, key: "m2026-12", zamkniety: true, poprzedni: null };
+  return { ...s, key: "w2027-01", sezon: { ...s.sezon, do: ZAS.do - 7 * 86400 }, zamkniety: true, poprzedni: null };
 }
 const server = createServer((req, res) => {
   const p = new URL(req.url, "http://x").pathname, f = p === "/" ? HTML : p === "/telemark/strona.js" ? "d2jsp/strona.js" : p === "/telemark/baner.png" ? "d2jsp/strona-glowna/baner.png" : "";
@@ -84,18 +85,18 @@ const PROBY = [
   }),
   () => run("stary", { viewport: { width: 1920, height: 1080 } }, async (p, z) => {
     const ok = (w, co) => { if (!w) { zle++; console.log("stary:", co); } }, tyt = () => p.textContent("#szTyt");
-    ok(await p.isDisabled("#szNas"), "strzałka w przód działa bez poprzedniego miesiąca");
-    await p.click("#szPop"); await p.waitForFunction(() => document.getElementById("szTyt").textContent === "Grudzień, koniec");
+    ok(await p.isDisabled("#szNas"), "strzałka w przód działa bez poprzedniego tygodnia");
+    await p.click("#szPop"); await p.waitForFunction(() => document.getElementById("szTyt").textContent === "Tydzień 4–10.01, koniec");
     await z("strona");
-    ok(await p.isDisabled("#szPop"), "strzałka wstecz przed pierwszy miesiąc");
-    await p.evaluate((j) => window.tmSzczytStan(j), stan({ nr: 42 })); ok((await tyt()) === "Grudzień, koniec", "nowy stan zabrał oglądany miesiąc");
+    ok(await p.isDisabled("#szPop"), "strzałka wstecz przed pierwszy tydzień");
+    await p.evaluate((j) => window.tmSzczytStan(j), stan({ nr: 42 })); ok((await tyt()) === "Tydzień 4–10.01, koniec", "nowy stan zabrał oglądany tydzień");
     await p.click('.sk[data-id="own-23"]'); await p.waitForTimeout(400); await z("karta");
-    ok(!(await p.$("#szczyt [data-skacz]")), "na karcie zamkniętego miesiąca jest Skacz");
-    await p.click("#szczyt .nast [data-gid]"); await p.waitForTimeout(300); ok(await p.$('iframe[src*="ogladaj=2612"]'), "▶ nie otwiera skoku");
+    ok(!(await p.$("#szczyt [data-skacz]")), "na karcie zamkniętego tygodnia jest Skacz");
+    await p.click("#szczyt .nast [data-gid]"); await p.waitForTimeout(300); ok(await p.$('iframe[src*="ogladaj=2741"]'), "▶ nie otwiera skoku");
     await p.evaluate(() => document.querySelectorAll(".tm-okno").forEach((x) => x.remove()));
   }),
-  // te same godziny co przyciski makiety: rano, wieczór, noc; ostatni dzień miesiąca, gdy część skoczni już nie zarobi
-  ...[["rano", DZIEN, 10, 0], ["wieczor", DZIEN, 21, 0], ["noc", "2027-01-13", 3, 0], ["ostatni", "2027-01-31", 16, 30]].map(([n, d, h, m]) => () => run(n, { viewport: { width: 1920, height: 1080 } }, async (p, z) => {
+  // te same godziny co przyciski makiety: rano, wieczór, noc; ostatni dzień tygodnia, gdy część skoczni już nie zarobi
+  ...[["rano", DZIEN, 10, 0], ["wieczor", DZIEN, 21, 0], ["noc", "2027-01-13", 3, 0], ["ostatni", "2027-01-17", 16, 30]].map(([n, d, h, m]) => () => run(n, { viewport: { width: 1920, height: 1080 } }, async (p, z) => {
     const ile = await p.locator("#szczyt .sk.swieci").count(), ma = ZAS.skocznie.filter((id) => Z.odcinki(ZAS, id, d).some((o) => o.od <= chwila(d, h, m) && chwila(d, h, m) < o.do)).length;
     if (ile !== ma || (n === "noc" && ile)) { zle++; console.log(n, "świeci", ile, "powinno", ma); }
     await z("strona");
@@ -123,7 +124,7 @@ const PROBY = [
   }, dane))(stan()),
   () => run("powrot", { viewport: { width: 1920, height: 1080 } }, async (p) => {
     await p.click("#szPop"); await p.waitForTimeout(400); await p.click("#szNas"); await p.waitForTimeout(400);
-    if ((await p.textContent("#szTyt")) !== "Kto wygrywa") { zle++; console.log("nie wraca do trwającego miesiąca"); }
+    if ((await p.textContent("#szTyt")) !== "Kto wygrywa") { zle++; console.log("nie wraca do trwającego tygodnia"); }
     await p.click('#lid [data-tab="w"]'); await p.waitForTimeout(300);
     if (!(await p.$('iframe[src*="tab=w"]'))) { zle++; console.log("lider nie otwiera tabeli tygodnia"); }
   }),

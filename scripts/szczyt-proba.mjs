@@ -1,4 +1,4 @@
-// Próba skoku z mapy „Szczytowanie miesiąca” (docs/plan_szczytowanie.md, krok 6): gra z dist-d2jsp w oknie strony
+// Próba skoku z mapy „Szczytowanie tygodnia” (docs/plan_szczytowanie.md, krok 6): gra z dist-d2jsp w oknie strony
 // (d2jsp/strona.js) na localhost:8801, serwer lotnik-test, konto próbne z lotnik/out. Prawdziwe skoki myszą albo palcem.
 // Użycie: node scripts/szczyt-proba.mjs <folder zrzutów> mysz|palec|siec|gosc|strona|stronatel|wyjscie|wyjscietel [skocznia]
 // wyjscie, wyjscietel: „X” w trakcie skoku pyta, po skoku zamyka od razu; też w Skoczniach dnia

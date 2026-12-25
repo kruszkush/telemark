@@ -20,7 +20,7 @@ export function hillInfo(id: string): { id: string; name: string; kPointM: numbe
   return hill ? { id: hill.id, name: hill.name, kPointM: hill.kPointM } : null;
 }
 
-/** Wiatr na belce wzdłuż skoczni (m/s, + w plecy) dla ziarna skoku; mapa „Szczytowanie miesiąca” dobiera nim ziarna. */
+/** Wiatr na belce wzdłuż skoczni (m/s, + w plecy) dla ziarna skoku; mapa „Szczytowanie tygodnia” dobiera nim ziarna. */
 export function windAtGate(id: string, seed: number): number | null {
   const hill = ownHill(id);
   return hill ? startTrainingJump(hill, seed >>> 0).state.wind.xMPerS : null;
