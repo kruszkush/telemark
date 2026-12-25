@@ -1,6 +1,12 @@
-# Szczytowanie miesiąca (dawniej robocza nazwa „Walka o skocznie”): ustalenia z Mateuszem (rozmowa 22.12.2026)
+# Szczytowanie tygodnia (do 25.12.2026 „Szczytowanie miesiąca”, dawniej robocza nazwa „Walka o skocznie”): ustalenia z Mateuszem (rozmowa 22.12.2026)
 
 Druga gra obok Skoczni dnia, na miesiąc albo dłużej. Na żywo od 23.12.2026 (zastąpione 24.12: „w grze jej nie ma”). Pierwsza makieta: `proto/walka-o-skocznie/index.html` (składa `zbuduj.py`, klika i robi zrzuty `sprawdz.mjs <folder>`). Mateusz przyjął szóstą wersję makiety 23.12 („tak, przyjęta”). Makieta jest wzorem wyglądu dla prawdziwej gry.
+
+## Tygodnie (Mateusz 25.12.2026: „niech to będzie turniej tygodniowy”)
+- Gra trwa od poniedziałku 0:00 do niedzieli o północy, co 7 dni. Trwająca od 25.12 kończy się 27.12 o północy i jest pierwszym tygodniem. Nowy tydzień: pusta mapa, 0 punktów, nowy wiatr, ostatnia stawka; godziny zarabiania dalej przesuwają się codziennie o jedną porę.
+- Nazwa „Szczytowanie tygodnia”, nagroda „szczyt tygodnia”. W historii mistrzów szczyty stoją w wierszu miesiąca pod nartami tygodni. Plan: `docs/plan_szczyt_tygodnia.md`.
+- Zastępuje niżej wszystko o miesiącu jako sezonie, szczycie miesiąca, początku w lutym i nazwie.
+- Do zrobienia (Mateusz 25.12): skocznia z nagrodą ponad 300 i ponad 500 ma się wyróżniać; trzy pomysły w `proto/nagrody-pulapy/arkusz.png`, czekają na jego wybór.
 
 ## Nowe zasady punktów (rozmowa 24.12.2026; na prawdziwej grze od 24.12.2026, skakać można od 25.12 od 12:00; makieta `proto/szczyt-nowe-zasady/`, przyjęta przez Mateusza 24.12: „Wygląda to dobrze”)
 Powód: skargi z forum (wątek t=110645916, strony 54–57). Skocznie zarabiają całą dobę, a o północy wyniki słabną i wraca 30 skoków, więc kto skacze po północy, zarabia, gdy inni śpią (24.12 między 0:00 a 0:19 były 22 przejęcia, potem żadnego do 8:00; osk4rr z 1447 punktów na 12430).
@@ -38,7 +44,7 @@ Powód: skargi z forum (wątek t=110645916, strony 54–57). Skocznie zarabiają
 - Widać, że punkty rosną na żywo: w tabeli i na mapie. Na mapie ruch: śnieg i świąteczne ozdoby (bałwan, czapka Mikołaja).
 - Przy liderach Skoczni dnia wracają informacje z dawnego rankingu: miesiąc, który tydzień, narty do zdobycia, punkty na dzień.
 - Dół strony: tabela pucharów na całą szerokość pod mapą, pod nią historia mistrzów obok „Za co są puchary”.
-- Nazwa gry: Szczytowanie miesiąca (22.12). Nagroda: szczyt stycznia, szczyt lutego itd.
+- Zastąpione (25.12, tygodnie): nazwa gry: Szczytowanie miesiąca (22.12). Nagroda: szczyt stycznia, szczyt lutego itd.
 - Mapa zawsze nocna, ozdoby świąteczne włączone, ładowanie punktu jako cienka obwódka awatara.
 - Start 23.12.2026, od razu gdy gra jest gotowa. Końcówka grudnia i cały styczeń liczą się jako jeden miesiąc, od lutego zwykłe miesiące (Mateusz 23.12; zastąpione: start od pierwszego dnia miesiąca). Nagroda za pierwszy sezon: szczyt stycznia.
 - Zbanowani w Skoczniach dnia są zbanowani także tutaj (Mateusz 23.12).
@@ -57,10 +63,10 @@ Powód: skargi z forum (wątek t=110645916, strony 54–57). Skocznie zarabiają
 
 ## Moje propozycje, widoczne na makiecie i przyjęte razem z nią 23.12 (osobno o nich nie rozmawialiśmy)
 - Wynik właściciela słabnie co dzień (na makiecie 2 punkty), żeby nie zarabiał bez grania. Tak samo słabną wyniki wszystkich w tabeli skoczni, więc pierwsze miejsce ma zawsze właściciel.
-- Sezon to miesiąc kalendarzowy: potem pusta mapa i nowe wiatry; zwycięzca dostaje „szczyt miesiąca” (zielona góra) w historii i tabeli pucharów.
+- Zastąpione (25.12, tygodnie): sezon to miesiąc kalendarzowy: potem pusta mapa i nowe wiatry; zwycięzca dostaje „szczyt miesiąca” (zielona góra) w historii i tabeli pucharów.
 - Każda skocznia daje tyle samo: 100 punktów na godzinę (setki, żeby licznik ruszał się na oczach).
 - Tabele tygodnia, miesiąca i roku przechodzą ze strony do gry (przełącznik Dziś, Tydzień, Miesiąc, Rok); na stronie jeden rząd z czterema liderami.
-- Nagroda tylko za miesiąc („szczyt miesiąca”), bez tygodniowej i rocznej; rok widać po liczbie szczytów w tabeli pucharów. Nagroda i liczba dni do końca stoją nad tabelą.
+- Zastąpione (25.12, szczyt co tydzień): nagroda tylko za miesiąc („szczyt miesiąca”), bez tygodniowej i rocznej; rok widać po liczbie szczytów w tabeli pucharów. Nagroda i liczba dni do końca stoją nad tabelą.
 - Strzałka przy tabeli pokazuje końcową tabelę poprzednich miesięcy.
 - Awatary na mapie jako pikselowe flagi wbite w zeskok i delikatniejsze kolory terenu (domyślne na przyjętej makiecie; przełącznik na okrągłe zdjęcia był tylko do porównania).
 
