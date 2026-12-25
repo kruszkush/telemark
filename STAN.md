@@ -2,8 +2,8 @@
 
 Ustalenia: `docs/zasady_d2jsp.md` (Skocznie dnia), `docs/zasady_strona_telemark.md` (strona), `docs/zasady_walka_o_skocznie.md` (druga gra). Plan i model danych gry: `docs/plan_d2jsp.md`. Historia: `docs/history.md`.
 
-## Stan (24.12.2026, 20:05)
-- Na żywo: https://kruszkush.github.io/d2jsp-licznik/ (Skocznie dnia i „Szczytowanie miesiąca”), testowa pod `/test/`. Ostatnia wrzutka 24.12: strona 16.5 i 24.9-test, Telemark `20d02cb`, serwer lotnika z 24.12 (prod i test ten sam kod).
+## Stan (25.12.2026, 12:00)
+- Na żywo: https://kruszkush.github.io/d2jsp-licznik/ (Skocznie dnia i „Szczytowanie miesiąca”), testowa pod `/test/`. Ostatnia wrzutka 25.12 o 11:58: strona 16.6 i 25.0-test, Telemark `5a07991`, serwer lotnika z 25.12 (prod i test ten sam kod): właściciel bierze nagrodę za pobicie swojego wyniku.
 - „Szczytowanie miesiąca” ma nowe zasady punktów (4 godziny zarabiania po 200, nagroda w monetach, słabnięcie po 0,1). Prawdziwy sezon `m2027-01` wyzerowany 24.12 o 15:06, skakać można od 25.12 od 12:00 (przesunięte 24.12 o 19:58 z 20:00, bo Wigilia), koniec 31.01.2027. Stare punkty leżą w kopii `m2027-01-stare-zasady` w bazie.
 - Repo: gałąź `d2jsp`, po każdym commicie `git push moje d2jsp`; `origin` (autor gry) zablokowany. Serwer: `~/Vibe coding/lotnik/serwer/telemark.js` i `telemark-mapa.js`. Strona: `d2jsp/strona-glowna/`, składa ją `scripts/d2jsp-strona.py`.
 - Publikacja: `LICZNIK="$HOME/Vibe coding/d2jsp-licznik" sh scripts/d2jsp-publikuj.sh test|prod`; serwer `GCLOUD=~/google-cloud-sdk/bin/gcloud sh serwer/deploy.sh test` w lotniku. Wersję prod serwera wkleja Mateusz (24.12 wyjątkowo zrobił to Claude na jego słowo). Zmiana symulacji: najpierw `sh scripts/d2jsp-sim-do-lotnika.sh`.
@@ -11,7 +11,7 @@ Ustalenia: `docs/zasady_d2jsp.md` (Skocznie dnia), `docs/zasady_strona_telemark.
 
 ## Następny krok
 0. 25.12 po 12:00: czy pierwsi gracze skaczą i zarabiają (`node scripts/mapa-admin.mjs stan --prod` w lotniku), 26.12 o 8:05: czy w nocy nikomu nic nie przybyło z godzin i czy świecą skocznie z pory 8–12.
-1. Balans po 4 dniach, 28.12: `node scripts/mapa-admin.mjs nagrody --prod`, progi w `docs/plan_szczyt_nowe_zasady.md`. Zmiana liczb: `stawka`, bez zerowania.
+1. Balans po 4 dniach, 28.12 (także: ile nagród poszło za poprawianie własnego wyniku): `node scripts/mapa-admin.mjs nagrody --prod`, progi w `docs/plan_szczyt_nowe_zasady.md`. Zmiana liczb: `stawka`, bez zerowania.
 2. Zużycie bazy sprawdzić 27.12 i 2.01; 1.02 po 0:15 sprawdzić, czy przyznał się szczyt stycznia.
 3. Do oceny Mateusza: okno po skoku ma stałą wysokość, więc przy jednej lub dwóch osobach w tabeli zostaje pod nią duże czarne pole.
 
