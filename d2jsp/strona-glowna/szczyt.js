@@ -21,7 +21,8 @@
   const bier = (h) => BIERNIK[h.name] || h.name;
   const p1 = (x) => x.toFixed(1).replace(".", ",");
   const zapis = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
-  const sesja = () => { try { const s = JSON.parse(zapis((PROD ? "p." : "") + "lotnik.konto") || "null"); return s && s.token ? s : null; } catch (e) { return null; } };
+  const KONTO = (PROD ? "p." : "") + "lotnik.konto";
+  const sesja = () => { try { const s = JSON.parse(zapis(KONTO) || "null"); return s && s.token ? s : null; } catch (e) { return null; } };
   const ja = () => { const s = sesja(); return (s && s.konto && s.konto.uid) || null; };
   const graOtwarta = () => document.body.classList.contains("tm-on");
 
@@ -381,12 +382,27 @@
     if (!r.ok) throw Object.assign(new Error(), { status: r.status });
     return r.json();
   }
+  // Konto zapisuje się w przeglądarce przy zakładaniu, jeszcze bez numeru uid; po weryfikacji na forum trzeba je wziąć od nowa,
+  // bo bez numeru strona nie wie, które skoki i skocznie są gracza (osk4rr 25.12: „zostało 30 z 30” po 25 skokach).
+  async function odswiezKonto() {
+    const s = sesja();
+    if (!s || ja()) return;
+    const headers = { "Content-Type": "application/json" };
+    if (!PROD && zapis("lotnik.haslo")) headers["X-Lotnik-Haslo"] = zapis("lotnik.haslo");
+    try {
+      const r = await fetch(API + "/sessions", { method: "POST", headers, body: JSON.stringify({ token: s.token }) }), j = await r.json(), t = sesja();
+      if (!r.ok || !j.konto || !j.konto.uid || !t || t.token !== s.token) return; // w tym czasie mógł się wylogować
+      localStorage.setItem(KONTO, JSON.stringify({ ...t, konto: j.konto }));
+      if (!graOtwarta()) rysuj();
+    } catch (e) {} // brak sieci: następna próba przy kolejnym odczycie mapy
+  }
   let timer = 0, ostatnio = 0;
   async function pobierz() {
     clearTimeout(timer);
     timer = setTimeout(pobierz, ODSWIEZ_MS);
     if (document.hidden || graOtwarta()) return;
     ostatnio = Date.now();
+    odswiezKonto();
     try {
       const s = sesja(), proba = AKT && AKT.j.sezon.proba;
       // Token idzie tylko przed startem sezonu: miesiąc próbny widzi jedynie swoje konto.

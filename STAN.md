@@ -10,6 +10,7 @@ Ustalenia: `docs/zasady_d2jsp.md` (Skocznie dnia), `docs/zasady_strona_telemark.
 - Szybkie sprawdzenie: `npx vitest run src/d2jsp` (24.12: 42 przeszły, 1 pominięty) i `node test-telemark.mjs` w lotniku (24.12: wszystko ok). Inne: `node scripts/d2jsp-sim-node.mjs`, `node scripts/d2jsp-strona-zrzuty.mjs <folder>`, makieta `node proto/walka-o-skocznie/sprawdz.mjs <folder>`.
 
 ## Następny krok
+- Poprawka licznika „Twoje skoki dziś” (osk4rr, 25.12) jest w repo, na prawdziwą stronę jeszcze niewrzucona: czeka na zgodę Mateusza.
 0. 25.12 po 12:00: czy pierwsi gracze skaczą i zarabiają (`node scripts/mapa-admin.mjs stan --prod` w lotniku), 26.12 o 8:05: czy w nocy nikomu nic nie przybyło z godzin i czy świecą skocznie z pory 8–12.
 1. Balans po 4 dniach, 28.12 (także: ile nagród poszło za poprawianie własnego wyniku): `node scripts/mapa-admin.mjs nagrody --prod`, progi w `docs/plan_szczyt_nowe_zasady.md`. Zmiana liczb: `stawka`, bez zerowania.
 2. Zużycie bazy sprawdzić 27.12 i 2.01; 1.02 po 0:15 sprawdzić, czy przyznał się szczyt stycznia.
