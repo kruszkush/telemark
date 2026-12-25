@@ -43,3 +43,4 @@ TERAZ (15.11): Telemark na stronie głównej, czeka na pierwsze prawdziwe skoki 
 - 25.12 o 16:31: zarobek skoczni zmniejszony z 200 na 100 punktów na godzinę od północy 26.12 (Mateusz), poleceniem `stawka --godzina 100` na teście i na prawdziwym serwerze, bez wrzutki. Przed zmianą: z godzin 5352 punkty, z nagród 5375, 175 skoków; prowadził Unknown-X (3778,7, 14 skoczni).
 - 25.12: Szczytowanie przerobione z miesiąca na tygodnie, na teście (25.1-test). Krytyk znalazł m.in., że wrzutka serwera po północy w poniedziałek zgubiłaby skoki oddane od północy; sprawdzone na udawanej bazie z ustawianym zegarem.
 - 25.12 wieczorem: tygodnie weszły na prawdziwą grę (strona 16.8), punkty graczy bez zmian. Mateusz wybrał wersję A dużych nagród (skrzynie), wstawiona ze szkicu do gry.
+- 25.12 wieczorem: skrzynie przy dużych nagrodach na prawdziwej stronie (16.9), Mateusz: „Wrzuć skrzynie”.
