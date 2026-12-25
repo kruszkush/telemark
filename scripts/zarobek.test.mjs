@@ -49,3 +49,8 @@ test("skąd nagroda: odmiana i mieszane stawki", () => {
   assert.equal(Z.skad(p([12, 25])), "100 na start + 12 nieudanych skoków po 25");
   assert.equal(Z.skad(p([4, 25], [1, 10])), "100 na start + 5 nieudanych skoków za 110");
 });
+
+test("duża nagroda: ponad 300 skrzynia, ponad 500 wielka z iskrami", () => {
+  assert.deepEqual([100, 300, 325, 500, 525].map((n) => Z.nagroda(n).k), ["", "", "d1", "d1", "d2"]);
+  assert.deepEqual([300, 500, 525].map((n) => Z.nagroda(n).html.split('class="isk"').length - 1), [0, 0, 3]);
+});

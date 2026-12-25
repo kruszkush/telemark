@@ -22,7 +22,7 @@ const DZIEN = "2027-01-12", teraz = chwila(DZIEN, 17, 45);
 const GRUPY = ["mała", "średnia", "mamucia"].map((g) => ({ ids: HILLS.filter((h) => h.g === g).map((h) => h.id) }));
 // tydzień 11–17.01; zaczęty wcześniej, żeby właściciele mieli skocznie od kilku dni
 const ZAS = { ...Z.zasadySezonu("m2027-01", GRUPY, chwila("2026-12-24", 20)), do: Z.polnoc("2027-01-18") };
-const NAG = { "own-27": 150, "own-23": 225, "own-34": 650, "own-31": 100, "own-15": 125, "own-26": 100, "own-17": 150 };
+const NAG = { "own-21": 275, "own-28": 325, "own-25": 400, "own-30": 500, "own-27": 150, "own-23": 225, "own-34": 650, "own-31": 100, "own-15": 125, "own-26": 100, "own-17": 150 };
 function stan({ pusty = false, nr = 40, t = teraz } = {}) {
   const day = Z.dzienChwili(t);
   const skocznie = HILLS.map((h, i) => {
@@ -36,7 +36,7 @@ function stan({ pusty = false, nr = 40, t = teraz } = {}) {
   const gracze = pusty ? [] : N.map((n, i) => { const moje = skocznie.filter((h) => h.wl?.nick === n), nag = [850, 1150, 475, 225, 325, 0, 250, 0][i];
     return { ...kto(i), kolor: i, pkt: 9000 - i * 777.3, nag, dzisZar: moje.reduce((s, h) => s + Z.zarobek(ZAS, h.id, Math.max(h.wl.od, Z.polnoc(day)), t), 0), dzisNag: nag, ile: moje.length, dzis: [24, 30, 17, 11, 7, 0, 20, 3][i] }; });
   const zywo = pusty ? [] : [[1, 3, "own-23", 12, 125], [0, 2, "own-31", 34, 100], [4, null, "own-15", 71, 0], [2, 1, "own-26", 1500, 125], [6, 4, "own-17", 3000, 100], [4, 4, "own-27", 3600, 150]].map(([a, b, hill, m, nag], i) => ({ nr: nr - 20 - i, hill, t: t - m * 60, nag, kto: N[a], komu: b === null ? null : N[b] }));
-  const dorzuty = pusty ? [] : [[3, "own-23", 2, 225], [4, "own-27", 6, 150], [5, "own-34", 9, 650], [0, "own-21", 17, 175], [6, "own-24", 25, 200]].map(([a, hill, m, pula], i) => ({ nr: nr - i, hill, t: t - m * 60, ile: 25, pula, ...kto(a) }));
+  const dorzuty = pusty ? [] : [[3, "own-23", 2, 225], [4, "own-27", 6, 150], [5, "own-34", 9, 650], [0, "own-21", 17, 275], [6, "own-24", 25, 200]].map(([a, hill, m, pula], i) => ({ nr: nr - i, hill, t: t - m * 60, ile: 25, pula, ...kto(a) }));
   return { start: true, key: "w2027-02", wersja: 0, nr, czas: t, day, sezon: { od: ZAS.od, do: ZAS.do, naGodzine: 200, start: 100, dorzut: 25, limit: 30, proba: false }, skocznie, gracze, zywo, dorzuty, zamkniety: false, poprzedni: "w2027-01" };
 }
 // Zamknięty tydzień: inni właściciele, skoki z numerami, bez skoków dzisiaj.
@@ -112,6 +112,7 @@ const PROBY = [
     await p.evaluate((j) => window.tmSzczytStan(j), n); await p.waitForTimeout(300);
     ok((await p.$$eval("#szczyt .wpad b", (l) => l.map((x) => x.textContent).join())) === "+50", "zły opis monet: " + (await p.$$eval("#szczyt .wpad", (l) => l.map((x) => x.parentElement.dataset.id + x.textContent).join())));
     await p.waitForTimeout(700); await z("monety"); ok((await p.textContent('.sk[data-id="own-21"] .bon')) === "+" + h.pula.ile, "stosik nie urósł");
+    ok(await p.$('.sk[data-id="own-21"] .bon.d1'), "po dorzuceniu ponad 300 nie ma skrzyni");
   }, stan({ t: chwila(DZIEN, 20, 0) - 10 })),
   // droga gracza: okno gry, stan po skoku, zamknięcie okna; monety mają spaść do końca, choć strona zaraz pyta serwer o świeży stan
   ((dane) => () => run("pogrze", { viewport: { width: 1920, height: 1080 } }, async (p, z) => {

@@ -45,6 +45,14 @@ const ZAROBEK = (function () {
     [[6, 1], [0, 0], [11, 2]].forEach(([x, k]) => { const ile = w[[1, 0, 2][k]]; for (let q = 0; q < ile; q++) { const y = 12 - q * 2 - (k === 1 ? 1 : 0); px(x, y, 6, "#8a5a0c"); px(x, y - 1, 6, q === ile - 1 ? "#fff0a0" : "#ffcf3a"); px(x + 4, y - 1, 2, "#e8a820"); } });
     return `<svg class="kup" style="aspect-ratio:${w[2] ? 17 : 12}/13" viewBox="0 0 ${w[2] ? 17 : 12} 13" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`;
   }
+  // duża nagroda na mapie (Mateusz 25.12.2026, wersja A z proto/nagrody-pulapy): ponad 300 skrzynia, ponad 500 wielka skrzynia z iskrami
+  const FARBY = { k: "#2b1606", b: "#7a3f14", l: "#b3692a", y: "#ffcf3a", w: "#fff6c0", g: "#d99a1c" };
+  const SKRZYNIA = ["...kkkkkkkkkkkk...", "..klllllgglllllk..", ".kbbbbbbggbbbbbbk.", ".kbkkkkkkkkkkkkbk.", ".kk..wy.wyy.w..kk.", "..kwyygyyywyygyk..", ".kyygwyygyygwyyyk.", ".kkkkkkkkkkkkkkkk.", ".kllllllggllllllk.", ".kbbbbbgwwgbbbbbk.", ".kllllllggllllllk.", ".kbbbbbbbbbbbbbbk.", ".kkkkkkkkkkkkkkkk."];
+  const WIELKA = ["....kkkkkkkkkkkkkk....", "...klllllgggglllllk...", "..kbbbbbbggggbbbbbbk..", "..kbkkkkkkkkkkkkkkbk..", "..kk...wyy.wy..w..kk..", "...k.wyygywyygwyy.k...", "..kwyygyyyygyyyygyyk..", ".kyygywyygwyyygwyygyk.", ".kkkkkkkkkkkkkkkkkkkk.", ".klllllllgggglllllllk.", "ykbbbbbbbgwwgbbbbbbbkw", "gklllllllgggglllllllky", "ykbbbbbbbbbbbbbbbbbbkg", "gkkkkkkkkkkkkkkkkkkkky"];
+  const obraz = (l) => `<svg class="kup" style="aspect-ratio:${l[0].length}/${l.length}" viewBox="0 0 ${l[0].length} ${l.length}" shape-rendering="crispEdges" aria-hidden="true">${l.flatMap((r, y) => [...r].map((c, x) => (FARBY[c] ? `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${FARBY[c]}"/>` : ""))).join("")}</svg>`;
+  const ISKRA = '<i class="isk"><svg viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><path d="M3 0h1v2h1v1h2v1H5v1H4v2H3V5H2V4H0V3h2V2h1z" fill="#fffbe0"/></svg></i>';
+  // znak nagrody przy skoczni: `k` to klasa wielkości („”, d1, d2), `html` obrazek z liczbą
+  const nagroda = (n) => (n > 500 ? { k: "d2", html: `${obraz(WIELKA)}+${n}${ISKRA.repeat(3)}` } : n > 300 ? { k: "d1", html: `${obraz(SKRZYNIA)}+${n}` } : { k: "", html: `${kupka(n)}+${n}` });
   const obrazZegara = (on) => `<svg class="zeg" viewBox="0 0 13 13" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 0h5v1h2v1h1v2h1v5h-1v2h-1v1H9v1H4v-1H2v-1H1V9H0V4h1V2h1V1h2z" fill="${on ? "#ffd84d" : "#8f94b0"}"/><path d="M4 1h5v1h2v2h1v5h-1v2H9v1H4v-1H2V9H1V4h1V2h2z" fill="${on ? "#fffbe0" : "#20284e"}"/><path d="M6 3h1v3h3v1H6z" fill="${on ? "#3a2c06" : "#c3c9e6"}"/></svg>`;
 
   // Skąd nagroda: „100 na start + 5 nieudanych skoków po 25”; po zmianie stawki skoki mają różne kwoty, więc bez „po”.
@@ -55,6 +63,6 @@ const ZAROBEK = (function () {
     const rowne = pula.kto.every((k) => k.pkt * n === ile * k.n);
     return `${pula.start} na start + ${nieudane(n)} ${rowne ? "po " + ile / n : `za ${ile}`}`;
   }
-  return { odmiana, teraz, nastepny, tempo, przyrost, zaIle, zegar, waw, godziny, cal, licz, kupka, obrazZegara, skad };
+  return { odmiana, teraz, nastepny, tempo, przyrost, zaIle, zegar, waw, godziny, cal, licz, kupka, nagroda, obrazZegara, skad };
 })();
 if (typeof module !== "undefined") module.exports = ZAROBEK;

@@ -107,7 +107,7 @@
     // obwódka awatara dopełnia się, gdy skocznia zarabia kolejny punkt (przy 200 na godzinę co 18 s); zaczyna od prawdziwego miejsca
     const pt = 3600 / (Z.tempo(h.swieci, teraz()) || 200);
     b.style.setProperty("--k", kol(w.uid)); b.style.setProperty("--pt", pt.toFixed(2) + "s"); b.style.setProperty("--od", `-${((zarS(h) % 1) * pt).toFixed(2)}s`);
-    b.innerHTML = `<span class="flaga"><span class="kol"><canvas class="pix"></canvas></span></span>${on ? '<span class="plus1 px">+1</span><span class="plus01 px">+0,1</span>' : ""}${h.pula && !ST.zamkniety ? `<span class="bon">${kupka(h.pula.ile)}+${h.pula.ile}</span>` : ""}${naz}`;
+    b.innerHTML = `<span class="flaga"><span class="kol"><canvas class="pix"></canvas></span></span>${on ? '<span class="plus1 px">+1</span><span class="plus01 px">+0,1</span>' : ""}${h.pula && !ST.zamkniety ? `<span class="bon ${Z.nagroda(h.pula.ile).k}">${Z.nagroda(h.pula.ile).html}</span>` : ""}${naz}`;
     pikseluj(b.querySelector(".pix"), w);
   }
   // nieudany skok: monety spadają na stosik skoczni, potem rośnie liczba
@@ -115,7 +115,7 @@
   function wpada(id, x) {
     const h = sk(id), b = guzik(id), s = b.querySelector(".bon");
     if (!s || !h.pula) return;
-    const ma = (n) => { s.innerHTML = `${kupka(n)}+${n}`; };
+    const ma = (n) => { const q = Z.nagroda(n); s.className = "bon " + q.k; s.innerHTML = q.html; };
     ma(Math.max(h.pula.start, h.pula.ile - x.ile));
     b.insertAdjacentHTML("beforeend", `<span class="wpad"><i></i><i></i><i></i><b>${av(x)}+${x.ile}</b></span>`);
     const w = b.querySelector(".wpad"); b.classList.add("rzuca");

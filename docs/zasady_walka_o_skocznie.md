@@ -6,7 +6,7 @@ Druga gra obok Skoczni dnia, na miesiąc albo dłużej. Na żywo od 23.12.2026 (
 - Gra trwa od poniedziałku 0:00 do niedzieli o północy, co 7 dni. Trwająca od 25.12 kończy się 27.12 o północy i jest pierwszym tygodniem. Nowy tydzień: pusta mapa, 0 punktów, nowy wiatr, ostatnia stawka; godziny zarabiania dalej przesuwają się codziennie o jedną porę.
 - Nazwa „Szczytowanie tygodnia”, nagroda „szczyt tygodnia”. W historii mistrzów szczyty stoją w wierszu miesiąca pod nartami tygodni. Plan: `docs/plan_szczyt_tygodnia.md`.
 - Zastępuje niżej wszystko o miesiącu jako sezonie, szczycie miesiąca, początku w lutym i nazwie.
-- Do zrobienia (Mateusz 25.12): skocznia z nagrodą ponad 300 i ponad 500 ma się wyróżniać; trzy pomysły w `proto/nagrody-pulapy/arkusz.png`, czekają na jego wybór.
+- Duże nagrody (Mateusz 25.12: „wersję A”, z `proto/nagrody-pulapy/arkusz.png`): na mapie nagroda ponad 300 to skrzynia ze złotem zamiast monet, ponad 500 większa skrzynia z iskrami i większą liczbą. Równe 300 i 500 zostają stopień niżej. Karta skoczni i paski nad mapą mają dalej monety.
 
 ## Nowe zasady punktów (rozmowa 24.12.2026; na prawdziwej grze od 24.12.2026, skakać można od 25.12 od 12:00; makieta `proto/szczyt-nowe-zasady/`, przyjęta przez Mateusza 24.12: „Wygląda to dobrze”)
 Powód: skargi z forum (wątek t=110645916, strony 54–57). Skocznie zarabiają całą dobę, a o północy wyniki słabną i wraca 30 skoków, więc kto skacze po północy, zarabia, gdy inni śpią (24.12 między 0:00 a 0:19 były 22 przejęcia, potem żadnego do 8:00; osk4rr z 1447 punktów na 12430).
