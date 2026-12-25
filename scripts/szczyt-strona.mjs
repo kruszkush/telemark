@@ -34,7 +34,7 @@ function stan({ pusty = false, nr = 40, t = teraz } = {}) {
   });
   const gracze = pusty ? [] : N.map((n, i) => { const moje = skocznie.filter((h) => h.wl?.nick === n), nag = [850, 1150, 475, 225, 325, 0, 250, 0][i];
     return { ...kto(i), kolor: i, pkt: 9000 - i * 777.3, nag, dzisZar: moje.reduce((s, h) => s + Z.zarobek(ZAS, h.id, Math.max(h.wl.od, Z.polnoc(day)), t), 0), dzisNag: nag, ile: moje.length, dzis: [24, 30, 17, 11, 7, 0, 20, 3][i] }; });
-  const zywo = pusty ? [] : [[1, 3, "own-23", 12, 125], [0, 2, "own-31", 34, 100], [4, null, "own-15", 71, 0], [2, 1, "own-26", 1500, 125], [6, 4, "own-17", 3000, 100]].map(([a, b, hill, m, nag], i) => ({ nr: nr - 20 - i, hill, t: t - m * 60, nag, kto: N[a], komu: b === null ? null : N[b] }));
+  const zywo = pusty ? [] : [[1, 3, "own-23", 12, 125], [0, 2, "own-31", 34, 100], [4, null, "own-15", 71, 0], [2, 1, "own-26", 1500, 125], [6, 4, "own-17", 3000, 100], [4, 4, "own-27", 3600, 150]].map(([a, b, hill, m, nag], i) => ({ nr: nr - 20 - i, hill, t: t - m * 60, nag, kto: N[a], komu: b === null ? null : N[b] }));
   const dorzuty = pusty ? [] : [[3, "own-23", 2, 225], [4, "own-27", 6, 150], [5, "own-34", 9, 650], [0, "own-21", 17, 175], [6, "own-24", 25, 200]].map(([a, hill, m, pula], i) => ({ nr: nr - i, hill, t: t - m * 60, ile: 25, pula, ...kto(a) }));
   return { start: true, key: "m2027-01", wersja: 0, nr, czas: t, day, sezon: { od: ZAS.od, do: ZAS.do, naGodzine: 200, start: 100, dorzut: 25, limit: 30, proba: false }, skocznie, gracze, zywo, dorzuty, zamkniety: false, poprzedni: "m2026-12" };
 }

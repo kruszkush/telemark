@@ -96,14 +96,14 @@ export function Earning({ shifts, now }: { shifts: readonly MapShift[]; now: num
   );
 }
 
-/** Nagroda, którą gracz właśnie dostał za przejęcie skoczni. */
-export const Prize = ({ prize }: { prize: MapPrize }) => (
+/** Nagroda, którą gracz właśnie dostał za przejęcie skoczni albo (`own`) za pobicie swojego wyniku na własnej. */
+export const Prize = ({ prize, own }: { prize: MapPrize; own: boolean }) => (
   <div className="mw-prize won">
     <span className="mw-stack">
       <CoinStack prize={prize.ile} />
     </span>
     <span>
-      <b>+{prize.ile}</b> {M.prizeFor}
+      <b>+{prize.ile}</b> {own ? M.prizeForOwn : M.prizeFor}
       <small>{prizeText(prize)}</small>
     </span>
   </div>
@@ -112,7 +112,7 @@ export const Prize = ({ prize }: { prize: MapPrize }) => (
 /** Tyle po otwarciu okna nagroda przeskakuje na nową liczbę: ostatnia moneta już leży na stosiku. */
 const JUMP_MS = 900;
 
-/** Nieudany skok na cudzej skoczni: monety spadają na stosik, a nagroda rośnie na oczach gracza. */
+/** Nieudany skok: monety spadają na stosik, a nagroda rośnie na oczach gracza. */
 export function Added({ added, prize, hill }: { added: number; prize: number | null; hill: string }) {
   const [landed, setLanded] = useState(false);
   useEffect(() => {

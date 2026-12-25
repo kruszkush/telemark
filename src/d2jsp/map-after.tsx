@@ -133,12 +133,12 @@ function Scores({ game, saved }: { game: GameScore | null; saved: MapSaved | nul
   );
 }
 
-/** Co skok dał: nagrodę za przejęcie i godziny zarabiania albo monety dorzucone do nagrody na cudzej skoczni. */
+/** Co skok dał: nagrodę za przejęcie albo pobicie swojego wyniku i godziny zarabiania, albo monety dorzucone do nagrody. */
 function Coins({ saved, shifts, name }: { saved: MapSaved; shifts: readonly MapShift[] | undefined; name: string }) {
-  if (saved.wynik === "zdobyta") {
+  if (saved.wynik === "zdobyta" || saved.wynik === "poprawiona") {
     return (
       <>
-        {saved.nag && <Prize prize={saved.nag} />}
+        {saved.nag && <Prize prize={saved.nag} own={saved.wynik === "poprawiona"} />}
         {shifts && <Earning shifts={shifts} now={saved.stan.czas} />}
       </>
     );
@@ -206,7 +206,7 @@ export function AfterJump({
   }, [onBack, ready]);
   return (
     <div className="mw-back">
-      {saved?.wynik === "zdobyta" && saved.nag && <CoinRain prize={saved.nag.ile} />}
+      {saved?.nag && <CoinRain prize={saved.nag.ile} />}
       <div
         className={won ? "mw ok" : "mw"}
         role="dialog"

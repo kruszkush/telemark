@@ -162,7 +162,7 @@
   function linie(h, moja) {
     const on = swieci(h), p = h.pula, sa = Z.teraz(h.swieci, teraz()) || Z.nastepny(h.swieci, teraz()), R = p ? p.kto.length : 0;
     const kd = R ? `<span class="kd">Dorzucili ${p.kto.slice(0, 3).map((k) => `<span>${av(k)}${E(k.nick)} ${k.pkt}</span>`).join("")}${R > 3 ? `<span>i ${R - 3} ${R === 4 ? "inny" : "innych"}</span>` : ""}</span>` : "";
-    return `<div class="dwie">${p ? `<div>${kupka(p.ile)}<span>${moja ? "Nagroda dla tego, kto Ci ją zabierze" : "Za przejęcie od razu"}<b class="mon"><span class="px">+${p.ile}</span> pkt</b><u>${Z.skad(p)}</u>${kd}</span></div>` : ""}<div class="${on ? "on" : ""}">${Z.obrazZegara(on)}<span>${sa ? `${moja ? (on ? "Zarabia Ci" : "Zarobi Ci") : p ? "Potem zarabia" : on ? "Zarabia" : "Zarobi"} ${sa.naGodzine} pkt na godzinę` : "Godziny zarabiania"}<b id="szKiedy">${Z.godziny(h.swieci, teraz())}</b></span></div></div>`;
+    return `<div class="dwie">${p ? `<div>${kupka(p.ile)}<span>${moja ? "Za pobicie swojego wyniku od razu" : "Za przejęcie od razu"}<b class="mon"><span class="px">+${p.ile}</span> pkt</b><u>${Z.skad(p)}</u>${kd}</span></div>` : ""}<div class="${on ? "on" : ""}">${Z.obrazZegara(on)}<span>${sa ? `${moja ? (on ? "Zarabia Ci" : "Zarobi Ci") : p ? "Potem zarabia" : on ? "Zarabia" : "Zarobi"} ${sa.naGodzine} pkt na godzinę` : "Godziny zarabiania"}<b id="szKiedy">${Z.godziny(h.swieci, teraz())}</b></span></div></div>`;
   }
   function trescKarty() {
     const h = sk(wyb), k = $("szKar"), w = h.wl, me = ja(), n = dzis(), moja = !!w && !!me && w.uid === me, L = ST.sezon.limit, lista = k.querySelector(".nast"), przew = lista ? lista.scrollTop : 0;
@@ -225,7 +225,7 @@
   function pasek() {
     const L = AKT.j.zywo.slice().sort((a, b) => b.nr - a.nr).slice(0, 12), nowy = ostatniNr && L[0] && L[0].nr > ostatniNr;
     ostatniNr = L[0] ? L[0].nr : 0;
-    $("szZywo").innerHTML = L.map((z, i) => `<button type="button" data-id="${E(z.hill)}" class="${nowy && !i ? "nowy" : ""}"><small>${kiedy(z.t)}</small><b>${E(z.kto)}</b> ${z.komu ? "zabiera" : "zajmuje"} <b>${bier(sk(z.hill))}</b>${z.komu ? ` graczowi ${E(z.komu)}` : ""}${z.nag ? `<em>${kupka(z.nag)}+${z.nag}</em>` : ""}</button>`).join("") || '<p class="pusto">Wszystkie skocznie są jeszcze niczyje.</p>';
+    $("szZywo").innerHTML = L.map((z, i) => `<button type="button" data-id="${E(z.hill)}" class="${nowy && !i ? "nowy" : ""}"><small>${kiedy(z.t)}</small><b>${E(z.kto)}</b> ${z.komu === z.kto ? `poprawia swój wynik na <b>${NA[sk(z.hill).name]}</b>` : `${z.komu ? "zabiera" : "zajmuje"} <b>${bier(sk(z.hill))}</b>${z.komu ? ` graczowi ${E(z.komu)}` : ""}`}${z.nag ? `<em>${kupka(z.nag)}+${z.nag}</em>` : ""}</button>`).join("") || '<p class="pusto">Wszystkie skocznie są jeszcze niczyje.</p>';
     const W = AKT.j.dorzuty.slice().sort((a, b) => b.nr - a.nr), nowyW = ostatniW && W[0] && W[0].nr > ostatniW;
     ostatniW = W[0] ? W[0].nr : 0;
     $("szPula").innerHTML = W.map((x, i) => `<button type="button" data-id="${E(x.hill)}" class="${nowyW && !i ? "nowy" : ""}"><small>${kiedy(x.t)}</small>${av(x)}<b>${E(x.nick)}</b> <em>+${x.ile}</em> na ${NA[sk(x.hill).name]}<small class="jest">już ${x.pula}</small></button>`).join("") || '<p class="pusto">Nikt jeszcze nie dorzucił do nagrody.</p>';
@@ -284,7 +284,7 @@
     const zost = z.do - teraz(), dni = Math.floor(zost / 86400), godz = Math.max(0, Math.floor(zost / 3600));
     $("szKoniec").textContent = z.proba ? "Miesiąc próbny, widzisz go tylko Ty" : przed() ? `Skakać można ${odKtorej()}` : dni >= 1 ? `Koniec za ${dni} ${dni === 1 ? "dzień" : "dni"}` : `Koniec za ${godz} h`;
     $("szNagr").innerHTML = `<svg class="cup"><use href="#szczyt-znak"/></svg><span><b>${szczyt[0].toUpperCase() + szczyt.slice(1)}</b>, gramy do ${koniec}</span>`;
-    const zas = [[kupka(130), `<b>Odbierz komuś skocznię, dostaniesz nagrodę</b> od razu, co najmniej ${z.start} punktów.`], [kupka(300), `<b>Każdy nieudany skok</b> dorzuca do nagrody ${z.dorzut} punktów.`],
+    const zas = [[kupka(130), `<b>Odbierz komuś skocznię, dostaniesz nagrodę</b> od razu, co najmniej ${z.start} punktów. Tak samo za pobicie swojego wyniku na własnej skoczni.`], [kupka(300), `<b>Każdy nieudany skok</b> dorzuca do nagrody ${z.dorzut} punktów.`],
       ['<canvas class="obr" width="39" height="30"></canvas>', `<b>Oświetlona skocznia</b> zarabia właścicielowi ${z.naGodzine} punktów na godzinę. Każda świeci 4 godziny dziennie, codziennie o innej porze. W nocy nie świeci żadna.`],
       ['<svg class="lam" viewBox="0 0 13 13" shape-rendering="crispEdges"><path d="M5 1h3v6h3v1h-1v1H9v1H8v1H7v1H6v-1H5v-1H4V9H3V8H2V7h3z" fill="#ff8b7a"/></svg>', "<b>Wynik do pobicia powoli słabnie</b>, więc każdą skocznię da się odebrać."]].map(([i, t]) => `<li>${i}<span>${t}</span></li>`).join("");
     if (zas !== zasady) { zasady = zas; $("szZas").innerHTML = zas; obrazek($("szZas").querySelector(".obr")); }

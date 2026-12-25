@@ -32,6 +32,7 @@ export const MAP_TEXT = {
   empty: "nikt tu jeszcze nie skakał",
   fell: "upadek",
   prizeFor: "za przejęcie",
+  prizeForOwn: "za pobicie swojego wyniku",
   /**
    * Z czego jest nagroda: `each` to kwota za jeden skok, null, gdy skoki dorzucały po różne kwoty. Twarde spacje
    * (\u00a0) trzymają liczbę przy jej słowie, gdy na telefonie tekst łamie się na dwie linie.

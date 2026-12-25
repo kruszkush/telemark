@@ -241,7 +241,7 @@ export interface MapSaved {
   dzis: number;
   /** Wynik do pobicia w chwili lądowania (p0: przed osłabieniem); null, gdy skocznia była pusta. */
   cel: { p: number; p0: number; m: number; nick: string; moj: boolean } | null;
-  /** Nagroda za przejęcie; null, gdy skocznia była niczyja. Tych trzech pól nie ma u starszego serwera. */
+  /** Nagroda za przejęcie albo pobicie swojego wyniku; null, gdy skocznia była niczyja. Tych trzech pól nie ma u starszego serwera. */
   nag?: MapPrize | null;
   /** Ile ten nieudany skok dorzucił do nagrody (0: nic) i ile ona teraz wynosi. */
   dorzut?: number;
