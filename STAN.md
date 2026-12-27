@@ -10,6 +10,7 @@ Ustalenia: `docs/zasady_d2jsp.md` (Skocznie dnia), `docs/zasady_strona_telemark.
 - Szybkie sprawdzenie: `npx vitest run src/d2jsp` (24.12: 42 przeszły, 1 pominięty) i `node test-telemark.mjs` w lotniku (24.12: wszystko ok). Inne: `node scripts/d2jsp-sim-node.mjs`, `node scripts/d2jsp-strona-zrzuty.mjs <folder>`, makieta `node proto/walka-o-skocznie/sprawdz.mjs <folder>`.
 
 ## Następny krok
+000. Wiatr na karcie skoczni taki jak na belce (27.12) jest na teście. Na prawdziwą grę: najpierw serwer prod (wkleja Mateusz), dopiero potem strona, bo nowa strona potrzebuje pola `belka` z nowego serwera.
 00. Tygodnie (`docs/plan_szczyt_tygodnia.md`) są na prawdziwej grze od 25.12 wieczorem (serwer i `na-tygodnie` wkleił Mateusz; koniec pierwszego tygodnia 28.12 o 0:00). W poniedziałek 28.12 po 0:15 sprawdzić, czy zwycięzca dostał szczyt i czy ruszył nowy tydzień.
 0. 25.12 po 12:00: czy pierwsi gracze skaczą i zarabiają (`node scripts/mapa-admin.mjs stan --prod` w lotniku), 26.12 o 8:05: czy w nocy nikomu nic nie przybyło z godzin i czy świecą skocznie z pory 8–12.
 1. Balans po 4 dniach, 28.12 (także: ile nagród poszło za poprawianie własnego wyniku): `node scripts/mapa-admin.mjs nagrody --miesiac m2027-01 --prod`, progi w `docs/plan_szczyt_nowe_zasady.md`. Zmiana liczb: `stawka`, bez zerowania.

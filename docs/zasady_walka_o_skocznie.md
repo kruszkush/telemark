@@ -52,7 +52,7 @@ Powód: skargi z forum (wątek t=110645916, strony 54–57). Skocznie zarabiają
 - Pasek na żywo podaje godzinę; najechanie na wpis pokazuje skocznię na mapie. Wybrana skocznia wyraźnie się wyróżnia (reszta ciemnieje, awatar pulsuje).
 - Rekordy skoczni wspólne dla obu gier: liczy się najdłuższy skok, obojętnie w której grze. Serwer ma już jeden zapis rekordu na skocznię (`recHill` w `lotnik/serwer/telemark.js`).
 - Koszt serwera ma zostać praktycznie zerowy: nic nie zapisuje się co godzinę, punkty liczy się z godzin przejęć; pasek i tabela na żywo z jednego wspólnego odczytu dla wszystkich.
-- Karta skoczni pokazuje same fakty: nick, od kiedy ma skocznię, zarobek, odległość, punkty. Bez zdań tłumaczących, co się stanie po skoku. Wiatr jako chorągiewka z gry (rękaw) z prędkością.
+- Karta skoczni pokazuje same fakty: nick, od kiedy ma skocznię, zarobek, odległość, punkty. Bez zdań tłumaczących, co się stanie po skoku. Wiatr dokładnie taki, jaki stoi w okienku na belce, gdy zaczyna się skok: ta sama strzałka i ta sama liczba, bez dopisków (Mateusz 27.12: „niech po prostu pokazuje ten wiatr, co jest pokazany, gdy się zaczyna skok i tyle”). Zastąpione (27.12): chorągiewka z gry i sama część wiatru wzdłuż skoczni z napisem „pod narty” albo „w plecy”.
 - Osłabiony wynik: pierwotny przekreślony, obok ile już odjęto, pod nim aktualny.
 - Po skoku tabela tej skoczni, wygląd jak tabela „Dziś” w grze: miejsce, nick, odległość, punkty (najlepszy skok), skoki dziś i łącznie. Są w niej wszyscy, którzy skakali, także bez powodzenia.
 - Pod paskiem na żywo ciekawostki o próbach (np. „Kupcia ma już 29 skoków na Orlej i dopiero 3. miejsce”).

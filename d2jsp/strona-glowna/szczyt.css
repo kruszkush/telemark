@@ -61,10 +61,9 @@
 #szczyt .kar .gk{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin:0 -16px;padding:12px 40px 10px 16px;background:#0c1430}
 #szczyt .kar h3{margin:0;font-size:22px;line-height:1.1;font-weight:400;text-transform:none;letter-spacing:0;color:#e8e8f0}
 #szczyt .kar h3 small{display:block;font-size:15px;color:#f8d038;font-weight:400;margin-top:3px}
-#szczyt .kar .wia{display:flex;align-items:flex-end;gap:7px;color:#a0a8c0;font-size:12px;line-height:1.25}
-#szczyt .kar .wia canvas{width:54px;height:51px;margin:-4px 0;image-rendering:pixelated;flex:none}
-#szczyt .kar .wia b{display:block;font-weight:400;font-size:12px;color:#fff;white-space:nowrap}
-#szczyt .kar .wia .px{font-size:16px}
+#szczyt .kar .wia{display:flex;align-items:center;gap:6px;color:#a0a8c0;font-size:12px;line-height:1.25;white-space:nowrap}
+#szczyt .kar .wia canvas{width:54px;height:34px;image-rendering:pixelated;flex:none}
+#szczyt .kar .wia .px{font-size:22px;color:#fff}
 #szczyt .kar .wl{display:flex;align-items:center;gap:12px;margin:13px 0;color:#b4badb}
 #szczyt .kar .wl b{display:block;color:#fff;font-size:17px;line-height:1.25;font-weight:600}
 #szczyt .kar .pix2{width:60px;height:60px;image-rendering:pixelated;border:3px solid var(--k);flex:none}

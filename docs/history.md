@@ -2,6 +2,7 @@
 
 Wpisy przeniesione ze STAN.md 28.11.2026 (zapisy z datą, nie stan).
 
+- 27.12 (skarga gracza Kryste_Panie: wiatr na mapie „ni chuja” ma się do wiatru na skoczni): karta skoczni pokazywała tylko wiatr wzdłuż skoczni (Wrzosowa na teście 1,1), a okienko na belce cały wiatr z bocznym (3,7). Teraz karta bierze liczbę i strzałkę z belki (`windShownOnGate` w `src/d2jsp/server-entry.ts`, pole `belka` z serwera). Na teście 23 z 23 kart zgodne, komputer i telefon.
 - 25.12: osk4rr zgłosił na forum „zostało 30 z 30” po 25 skokach. Przyczyna: przeglądarka pamiętała konto sprzed weryfikacji, bez numeru uid, a strona szuka gracza po numerze. Strona bierze teraz takie konto z serwera od nowa (`szczyt.js`: odswiezKonto), sprawdzenie `scripts/szczyt-konto.mjs`.
 - 23.12 (Mateusz): „X” w trakcie skoku najpierw pyta, w obu grach. W 24.5-test u Mateusza nie pytał: przeglądarka trzymała starą grę do 10 minut po wrzutce, a skok na próbę nie był objęty; oba poprawione w 24.6-test. Punkty mapy od 12:00 w dniu startu, z informacją na stronie.
 - 23.12 o 2:02: Szczytowanie miesiąca ruszyło na prawdziwej stronie (16.3), pierwszy miesiąc trwa do 31.01.2027.

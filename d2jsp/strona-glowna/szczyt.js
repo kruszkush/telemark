@@ -33,7 +33,7 @@
 <details class="card lista"><summary>Lista wszystkich skoczni</summary><ul id="szLista"></ul></details>`;
   const $ = (i) => document.getElementById(i);
 
-  const S = HILLS.slice().sort((a, b) => a.k - b.k).map((h) => ({ ...h, wiatr: 0, pod: true, tab: [], wl: null, pula: null, swieci: [] }));
+  const S = HILLS.slice().sort((a, b) => a.k - b.k).map((h) => ({ ...h, belka: { v: 0, kat: 0 }, tab: [], wl: null, pula: null, swieci: [] }));
   const sk = (id) => S.find((h) => h.id === id);
   let ST = null, odebrano = 0; // stan, który widać na mapie, i kiedy przyszedł (zegar strony)
   let AKT = null; // { j, t }: ostatni stan trwającego tygodnia; przy oglądaniu poprzedniego ST to stary tydzień
@@ -131,13 +131,17 @@
   $("szMap").addEventListener("click", (e) => { const b = e.target.closest(".sk"); if (b && ST) karta(b.dataset.id); else zamknijKarte(); });
 
   // --- karta skoczni ---
-  // chorągiewka wiatru: ten sam wzór co rękaw w grze (src/render/scene-extras.ts, drawWindSock)
-  function rekaw(c, h, t) {
-    const g = c.getContext("2d"), k = Math.min(1, h.wiatr / 4.5), kat = (h.pod ? Math.PI : 0) + 0.35, til = Math.hypot(k, 1 - k), lev = k / til, down = (1 - k) / til, sx = h.pod ? 14 : 3; if (c.width !== 18) { c.width = 18; c.height = 17; }
-    let x = lev * Math.cos(kat), y = down + lev * (0.25 - Math.sin(kat) * 0.15); const sh = Math.hypot(x, y), sc = Math.min(1, Math.max(0.5, sh)) / sh; x *= sc; y *= sc;
-    const f = 0.12 * k * Math.sin(t * 9), ux = x - f * y, uy = y + f * x, ac = Math.hypot(ux, uy) || 1, full = 0.55 + 0.45 * k, tail = 0.5 * Math.min(1, k / 0.5);
-    g.clearRect(0, 0, 18, 17); g.fillStyle = "#9aa0c0"; g.fillRect(sx, 2, 1, 15);
-    for (let q = 0; q <= 11; q += 0.25) { const s = q / 11, ha = (2 + (tail - 2) * s) * full; g.fillStyle = Math.min(4, Math.floor(s * 5)) % 2 ? "#f4f4fa" : "#e0382e"; for (let w = -ha; w <= ha; w += 0.25) g.fillRect(Math.floor(sx + 0.5 + ux * q - (uy / ac) * w), Math.floor(3 + uy * q + (ux / ac) * w), 1, 1); }
+  // strzałka wiatru z okienka na belce, piksel w piksel (src/render/jump-view-hud.ts, drawWindBox; linia: scene-lines.ts, rowRunLine)
+  function strzalka(c, kat) {
+    c.width = 27; c.height = 17;
+    const g = c.getContext("2d"), R = (v) => { const r = Math.round(v); return Math.abs(v % 1) === 0.5 && r % 2 ? r - 1 : r; };
+    const pkt = (k, dl, sz) => [R(13 + dl * Math.cos(k)), R(8 + sz * Math.sin(k))], ogon = pkt(kat, -11, -5.5), czub = pkt(kat, 11, 5.5);
+    const linia = (a, b, dy) => {
+      const [[ax, ay], [bx, by]] = a[1] <= b[1] ? [a, b] : [b, a], kr = bx >= ax ? 1 : -1, co = Math.floor((Math.abs(bx - ax) * 256) / (by - ay + 1)) + 1;
+      if (ay === by) { for (let x = Math.min(ax, bx); x <= Math.max(ax, bx); x++) g.fillRect(x, ay + dy, 2, 2); return; }
+      for (let y = ay, x = ax, u = 0; y <= by; y++) { u += co; x -= kr; for (let i = (u >> 8) + 1; i > 0; i--) { x += kr; g.fillRect(x, y + dy, 2, 2); } u &= 255; }
+    };
+    for (const [kolor, dy] of [["#5c1018", 1], ["#a02024", 0]]) { g.fillStyle = kolor; linia(ogon, czub, dy); for (const h of [1.25, -1.25]) linia(czub, pkt(kat + h, 8, 4), dy); }
   }
   const gdz = (n) => `${n} ${n === 1 ? "godziny" : "godzin"}`;
   function odKiedy(od) {
@@ -168,7 +172,7 @@
     const h = sk(wyb), k = $("szKar"), w = h.wl, me = ja(), n = dzis(), moja = !!w && !!me && w.uid === me, L = ST.sezon.limit, lista = k.querySelector(".nast"), przew = lista ? lista.scrollTop : 0;
     if (w) k.style.setProperty("--k", kol(w.uid));
     const reszta = h.tab.filter((t) => !w || t.uid !== w.uid);
-    k.innerHTML = `<button type="button" class="x" aria-label="Zamknij">✕</button><div class="gk"><h3 class="px">${h.name} <small>K${h.k}</small></h3><div class="wia" title="Wiatr ${h.pod ? "pod narty" : "w plecy"}, przez cały sezon taki sam"><canvas id="szRek"></canvas><span><b><span class="px">${p1(h.wiatr)}</span> m/s</b>${h.pod ? "pod narty" : "w plecy"}</span></div></div>
+    k.innerHTML = `<button type="button" class="x" aria-label="Zamknij">✕</button><div class="gk"><h3 class="px">${h.name} <small>K${h.k}</small></h3><div class="wia" title="Wiatr na belce, przez cały tydzień taki sam"><canvas id="szWia"></canvas><span class="px">${p1(h.belka.v)}</span> m/s</div></div>
     ${w ? `<div class="wl"><canvas class="pix2"></canvas><span><b>${E(w.nick)}</b>${ST.zamkniety ? "na koniec tygodnia" : odKiedy(w.od)}<br><span id="szZar" class="${swieci(h) ? "biegnie" : ""}">${licz(zarS(h), swieci(h))}</span> pkt zarobku</span></div>
     <div class="li2"><div><i>Odległość</i><b><span class="px">${p1(w.m)}</span> m</b></div><div><i>Punkty ${stary(w)}</i><b><span class="px">${p1(w.p)}</span> pkt</b></div></div>`
       : `<div class="wl"><span class="pix2 nicz"></span><span><b>Niczyja</b>${reszta.length ? "nikt jej jeszcze nie zdobył" : "nikt tu jeszcze nie skakał"}</span></div>`}
@@ -176,7 +180,7 @@
     ${ST.zamkniety ? "" : linie(h, moja)}
     ${ST.zamkniety ? (w && w.gid ? `<button type="button" class="playbtn px" data-gid="${E(w.gid)}">Obejrzyj skok</button>` : "") : przed() ? `<button type="button" class="playbtn px" disabled>Można ${odKtorej()}<small id="szStart">za ${Z.zaIle(ST.sezon.od - teraz())}</small></button>` : n < L ? `<button type="button" class="playbtn px" data-skacz="${h.id}">${moja ? "Popraw" : "Skacz"}${me ? `<small>skok ${n + 1} z ${L}</small>` : ""}</button>` : `<button type="button" class="playbtn px" disabled>Wróć jutro<small>${L} z ${L} skoków</small></button>`}`;
     if (w) pikseluj(k.querySelector(".pix2"), w);
-    k.querySelector(".nast").scrollTop = przew; rekaw($("szRek"), h, performance.now() / 1000);
+    k.querySelector(".nast").scrollTop = przew; strzalka($("szWia"), h.belka.kat);
   }
   $("szKar").addEventListener("click", (e) => {
     if (e.target.closest(".x")) return zamknijKarte();
@@ -342,7 +346,7 @@
       const h = sk(x.id); if (!h) continue;
       const byl = h.wl && h.wl.uid, jest = x.wl && x.wl.uid;
       if (!nowy && byl !== jest && !zmienione.has(h.id)) zmienione.set(h.id, byl);
-      Object.assign(h, { wiatr: Math.abs(x.wiatr), pod: x.wiatr < 0, tab: x.tab, wl: x.wl, pula: x.pula, swieci: x.swieci });
+      Object.assign(h, { belka: x.belka, tab: x.tab, wl: x.wl, pula: x.pula, swieci: x.swieci });
     }
   }
   // --- poprzednie tygodnie ---
@@ -433,7 +437,7 @@
   };
   document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - ostatnio > ODSWIEZ_MS) pobierz(); });
 
-  // --- zegar: rosnące punkty, odliczanie, zapalanie i gaszenie skoczni, śnieg, chorągiewka ---
+  // --- zegar: rosnące punkty, odliczanie, zapalanie i gaszenie skoczni, śnieg ---
   const wpisz = (el, t) => { if (el && el.textContent !== t) { el.textContent = t; return true; } return false; };
   setInterval(() => {
     if (!ST || !M || ST.zamkniety || document.hidden || graOtwarta()) return;
@@ -457,7 +461,7 @@
   const spokojnie = matchMedia("(prefers-reduced-motion:reduce)");
   let klatka = 0;
   requestAnimationFrame(function k(t) {
-    if (t - klatka > 60 && ruch && !SEKCJA.hidden && !graOtwarta() && !spokojnie.matches) { klatka = t; ruch(t / 1000); if (wyb && $("szRek")) rekaw($("szRek"), sk(wyb), t / 1000); }
+    if (t - klatka > 60 && ruch && !SEKCJA.hidden && !graOtwarta() && !spokojnie.matches) { klatka = t; ruch(t / 1000); }
     requestAnimationFrame(k);
   });
   let bylo = "";
